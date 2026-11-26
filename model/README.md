@@ -1,6 +1,6 @@
 # model — sign recognition training
 
-Python side: data capture, fine-tuning, and ONNX export. See DESIGN.md §4.
+Python side: data capture, fine-tuning.
 
 ## Setup
 

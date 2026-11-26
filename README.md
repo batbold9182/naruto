@@ -2,10 +2,6 @@
 
 Hand-sign webcam game: weave signs, cast jutsus, fuse them.
 
-- [DESIGN.md](DESIGN.md) — game design
-- [ARCHITECTURE.md](ARCHITECTURE.md) — how the code is organized, how to add jutsus/characters/events, life of a sign
-- [REFACTOR.md](REFACTOR.md) — history of the restructuring
-
 ## Folders
 
 | Folder          | What                                                                    |

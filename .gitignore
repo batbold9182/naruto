@@ -15,3 +15,6 @@ model/data/
 model/runs/
 __pycache__/
 *.pt
+
+DESIGN.md
+ARCHITECTURE.md
