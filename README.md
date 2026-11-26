@@ -33,9 +33,29 @@ Pick a character, then try Clone Jutsu: `8` `6` `3` (ram → snake → tiger).
 npm run check   # format check + lint + typecheck + tests
 ```
 
-## CI (Jenkins)
+## CI
 
-The [Jenkinsfile](Jenkinsfile) runs on every push:
+### GitHub Actions
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push and pull request:
+
+```
+format    ─┐
+lint       ├─ in parallel ─► build
+typecheck  │
+test      ─┘
+```
+
+Each job is its own check (✓/✗) on commits and pull requests; results are in the **Actions** tab. The JUnit report and
+the built frontend are attached to each run as artifacts. Start a run by hand with **Actions → CI → Run workflow**.
+Every job uses the shared setup in [.github/actions/setup](.github/actions/setup/action.yml) (Node 26 + cached `npm ci`).
+
+[.github/dependabot.yml](.github/dependabot.yml) opens weekly pull requests to update npm packages (minor/patch grouped
+into one PR, majors separately) and the GitHub Actions versions.
+
+### Jenkins (optional, self-hosted)
+
+The [Jenkinsfile](Jenkinsfile) runs the same checks on a Jenkins server:
 
 | Stage         | Command                                                           |
 | ------------- | ----------------------------------------------------------------- |

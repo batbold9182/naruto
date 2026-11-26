@@ -1,0 +1,28 @@
+# Weekly pull requests that keep dependencies up to date. CI runs on each one.
+version: 2
+updates:
+  # npm — one root lockfile covers all workspaces
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Bundle minor + patch bumps into one PR; majors come one at a time so breakages are easy to spot.
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps"
+
+  # GitHub Actions used in .github/workflows and .github/actions
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

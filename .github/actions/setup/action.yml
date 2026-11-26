@@ -1,0 +1,23 @@
+# Shared setup for every CI job: Node + cached npm install.
+# Usage (after actions/checkout, which must come first so this file exists):
+#   - uses: ./.github/actions/setup
+name: Setup
+description: Set up Node and install npm dependencies (with cache)
+
+inputs:
+  node-version:
+    description: Node.js version
+    default: "26"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
