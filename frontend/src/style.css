@@ -1,0 +1,280 @@
+:root {
+  --bg: #14110f;
+  --panel: #1f1a17;
+  --text: #f2ebe3;
+  --muted: #a89a8c;
+  --accent: #f07a1a;
+  --chakra: #3aa0ff;
+  --ok: #4caf50;
+  --bad: #e5533d;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #2c2521;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+h2 {
+  margin: 16px 0 6px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.status {
+  font-size: 0.8rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.status.online {
+  background: var(--ok);
+}
+.status.offline {
+  background: var(--bad);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  padding: 16px;
+}
+
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage {
+  position: relative;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+#webcam {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* mirror */
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#camera-toggle {
+  background: #2c2521;
+  color: var(--text);
+  border: 1px solid #3d332d;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+#camera-toggle:hover {
+  border-color: var(--accent);
+}
+
+.camera-msg[hidden] {
+  display: none;
+}
+
+.camera-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 4px 14px 14px;
+}
+
+.bar {
+  height: 12px;
+  background: #0c0a09;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  transition: width 250ms linear;
+}
+.fill.hp {
+  background: var(--ok);
+}
+.fill.hp.low {
+  background: var(--bad);
+}
+.fill.chakra {
+  background: var(--chakra);
+}
+
+.bar-text {
+  float: right;
+  text-transform: none;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage.knocked-out::after {
+  content: "Knocked out — respawning…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(120, 0, 0, 0.55);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sequence li {
+  background: var(--accent);
+  color: #000;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.keys,
+.jutsus,
+.log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 8px;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+  background: #0c0a09;
+  border-radius: 3px;
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.characters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 6px;
+}
+
+.characters button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  background: #2c2521;
+  color: var(--text);
+  border: 1px solid #3d332d;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.characters button small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.characters button:hover {
+  border-color: var(--accent);
+}
+.characters button.selected {
+  border-color: var(--accent);
+  background: #3a2b20;
+}
+
+.jutsus li.signature {
+  border-left: 3px solid var(--accent);
+  padding-left: 6px;
+}
+
+.badge {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #000;
+  border-radius: 3px;
+  padding: 0 4px;
+  vertical-align: middle;
+}
+
+.keys i,
+.jutsus i {
+  color: var(--accent);
+  font-style: normal;
+}
+.jutsus li {
+  margin-bottom: 8px;
+}
+.jutsus small {
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.log {
+  max-height: 200px;
+  overflow-y: auto;
+}
+.log li {
+  padding: 2px 0;
+  border-bottom: 1px solid #2c2521;
+}
+.log .ok {
+  color: var(--ok);
+}
+.log .bad {
+  color: var(--bad);
+}

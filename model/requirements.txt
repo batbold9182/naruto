@@ -1,0 +1,5 @@
+ultralytics>=8.3
+onnx>=1.17
+onnxruntime>=1.20
+opencv-python>=4.10
+mediapipe>=0.10.18

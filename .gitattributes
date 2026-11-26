@@ -1,0 +1,10 @@
+# Store text files with LF so the Linux CI agent and Windows checkouts agree
+# (Prettier checks line endings).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.wav binary
+*.onnx binary
+*.pt binary

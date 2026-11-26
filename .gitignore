@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+*.log
+
+# CI test reports
+reports/
+
+# database
+database/migrations/meta/_journal.json.bak
+
+# python / model training
+model/.venv/
+model/data/
+model/runs/
+__pycache__/
+*.pt
