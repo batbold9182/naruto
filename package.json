@@ -33,7 +33,7 @@
     "@types/node": "^22.10.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^9.1.2",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^15.15.0",
     "prettier": "^3.10.1",
     "tsx": "^4.19.2",
