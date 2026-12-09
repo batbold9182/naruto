@@ -59,7 +59,7 @@ describe("resolveVfx", () => {
     expect(resolveVfx("raikiri").impact).toBe("arcs");
     expect(resolveVfx("shock_wave").impact).toBe("arcs");
     expect(resolveVfx("sabaku_soso")).toMatchObject({ impact: "implode", eruption: "sand" });
-    expect(resolveVfx("ranjnishigami")).toMatchObject({ impact: "implode", color: 0xf2f2f2 });
+    expect(resolveVfx("ranjishigami")).toMatchObject({ impact: "implode", color: 0xf2f2f2 });
     expect(resolveVfx("ice_storm")).toMatchObject({ motion: "volley", shape: "shard", impact: "frost" });
     expect(resolveVfx("fizzle").impact).toBe("steam");
   });
