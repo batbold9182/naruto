@@ -1,9 +1,9 @@
 // The toolbox every motion gets: the shared VfxContext (layer, tweens, particles, shake, flash) plus the
 // small helpers motions keep repeating. One kit is built per VfxPlayer (createMotionKit).
-import { type Container, type Graphics, Sprite, type Texture } from "pixi.js";
+import { type Container, Graphics, Sprite, type Texture } from "pixi.js";
 import type { Fighter } from "../../pixi/Fighter";
 import type { EmitOptions } from "../../pixi/Particles";
-import { easeInQuad } from "../../tween";
+import { easeInQuad, easeOutCubic } from "../../tween";
 import type { Point, VfxContext } from "../context";
 import type { VfxDef, VfxTrail } from "../registry";
 import { drawShape } from "../shapes/projectiles";
@@ -28,6 +28,8 @@ export interface MotionKit extends VfxContext {
   makeProjectile(vfx: VfxDef, facing: 1 | -1): Container;
   /** Fly one projectile from `from` to `to` (with its trail); resolves when it lands. */
   flyTo(vfx: VfxDef, facing: 1 | -1, from: Point, to: Point, size?: number): Promise<void>;
+  /** An expanding, fading ring at `at` (runs on its own; nothing waits for it). */
+  ring(at: Point, color: number, radius: number, ms: number): void;
 }
 
 /**
@@ -39,6 +41,9 @@ export interface Motion {
   hits: boolean;
   run(kit: MotionKit, vfx: VfxDef, caster: Fighter, target: Fighter): Promise<void>;
 }
+
+/** What a hit looks like where it lands. Fire-and-forget: it runs after the hit and nothing waits for it. */
+export type Impact = (kit: MotionKit, vfx: VfxDef, at: Point) => void;
 
 /** Build the kit. `texture` looks up a loaded fx PNG by art key (they arrive after the countdown). */
 export function createMotionKit(ctx: VfxContext, texture: (artKey: string) => Texture | undefined): MotionKit {
@@ -99,6 +104,22 @@ export function createMotionKit(ctx: VfxContext, texture: (artKey: string) => Te
         easeInQuad,
       );
       shot.destroy();
+    },
+
+    ring(at, color, radius, ms) {
+      const ring = new Graphics().circle(0, 0, radius).stroke({ width: 4, color });
+      ring.position.set(at.x, at.y);
+      ctx.layer.addChild(ring);
+      void ctx.tweens
+        .add(
+          ms,
+          (v) => {
+            ring.scale.set(0.3 + 1.2 * v);
+            ring.alpha = 1 - v;
+          },
+          easeOutCubic,
+        )
+        .then(() => ring.destroy());
     },
   };
   return kit;

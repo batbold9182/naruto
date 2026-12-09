@@ -142,9 +142,15 @@ jutsus])` (`lee.ts` is a short example), add it to `CHARACTER_KITS` in `characte
   explicitly (anything left out comes from the element), keep `travelMs` under 1.2 s (`MAX_HOLD_MS`, or HP drops
   before the hit lands), and add a `resolveVfx(...)` test in `effects.test.ts`, since a wrong key silently falls back to
   the default.
-- **Add a motion:** add the name to `VfxMotion`, a `case` in `VfxPlayer.play()` and a method
-  `(vfx, caster, target)` that resolves at the moment of contact. Maths goes in `arena/vfx/geometry.ts` with tests
-  (reuse `stopShortX`), drawings in `arena/vfx/shapes/`. Ground shapes use `placeOnGround` and `fadeAway`.
+- **Add a motion** (what happens between the cast and the hit): add the name to `VfxMotion`, create
+  `arena/vfx/motions/<name>.ts` exporting a `Motion` (`{ hits, run(kit, vfx, caster, target) }`, see `vortex.ts`)
+  whose `run` resolves at the moment of contact, and add it to `MOTIONS` in `motions/index.ts`. Maths goes in
+  `arena/vfx/geometry.ts` with tests (reuse `stopShortX`), drawings in `arena/vfx/shapes/`. Ground shapes use
+  `kit.placeOnGround` and `kit.fadeAway`.
+- **Add an impact** (what the hit looks like where it lands): add the name to `VfxImpact`, create
+  `arena/vfx/impacts/<name>.ts` exporting an `Impact` (`(kit, vfx, at) => void`, see `burst.ts`), and add it to
+  `IMPACTS` in `impacts/index.ts`. It runs after the hit and nothing waits for it, so keep it short (under ~700 ms),
+  multiply sizes by `vfx.scale`, and destroy what you draw when its tween ends. `kit.ring` draws the expanding ring.
 - **Check effects from both sides.** In a battle, after the intro dialogue, paste this into the browser console:
 
   ```js
