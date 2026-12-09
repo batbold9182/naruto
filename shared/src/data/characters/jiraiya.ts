@@ -23,7 +23,7 @@ export const jiraiya = defineCharacter(
       effect: "gamayu_endan",
     },
     {
-      id: "ranjnishigami",
+      id: "ranjishigami",
       name: "Wild Lion's Mane Technique",
       romaji: "Ranjishigami no Jutsu",
       element: "none",
