@@ -8,5 +8,6 @@ import { flash } from "./flash";
 import { spark } from "./spark";
 import { splash } from "./splash";
 import { streaks } from "./streaks";
+import { dome } from "./dome";
 
-export const IMPACTS: Record<VfxImpact, Impact> = { spark, burst, splash, dust, flash, streaks };
+export const IMPACTS: Record<VfxImpact, Impact> = { spark, burst, splash, dust, flash, streaks, dome };
