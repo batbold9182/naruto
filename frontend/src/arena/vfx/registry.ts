@@ -37,7 +37,8 @@ export type VfxShape =
 export type VfxTrail = "none" | "embers" | "droplets" | "dust" | "chakra";
 
 /** What happens where it lands. */
-export type VfxImpact = "spark" | "burst" | "splash" | "dust" | "flash" | "streaks" | "dome";
+export type VfxImpact =
+  "spark" | "burst" | "splash" | "dust" | "flash" | "streaks" | "dome" | "frost" | "steam" | "arcs" | "implode";
 
 export type VfxEruption = "sand" | "spikes";
 
@@ -108,16 +109,27 @@ export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   // Melee signatures: travelMs is how long the run to the target takes.
   rasengan: { motion: "rush", travelMs: 300, shape: "spiral", spin: true },
   rasenshuriken: { motion: "projectile", shape: "windShuriken", spin: true, travelMs: 300, impact: "dome", scale: 1.3 },
-  chidori: { motion: "rush", travelMs: 280 },
-  raikiri: { motion: "rush", travelMs: 260 },
+  chidori: { motion: "rush", travelMs: 280, impact: "arcs" },
+  raikiri: { motion: "rush", travelMs: 260, impact: "arcs" },
   hosenka: { motion: "volley", travelMs: 300 },
   sabaku_kyu: { eruption: "sand", motion: "ground" },
-  sabaku_soso: { eruption: "sand", motion: "ground" },
+  sabaku_soso: { eruption: "sand", motion: "ground", impact: "implode" },
   tsuiga: { eruption: "spikes", motion: "ground" },
-  shock_wave: { motion: "wave", travelMs: 500, color: ELEMENT_COLORS.water, accent: ELEMENT_ACCENTS.water },
+  shock_wave: {
+    motion: "wave",
+    travelMs: 500,
+    impact: "arcs",
+    color: ELEMENT_COLORS.water,
+    accent: ELEMENT_ACCENTS.water,
+  },
   mud_flow: { motion: "wave", travelMs: 500 },
   oka_shoten: { motion: "shockwave", travelMs: 400 },
   firestorm: { motion: "vortex", travelMs: 600 },
+  ice_storm: { motion: "volley", shape: "shard", trail: "none", impact: "frost", travelMs: 320 },
+  // Fizzle (a failed fusion): a weak puff that turns to steam.
+  steam: { shape: "orb", trail: "none", impact: "steam" },
+  // Wild Lion's Mane: white hair that wraps and crushes the target.
+  ranjishigami: { impact: "implode", color: 0xf2f2f2, accent: 0xb8b8c0, shake: 4 },
   konoha_senpu: { motion: "rush", travelMs: 220, impact: "streaks" },
   omote_renge: { motion: "rush", travelMs: 260, impact: "dust", shake: 8 },
 };

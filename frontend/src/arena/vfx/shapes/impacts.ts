@@ -1,5 +1,5 @@
 // Drawn impact shapes for the bigger jutsus. Origin = the impact point (center). These only draw: the
-// impact code in VfxPlayer animates them (scale, alpha, redraws) and adds the particles.
+// files in vfx/impacts/ animate them (scale, alpha, redraws) and add the particles.
 import { Graphics } from "pixi.js";
 import type { VfxDef } from "../registry";
 import { SAND, SAND_SHADE } from "./shared";
@@ -29,23 +29,23 @@ export function drawDome(vfx: VfxDef, radius = 44): Graphics {
  * A ring of sand clumps closing in (Sabaku Sōsō's squeeze). About 100 across at scale 1. Animate `scale`
  * from 1 down to ~0.3 (the squeeze), then hide it and burst sand particles outward.
  */
-export function drawImplode(radius = 46): Graphics {
+export function drawImplode(radius = 46, color = SAND, shade = SAND_SHADE): Graphics {
   const g = new Graphics();
-  g.circle(0, 0, radius).stroke({ width: 10, color: SAND, alpha: 0.85 });
-  g.circle(0, 0, radius - 4).stroke({ width: 2, color: SAND_SHADE, alpha: 0.8 });
+  g.circle(0, 0, radius).stroke({ width: 10, color, alpha: 0.85 });
+  g.circle(0, 0, radius - 4).stroke({ width: 2, color: shade, alpha: 0.8 });
   const clumps = 10;
   for (let i = 0; i < clumps; i++) {
     const angle = (i / clumps) * Math.PI * 2;
     const r = radius + (i % 2 ? 4 : -3);
     const size = 6 + (i % 3);
-    g.circle(Math.cos(angle) * r, Math.sin(angle) * r, size).fill(SAND);
+    g.circle(Math.cos(angle) * r, Math.sin(angle) * r, size).fill(color);
     // Streaks pointing inward, so it reads as squeezing.
     const inner = radius - 16;
     const outer = radius + 14;
     const a = angle + Math.PI / clumps;
     g.moveTo(Math.cos(a) * outer, Math.sin(a) * outer)
       .lineTo(Math.cos(a) * inner, Math.sin(a) * inner)
-      .stroke({ width: 2, color: SAND_SHADE, alpha: 0.7, cap: "round" });
+      .stroke({ width: 2, color: shade, alpha: 0.7, cap: "round" });
   }
   return g;
 }
