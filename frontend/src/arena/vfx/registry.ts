@@ -37,7 +37,7 @@ export type VfxShape =
 export type VfxTrail = "none" | "embers" | "droplets" | "dust" | "chakra";
 
 /** What happens where it lands. */
-export type VfxImpact = "spark" | "burst" | "splash" | "dust" | "flash" | "streaks";
+export type VfxImpact = "spark" | "burst" | "splash" | "dust" | "flash" | "streaks" | "dome";
 
 export type VfxEruption = "sand" | "spikes";
 
@@ -107,7 +107,7 @@ export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   earth_wall: { motion: "wall" },
   // Melee signatures: travelMs is how long the run to the target takes.
   rasengan: { motion: "rush", travelMs: 300, shape: "spiral", spin: true },
-  rasenshuriken: { motion: "projectile", shape: "windShuriken", spin: true, travelMs: 300 },
+  rasenshuriken: { motion: "projectile", shape: "windShuriken", spin: true, travelMs: 300, impact: "dome" ,scale:1.3},
   chidori: { motion: "rush", travelMs: 280 },
   raikiri: { motion: "rush", travelMs: 260 },
   hosenka: { motion: "volley", travelMs: 300 },
