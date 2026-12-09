@@ -128,24 +128,59 @@ export const chapter1: Chapter = {
     },
     {
       id: "ch1-8",
-      title: "Uchiha Prodigy",
-      description:
-        "Itachi almost never makes a mistake. Watch his hands and counter his element before he counters yours.",
+      title: "Crimson Eyes in the Mist",
+      description: "Test your hand signs against a prodigy renowned for near-instantanous weaving",
       opponent: { kind: "character", characterId: "itachi" },
       ai: { signMs: 400, mistakeChance: 0.02, smartness: 0.9 },
       dialogue: {
         before: [
-          { speaker: "Instructor", text: "Itachi Uchiha. A genius who reads every move before it's made." },
-          { speaker: "Itachi", text: "Show me what you've learned. Don't hold back." },
-          { speaker: "Instructor", text: "Fire, water, wind: he knows them all. Stay calm and keep your signs clean." },
+          {
+            speaker: "Itachi",
+            text: "People live their lives bound by what they accept as correct and true. Let us see what your eyes can perceive.",
+          },
+          {
+            speaker: "Instructor",
+            text: "Watch his hands closely. Itachi's sign speend is nearly invisible to naked the eye.",
+          },
         ],
         after: [
-          { speaker: "Itachi", text: "You've grown stronger. Never stop training." },
-          { speaker: "Instructor", text: "Few ninja can say they stood their ground against him. Well done." },
+          {
+            speaker: "Itachi",
+            text: "Every jutsu has weakness... and today, you found an opening.",
+          },
+          { speaker: "Instructor", text: "Few survive and encounter with Itachi Uchiha." },
         ],
       },
       requires: ["ch1-7"],
       rewards: { unlockCharacter: "itachi" },
+    },
+    {
+      id: "ch1-9",
+      title: "The Gallant Toad Sage",
+      description: "Face the Legendary Sannin whose unorthodox techniques mask deep wisdom.",
+      opponent: { kind: "character", characterId: "jiraiya" },
+      ai: { signMs: 220, mistakeChance: 0.05, smartness: 0.85 },
+      dialogue: {
+        before: [
+          {
+            speaker: "Jiraiya",
+            text: "A shinobi is not measured by how he lives, but by what he accomplishes before his death. Show me your resolve!",
+          },
+          {
+            speaker: "Instructor",
+            text: "Do not underestimate his eccentric demeanor for he is one of the Legendary Sannin.",
+          },
+        ],
+        after: [
+          {
+            speaker: "Jiraiya",
+            text: "Not bad at all! You've got real guts. Keep walking that path without regret.",
+          },
+          { speaker: "Instructor", text: "You earned the Toad Sage's respect." },
+        ],
+      },
+      requires: ["ch1-8"],
+      rewards: { unlockCharacter: "jiraiya" },
     },
   ],
 };
