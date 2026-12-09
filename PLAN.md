@@ -23,7 +23,7 @@ What's done, what's next, and what's parked. Details of how things work live in 
   - Earth: spinning rock with dust.
   - None: chakra orb.
   - Per-effect entries: kunai, shuriken, clone, substitution, water wall and earth wall.
-- `vfx/VfxPlayer.ts` plays the motions, trails and impacts; `pixi/Particles.ts` is the particle system (capped at 300 particles).
+- `vfx/VfxPlayer.ts` plays a cast: the motion from `vfx/motions/`, then the impact from `vfx/impacts/`; `pixi/Particles.ts` is the particle system (capped at 300 particles).
 - Optional effect art: `art-private/fx/<effect>.png`, then `art/fx/<effect>.png`, replaces the drawn shapes. It's preloaded during the countdown.
 
 ### 2. Hits land ✅
@@ -74,10 +74,10 @@ All six motions are done (PRs #14–#16). The maths is in `vfx/geometry.ts`, the
 
 **Still open in 6b:**
 
-- ⬜ **Impacts:** `drawDome`, `drawImplode`, `drawFrost`, `drawSteam`, `drawArcs` are drawn in `vfx/shapes/impacts.ts` but not used. To do: add them to `VfxImpact` and animate them in `VfxPlayer.impact()`.
+- ⬜ **Impacts:** `drawDome`, `drawImplode`, `drawFrost`, `drawSteam`, `drawArcs` are drawn in `vfx/shapes/impacts.ts` but not used. To do: one issue each: add the name to `VfxImpact`, animate it in `vfx/impacts/<name>.ts`, add it to `IMPACTS`.
 - ✅ **Refactor** ([issue #17](https://github.com/batbold9182/naruto/issues/17)): one `stopShortX` (default `STOP_GAP`, rush passes `RUSH_GAP`), and `placeOnGround` / `fadeAway` in `VfxPlayer`, used by vortex, shockwave, wave and ground. Also fixed: the opponent's Firestorm flew away from the player.
 - ✅ **Split `VfxPlayer`:** all 13 motions live in `vfx/motions/<name>.ts`, picked from `MOTIONS: Record<VfxMotion, Motion>` (the compiler refuses a motion with no entry). Shared helpers are in the motion kit (`motions/kit.ts`: `placeOnGround`, `fadeAway`, `windUp`, `trail`, `makeProjectile`, `flyTo`, `wait`). `VfxPlayer` is down to `play()` and the impacts (~150 lines, from ~570).
-- ⬜ **Impacts the same way:** `vfx/impacts/<name>.ts` and an `IMPACTS` table, ideally together with the new impacts (dome, frost, steam, arcs, implode).
+- ✅ **Impacts the same way:** all 6 impacts live in `vfx/impacts/<name>.ts`, picked from `IMPACTS: Record<VfxImpact, Impact>`; `ring` moved into the kit. `VfxPlayer` is now only `play()` (~35 lines).
 - ⬜ Ōka Shōten's leap (`Fighter.hop`); today Sakura punches with the normal wind-up lunge.
 - Projectile shapes: `spiral` (Rasengan) and `windShuriken` (Rasenshuriken) are in use; `shard` and `sandHand` wait for 6c/6d.
 
