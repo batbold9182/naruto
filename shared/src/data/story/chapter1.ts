@@ -159,7 +159,7 @@ export const chapter1: Chapter = {
       title: "The Gallant Toad Sage",
       description: "Face the Legendary Sannin whose unorthodox techniques mask deep wisdom.",
       opponent: { kind: "character", characterId: "jiraiya" },
-      ai: { signMs: 220, mistakeChance: 0.05, smartness: 0.85 },
+      ai: { signMs: 500, mistakeChance: 0.05, smartness: 0.85 },
       dialogue: {
         before: [
           {
