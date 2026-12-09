@@ -74,7 +74,7 @@ All six motions are done (PRs #14–#16). The maths is in `vfx/geometry.ts`, the
 
 **Still open in 6b:**
 
-- ⬜ **Impacts:** `drawDome`, `drawImplode`, `drawFrost`, `drawSteam`, `drawArcs` are drawn in `vfx/shapes/impacts.ts` but not used. To do: one issue each: add the name to `VfxImpact`, animate it in `vfx/impacts/<name>.ts`, add it to `IMPACTS`.
+- ✅ **Impacts:** `dome` (Rasenshuriken), `frost` (Ice Storm), `steam` (Fizzle), `arcs` (Chidori, Raikiri, Shock Wave) and `implode` (Sabaku Sōsō in sand, Wild Lion's Mane in white) are animated in `vfx/impacts/`. `arcs` and `implode` move less with reduced motion (`kit.calm`).
 - ✅ **Refactor** ([issue #17](https://github.com/batbold9182/naruto/issues/17)): one `stopShortX` (default `STOP_GAP`, rush passes `RUSH_GAP`), and `placeOnGround` / `fadeAway` in `VfxPlayer`, used by vortex, shockwave, wave and ground. Also fixed: the opponent's Firestorm flew away from the player.
 - ✅ **Split `VfxPlayer`:** all 13 motions live in `vfx/motions/<name>.ts`, picked from `MOTIONS: Record<VfxMotion, Motion>` (the compiler refuses a motion with no entry). Shared helpers are in the motion kit (`motions/kit.ts`: `placeOnGround`, `fadeAway`, `windUp`, `trail`, `makeProjectile`, `flyTo`, `wait`). `VfxPlayer` is down to `play()` and the impacts (~150 lines, from ~570).
 - ✅ **Impacts the same way:** all 6 impacts live in `vfx/impacts/<name>.ts`, picked from `IMPACTS: Record<VfxImpact, Impact>`; `ring` moved into the kit. `VfxPlayer` is now only `play()` (~35 lines).

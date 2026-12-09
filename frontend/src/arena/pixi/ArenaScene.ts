@@ -94,6 +94,7 @@ export class ArenaScene {
       particles: this.particles,
       shake: (px, ms) => this.shake(px, ms),
       flash: (color) => this.flash(color),
+      calm: this.calm,
     });
 
     const name = new Text({

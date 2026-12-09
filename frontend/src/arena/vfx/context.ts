@@ -12,6 +12,8 @@ export interface VfxContext {
   shake: (px: number, durationMs: number) => void;
   /** Full-scene color flash. */
   flash: (color: number) => void;
+  /** The player prefers reduced motion: impacts should move less (shake and flash already skip themselves). */
+  calm: boolean;
 }
 
 /** A point in scene coordinates. */
