@@ -1,7 +1,9 @@
 import {
   CHARACTER_BY_ID,
+  NO_CHEATS,
   type Character,
   type DefenseState,
+  type DevCheats,
   type Element,
   type PlayerSnapshot,
   type Sign,
@@ -25,6 +27,8 @@ export class Player {
   private lastCast: PreviousCast | null = null;
   private lastElementUsed: Element | null = null;
   private guard = { reduction: 0, until: 0 };
+  /** Dev test switches, set only by server/src/dev/cheats.ts (server started with --cheats). Off in normal play. */
+  readonly cheats: DevCheats = { ...NO_CHEATS };
 
   constructor(readonly id: string) {}
 
@@ -108,17 +112,18 @@ export class Player {
     resources.tick(now);
     if (resources.knockedOut) return { ok: false, reason: "knocked out" };
 
+    const { freeChakra, noCooldowns } = this.cheats;
     const check = checkCast(jutsuId, {
       character,
       signs: this.signs.signs,
-      isOnCooldown: (id) => this.cooldowns.isOnCooldown(id, now),
-      chakra: resources.chakra,
+      isOnCooldown: (id) => !noCooldowns && this.cooldowns.isOnCooldown(id, now),
+      chakra: freeChakra ? Infinity : resources.chakra,
     });
     if (!check.ok) return check;
 
     const { jutsu } = check;
-    resources.spendChakra(jutsu.chakraCost);
-    this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
+    if (!freeChakra) resources.spendChakra(jutsu.chakraCost);
+    if (!noCooldowns) this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
     this.signs.clear();
     if (jutsu.guard) this.guard = { reduction: jutsu.guard.reduction, until: now + jutsu.guard.durationMs };
 
@@ -132,6 +137,11 @@ export class Player {
   /** Returns false if the hit didn't land (no character, non-positive damage, or already knocked out). */
   takeDamage(amount: number, now = Date.now()): boolean {
     if (!this.resources) return false;
+    // God mode: the hit still lands (effects, counters, the log) but takes no HP.
+    if (this.cheats.godMode) {
+      this.resources.tick(now);
+      return amount > 0 && !this.resources.knockedOut;
+    }
     const hit = this.resources.takeDamage(amount, now);
     if (hit.knockedOut) this.resetCombo();
     return hit.landed;
@@ -142,8 +152,14 @@ export class Player {
     this.lastCast = null;
   }
 
+  /** Dev cheat: when on, HP stops at 1 so this player can't be knocked out. */
+  setUndying(on: boolean): void {
+    this.resources?.setMinHp(on ? 1 : 0);
+  }
+
   /** Set the player on fire: `perSec` HP per second for `durationMs` (replaces a running burn). */
   ignite(perSec: number, durationMs: number, now = Date.now()): void {
+    if (this.cheats.godMode) return;
     this.resources?.ignite(perSec, durationMs, now);
   }
 }

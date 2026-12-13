@@ -8,6 +8,9 @@ import { SignTrail } from "../components/SignTrail";
 import { ChakraBar, HpBar } from "../components/StatBars";
 import { story } from "../services";
 
+// Dev builds only (frontend/src/dev); null and left out of production builds.
+const DevBattlePanel = import.meta.env.DEV ? lazy(() => import("../dev/DevBattlePanel")) : null;
+
 // PixiJS is ~0.5 MB, so it's loaded only when a battle with the arena opens.
 const PixiArena = lazy(() => import("../arena/pixi/PixiArena").then((m) => ({ default: m.PixiArena })));
 
@@ -52,16 +55,10 @@ export function BattleScreen({ stageId }: { stageId: string }) {
           <EventLog />
         </section>
 
-        {import.meta.env.DEV && (
-          <section className="dev-tools">
-            <h2>Dev: skip battle</h2>
-            <button type="button" onClick={() => story.finishBattle(true)}>
-              Win
-            </button>
-            <button type="button" onClick={() => story.finishBattle(false)}>
-              Lose
-            </button>
-          </section>
+        {DevBattlePanel && (
+          <Suspense fallback={null}>
+            <DevBattlePanel />
+          </Suspense>
         )}
       </aside>
     </main>

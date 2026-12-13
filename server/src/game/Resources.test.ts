@@ -77,3 +77,25 @@ describe("Resources burn", () => {
     expect(r.isBurning(100)).toBe(false);
   });
 });
+
+describe("Resources minHp (undying)", () => {
+  it("damage and burns stop at 1, and there's no KO", () => {
+    const r = new Resources(still, 0);
+    r.setMinHp(1);
+    expect(r.takeDamage(500, 0)).toEqual({ landed: true, knockedOut: false });
+    expect(r.hp).toBe(1);
+    expect(r.takeDamage(10, 0).landed).toBe(true); // still "hits" at 1 HP
+    r.ignite(20, 5000, 0);
+    r.tick(5000);
+    expect(r.hp).toBe(1);
+    expect(r.knockedOut).toBe(false);
+  });
+
+  it("back at 0, the next hit knocks out", () => {
+    const r = new Resources(still, 0);
+    r.setMinHp(1);
+    r.takeDamage(500, 0);
+    r.setMinHp(0);
+    expect(r.takeDamage(1, 0).knockedOut).toBe(true);
+  });
+});

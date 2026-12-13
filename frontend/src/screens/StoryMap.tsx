@@ -1,8 +1,11 @@
 import { CHAPTERS, isStageUnlocked, opponentName, type Stage } from "@naruto/shared";
-import { useMemo } from "react";
+import { Suspense, lazy, useMemo } from "react";
 import { CharacterPicker } from "../components/CharacterPicker";
 import { story } from "../services";
 import { useGame } from "../store/gameStore";
+
+// Dev builds only (frontend/src/dev); null and left out of production builds.
+const DevStoryPanel = import.meta.env.DEV ? lazy(() => import("../dev/DevStoryPanel")) : null;
 
 type StageStatus = "cleared" | "open" | "locked";
 
@@ -44,6 +47,12 @@ export function StoryMap() {
         <CharacterPicker />
         {!hasCharacter && <p className="hint">Pick a character to start a stage.</p>}
       </section>
+
+      {DevStoryPanel && (
+        <Suspense fallback={null}>
+          <DevStoryPanel />
+        </Suspense>
+      )}
 
       {CHAPTERS.map((chapter) => (
         <section key={chapter.id} className="chapter">

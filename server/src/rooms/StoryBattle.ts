@@ -77,6 +77,7 @@ export class StoryBattle implements Room {
   /** The human cast: it hits the opponent. */
   onCast(caster: Member, cast: CastSuccess, now = Date.now()): void {
     if (this.finished) return;
+    this.applyOpponentCheats(caster);
     const hit = applyHit(cast.jutsu, this.opponent, now);
     caster.socket.emit("castResolved", {
       playerId: caster.player.id,
@@ -96,11 +97,16 @@ export class StoryBattle implements Room {
     const human = this.human;
     if (this.finished || !human) return;
 
+    this.applyOpponentCheats(human); // before the snapshot, which ticks the opponent's burn
     const self = this.opponent.snapshot(now);
-    const events = this.bot.tick(now, {
-      opponentLastElement: human.player.lastElement,
-      selfHpRatio: self.maxHp > 0 ? self.hp / self.maxHp : 1,
-    });
+    // Dev cheat: a passive opponent doesn't think (no signs, no casts), like the training dummy.
+    const passive = human.player.cheats.passiveOpponent;
+    const events = passive
+      ? []
+      : this.bot.tick(now, {
+          opponentLastElement: human.player.lastElement,
+          selfHpRatio: self.maxHp > 0 ? self.hp / self.maxHp : 1,
+        });
     for (const event of events) this.handleBotEvent(human, event, now);
     if (this.finished) return;
 
@@ -117,6 +123,11 @@ export class StoryBattle implements Room {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+  }
+
+  /** Dev cheat: copy the human's "undying opponent" switch onto the opponent (it can change any time). */
+  private applyOpponentCheats(human: Member): void {
+    this.opponent.setUndying(human.player.cheats.undyingOpponent);
   }
 
   private handleBotEvent(human: Member, event: BotEvent, now: number): void {

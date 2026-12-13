@@ -15,6 +15,31 @@ export interface PlayerSnapshot {
   burning: boolean;
 }
 
+/**
+ * Test switches for development. Only a server started with `--cheats` (npm run dev:server:cheats) listens
+ * for them, and never in production. All off in normal play.
+ */
+export interface DevCheats {
+  /** Hits still land (and show), but take no HP and start no burn. */
+  godMode: boolean;
+  /** Casting costs no chakra. */
+  freeChakra: boolean;
+  /** No cooldowns. */
+  noCooldowns: boolean;
+  /** Story opponents don't weave or attack. */
+  passiveOpponent: boolean;
+  /** Story opponents' HP stops at 1: hits and burns still show, but they never go down. */
+  undyingOpponent: boolean;
+}
+
+export const NO_CHEATS: Readonly<DevCheats> = {
+  godMode: false,
+  freeChakra: false,
+  noCooldowns: false,
+  passiveOpponent: false,
+  undyingOpponent: false,
+};
+
 export interface ClientToServerEvents {
   selectCharacter: (payload: { characterId: string }) => void;
   signLocked: (payload: { sign: Sign; clientTs: number }) => void;
@@ -23,6 +48,8 @@ export interface ClientToServerEvents {
   startBattle: (payload: { stageId: string }) => void;
   /** Leave the current battle (retreat). No-op outside a battle. */
   leaveBattle: () => void;
+  /** Dev only: change some cheats (an empty object just asks for the current ones). Ignored without --cheats. */
+  devCheats: (payload: Partial<DevCheats>) => void;
 }
 
 /** How a hit landed — shared by castResolved and damaged. */
@@ -63,4 +90,8 @@ export interface ServerToClientEvents {
   /** The computer opponent locked in a sign (so the player can read the attack coming). */
   opponentSign: (payload: { sign: Sign }) => void;
   battleEnded: (payload: { stageId: string; won: boolean }) => void;
+
+  // ---- Dev ----
+  /** Reply to devCheats: the cheats now on for this player (only from a server started with --cheats). */
+  devCheatsState: (payload: DevCheats) => void;
 }
