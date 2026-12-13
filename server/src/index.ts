@@ -12,7 +12,9 @@ const io = await createIo(httpServer, config);
 const dojo = new DojoRoom(io, config.syncIntervalMs);
 dojo.start();
 
-io.on("connection", (socket) => handleConnection(socket, dojo, config.serverId));
+io.on("connection", (socket) => handleConnection(socket, dojo, config.serverId, config.devCheats));
+if (config.devCheats)
+  console.warn(`[${config.serverId}] ⚠ DEV CHEATS ON (started with --cheats). Never use this in production.`);
 
 httpServer.listen(config.port, () => {
   console.log(`[${config.serverId}] listening on http://localhost:${config.port}`);

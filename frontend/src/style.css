@@ -498,6 +498,21 @@ main.battle .battle-top {
 .dev-tools h2 {
   width: 100%;
 }
+.dev-casts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.dev-casts small {
+  opacity: 0.6;
+}
+.dev-cheats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  width: 100%;
+}
 
 /* Result */
 main.result {

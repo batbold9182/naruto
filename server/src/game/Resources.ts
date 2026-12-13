@@ -11,6 +11,8 @@ export class Resources {
   private respawnAt = 0;
   /** Damage over time (Amaterasu): `perSec` HP per second until `until`. A new burn replaces the old one. */
   private burn = { perSec: 0, until: 0 };
+  /** Lowest HP that damage and burns can reach. 0 normally; 1 = can't be knocked out (dev cheat). */
+  private minHp = 0;
 
   constructor(
     private readonly character: Character,
@@ -31,6 +33,11 @@ export class Resources {
 
   get knockedOut(): boolean {
     return this.respawnAt > 0;
+  }
+
+  /** 1 makes this character impossible to knock out (HP stops at 1); 0 is normal. */
+  setMinHp(minHp: 0 | 1): void {
+    this.minHp = minHp;
   }
 
   /** Whether a burn is still running at `now` (the arena draws flames while it is). */
@@ -79,7 +86,7 @@ export class Resources {
     this.tick(now);
     if (this.respawnAt) return { landed: false, knockedOut: false };
 
-    this.hpValue = Math.max(0, this.hpValue - amount);
+    this.hpValue = Math.max(this.minHp, this.hpValue - amount);
     if (this.hpValue === 0) {
       this.knockOut(now);
       return { landed: true, knockedOut: true };
@@ -92,7 +99,7 @@ export class Resources {
     const end = Math.min(now, this.burn.until);
     const seconds = (end - this.updatedAt) / 1000;
     if (seconds <= 0) return;
-    this.hpValue = Math.max(0, this.hpValue - this.burn.perSec * seconds);
+    this.hpValue = Math.max(this.minHp, this.hpValue - this.burn.perSec * seconds);
     if (this.hpValue === 0) this.knockOut(now);
   }
 

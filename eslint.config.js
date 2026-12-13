@@ -33,6 +33,25 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  // Dev tools (frontend/src/dev) are loaded only through `import()` behind import.meta.env.DEV, so they stay out
+  // of production builds. A static import from game code would ship them: forbid it.
+  {
+    files: ["frontend/src/**/*.{ts,tsx}"],
+    ignores: ["frontend/src/dev/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["./dev", "./dev/*", "../dev", "../dev/*", "**/dev/**"],
+              message: "Dev tools load only via import() behind import.meta.env.DEV.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Tests may use non-null assertions and casts freely
   {
     files: ["**/*.test.ts"],

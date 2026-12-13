@@ -9,8 +9,8 @@ function fakeWindow() {
   return {
     addEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.add(fn),
     removeEventListener: (_: string, fn: (e: KeyboardEvent) => void) => listeners.delete(fn),
-    press: (key: string, repeat = false) => {
-      for (const fn of listeners) fn({ key, repeat } as KeyboardEvent);
+    press: (key: string, repeat = false, mods: Partial<KeyboardEvent> = {}) => {
+      for (const fn of listeners) fn({ key, repeat, ...mods } as KeyboardEvent);
     },
     get count() {
       return listeners.size;
@@ -28,6 +28,18 @@ describe("keyboard sign source", () => {
     win.press("a");
     win.press("3", true);
     expect(signs).toEqual(["rat", "boar"]);
+  });
+
+  it("ignores keys pressed with a modifier (they're shortcuts)", () => {
+    const win = fakeWindow();
+    const signs: Sign[] = [];
+    createKeyboardSignSource(win as unknown as Window).start((s) => signs.push(s));
+    win.press("8", false, { shiftKey: true }); // Shift+8 still reports "8" on some layouts
+    win.press("1", false, { ctrlKey: true });
+    win.press("2", false, { altKey: true });
+    win.press("3", false, { metaKey: true });
+    win.press("4");
+    expect(signs).toEqual(["hare"]);
   });
 
   it("stop() removes the listener", () => {

@@ -8,7 +8,9 @@ export function createKeyboardSignSource(
   return {
     start(onSign) {
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.repeat) return;
+        // With a modifier held it's a shortcut (e.g. the dev Shift+number casts), never a sign —
+        // even on layouts where Shift+key still types a digit.
+        if (e.repeat || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
         const sign = SIGN_KEYS[e.key];
         if (sign) onSign(sign);
       };

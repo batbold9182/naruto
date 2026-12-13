@@ -47,6 +47,14 @@ Open http://localhost:5173 and pick **Story → First Signs** to get into a batt
 [Controls](README.md#controls)).
 
 - **No art needed:** the arena draws placeholder fighters and effects until images are added.
+- **Dev tools** (only in `npm run dev:frontend`, never in the production build; code in `frontend/src/dev/`):
+  **Shift + 1…=** casts the 1st…12th jutsu in your list, the battle panel has a ▶ button per jutsu plus Win/Lose,
+  the story map has **Unlock all** / **Reset**, and the browser console has `dev.cast("amaterasu")`,
+  `dev.unlockAll()` and `dev.reset()`. Casts still send the real signs, so the server checks everything as usual.
+- **Cheats** (god mode, free chakra, no cooldowns, passive opponent, undying opponent whose HP stops at 1): start the server with
+  `npm run dev:server:cheats` instead of `npm run dev:server`, then tick them in the battle's **Dev: cheats** panel
+  or call `dev.cheats({ godMode: true })`. A normal server ignores them, and they're refused when
+  `NODE_ENV=production`. Server code: `server/src/dev/cheats.ts`.
 - **No database needed** to play. Only for database work: `npm run infra:up` (Postgres and Redis in Docker) and
   `npm run db:push`. Copy `.env.example` to `.env` first.
 - **Hand-sign model (Python):** see [model/README.md](model/README.md).
