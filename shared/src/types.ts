@@ -26,6 +26,11 @@ export interface Jutsu {
   owner?: string;
   /** Defensive jutsu: for `durationMs` after casting, incoming damage is reduced by `reduction` (0..1). */
   guard?: { reduction: number; durationMs: number };
+  /**
+   * Damage over time (Amaterasu): `damagePerSec` for `durationMs`. The first second lands with the hit
+   * (so counters and guards apply to it); the rest ticks at the plain rate. A new burn replaces the old one.
+   */
+  burn?: { damagePerSec: number; durationMs: number };
 }
 
 export interface Character {

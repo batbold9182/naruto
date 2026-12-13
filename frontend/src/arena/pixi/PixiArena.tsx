@@ -56,6 +56,16 @@ export function PixiArena({ stage }: { stage: Stage }) {
       scene.setOpponentHp(lastOpponentHp, lastOpponentMax);
       sync();
       let lastPlayerHp = shownHp(gameStore.getState(), "me");
+      // Flames follow the server's `burning` flag on each side.
+      let lastBurning = { me: false, opponent: false };
+      const syncBurning = () => {
+        const state = gameStore.getState();
+        const now = { me: state.snapshot?.burning ?? false, opponent: state.opponent?.burning ?? false };
+        if (now.me !== lastBurning.me) scene?.setBurning("me", now.me);
+        if (now.opponent !== lastBurning.opponent) scene?.setBurning("opponent", now.opponent);
+        lastBurning = now;
+      };
+      syncBurning();
       let {
         sequence: lastSequence,
         castSigns: lastCastSigns,
@@ -89,6 +99,7 @@ export function PixiArena({ stage }: { stage: Stage }) {
           lastPlayerHp = playerHp;
           if (playerHp !== null && state.snapshot) scene?.setPlayerHp(playerHp, state.snapshot.maxHp);
         }
+        syncBurning();
         if (state.effects.some((e) => !played.has(e.id))) sync();
       });
     });

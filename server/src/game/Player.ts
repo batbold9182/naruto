@@ -56,6 +56,7 @@ export class Player {
       chakra: Math.floor(r?.chakra ?? 0),
       maxChakra: this.character?.maxChakra ?? 0,
       knockedOut: r?.knockedOut ?? false,
+      burning: r?.isBurning(now) ?? false,
     };
   }
 
@@ -139,5 +140,10 @@ export class Player {
   private resetCombo(): void {
     this.signs.clear();
     this.lastCast = null;
+  }
+
+  /** Set the player on fire: `perSec` HP per second for `durationMs` (replaces a running burn). */
+  ignite(perSec: number, durationMs: number, now = Date.now()): void {
+    this.resources?.ignite(perSec, durationMs, now);
   }
 }

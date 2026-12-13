@@ -79,6 +79,20 @@ describe("StoryBattle", () => {
     expect(ctx.member.player.snapshot(t).hp).toBe(CHARACTER_BY_ID.get("sasuke")!.maxHp);
   });
 
+  it("a burn can win between hits: Amaterasu burns the dummy down, and the battle ends on a tick", () => {
+    const ctx = setup("ch1-1", "itachi"); // dummy: 60 HP, no regen
+    const t = humanCasts(ctx, "amaterasu", 0);
+    expect(ctx.client.sent<PlayerSnapshot>("opponentState").at(-1)).toMatchObject({ hp: 40, burning: true }); // first second
+    expect(ctx.battle.isFinished).toBe(false);
+
+    ctx.battle.tick(t + 1500); // 40 − 30
+    expect(ctx.battle.isFinished).toBe(false);
+    expect(ctx.client.sent<PlayerSnapshot>("opponentState").at(-1)).toMatchObject({ hp: 10, burning: true });
+
+    ctx.battle.tick(t + 2000); // 10 − 10 → down, with no new cast
+    expect(ctx.client.sent("battleEnded")).toEqual([{ stageId: "ch1-1", won: true }]);
+  });
+
   it("the opponent attacks: its signs are shown, then its cast damages the human", () => {
     const ctx = setup("ch1-4"); // vs Sasuke
     for (let t = 0; t <= BOT_START_DELAY_MS + 20_000; t += 50) ctx.battle.tick(t);

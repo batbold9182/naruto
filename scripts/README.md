@@ -19,6 +19,17 @@ python scripts/split-sprites.py frontend/public/art-private/_sheets/team7-gaara-
 
 The characters must not overlap horizontally; the script finds them by the empty columns between them.
 
+**Grid sheets** (one character per row, one pose per column) use `--rows` and `--states` instead of
+`--names`. All poses of one character get the same canvas size and scale, so switching pose doesn't jump
+and a lying KO pose isn't blown up to full height. Ask for a plain white background, poses facing right,
+with gaps between them and no effects drawn in (the game draws those).
+
+```
+python scripts/split-sprites.py frontend/public/art-private/_sheets/itachi-pain-jiraiya-madara-hashirama.webp --rows itachi,pain,jiraiya,madara,hashirama --states idle,run,jump,cast,hurt,ko
+```
+
+The arena uses `idle`, `cast`, `hurt` and `ko`; `run` and `jump` are kept for the planned dash and leap.
+
 ## split-backgrounds.py
 
 Splits a grid of arena backgrounds (panels separated by dark lines) into one background per panel

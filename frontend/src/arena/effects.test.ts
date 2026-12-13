@@ -62,6 +62,9 @@ describe("resolveVfx", () => {
     expect(resolveVfx("ranjishigami")).toMatchObject({ impact: "implode", color: 0xf2f2f2 });
     expect(resolveVfx("ice_storm")).toMatchObject({ motion: "volley", shape: "shard", impact: "frost" });
     expect(resolveVfx("fizzle").impact).toBe("steam");
+    expect(resolveVfx("ryuka")).toMatchObject({ shape: "fireball", impact: "burst", scale: 1.3 });
+    expect(resolveVfx("amaterasu")).toMatchObject({ shape: "fireball", color: 0x1a1020 });
+    expect(resolveVfx("tsukuyomi")).toMatchObject({ impact: "implode", color: 0xc4102c });
   });
 
   it("earth shakes harder than a kunai", () => {
