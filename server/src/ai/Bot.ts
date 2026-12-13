@@ -24,8 +24,10 @@ export function scoreJutsu(
   jutsu: Jutsu,
   ctx: { opponentLastElement: Element | null; ownLastElement: Element | null; selfHpRatio: number },
 ): number {
-  let score = jutsu.power;
-  if (ctx.opponentLastElement && beats(jutsu.element, ctx.opponentLastElement)) score += jutsu.power * 0.5;
+  const burnDamage = jutsu.burn ? (jutsu.burn.damagePerSec * jutsu.burn.durationMs) / 1000 : 0;
+  let score = jutsu.power + burnDamage;
+  if (ctx.opponentLastElement && beats(jutsu.element, ctx.opponentLastElement))
+    score += (jutsu.power + (jutsu.burn?.damagePerSec ?? 0)) * 0.5;
   if (jutsu.guard) score += ctx.selfHpRatio < 0.5 ? 45 : 5;
   const fusion = ctx.ownLastElement ? findFusion(ctx.ownLastElement, jutsu.element) : undefined;
   if (fusion && fusion.result !== "fizzle") score += 25;

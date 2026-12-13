@@ -31,10 +31,10 @@ npm run dev:frontend    # http://localhost:5173
 
 ## Play
 
-| Mode      | What                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------- |
-| **Story** | Chapter 1: six stages vs computer opponents (training dummy → Kakashi). Beat a character to unlock them |
-| **Dojo**  | Free-for-all practice with everyone connected to the server                                             |
+| Mode      | What                                                                                                     |
+| --------- | -------------------------------------------------------------------------------------------------------- |
+| **Story** | Chapter 1: nine stages vs computer opponents (training dummy → Jiraiya). Beat a character to unlock them |
+| **Dojo**  | Free-for-all practice with everyone connected to the server                                              |
 
 - New players start as the **Academy Ninja** (no element, basic jutsus only: Kunai, Shuriken, Substitution, Clone).
 - Every story fight opens with a **3 · 2 · 1 · Start!** countdown; signs count from "Start!".
@@ -56,6 +56,7 @@ Until webcam recognition is built, the keyboard is the controller:
 
 - **Counters:** an element that beats the opponent's last-used element hits ×1.5 (Fire → Wind → Lightning → Earth → Water → Fire).
 - **Guards:** walls, Clone and Substitution reduce incoming damage for a moment.
+- **Burns:** Itachi's Amaterasu sets the target on fire: 20 damage per second for 5 seconds. Counters and guards only change the first second.
 - **Fusions:** two casts of fusing elements within 1.5 s become a stronger jutsu (Fire + Wind → Firestorm).
 - **Read the opponent:** their signs appear as they weave — see the attack coming.
 

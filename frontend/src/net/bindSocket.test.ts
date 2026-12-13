@@ -49,7 +49,15 @@ describe("bindSocket", () => {
   it("stores identity and snapshots", () => {
     serverSends("welcome", { playerId: "me", serverId: "game-1" });
     expect(store.getState()).toMatchObject({ playerId: "me", serverId: "game-1" });
-    const snap = { characterId: "naruto", hp: 100, maxHp: 120, chakra: 50, maxChakra: 150, knockedOut: false };
+    const snap = {
+      characterId: "naruto",
+      hp: 100,
+      maxHp: 120,
+      chakra: 50,
+      maxChakra: 150,
+      knockedOut: false,
+      burning: false,
+    };
     serverSends("stateSync", snap);
     expect(store.getState().snapshot).toEqual(snap);
   });

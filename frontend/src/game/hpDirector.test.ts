@@ -2,7 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createGameStore, shownHp, type GameStoreApi } from "../store/gameStore";
 import { MAX_HOLD_MS, createHpDirector, type HpDirector, type Schedule } from "./hpDirector";
 
-const snap = (hp: number) => ({ characterId: "x", hp, maxHp: 100, chakra: 0, maxChakra: 0, knockedOut: false });
+const snap = (hp: number) => ({
+  characterId: "x",
+  hp,
+  maxHp: 100,
+  chakra: 0,
+  maxChakra: 0,
+  knockedOut: false,
+  burning: false,
+});
 
 /** Manual clock for failsafe timers. */
 function fakeSchedule() {

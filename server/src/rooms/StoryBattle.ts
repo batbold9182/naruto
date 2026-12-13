@@ -106,6 +106,7 @@ export class StoryBattle implements Room {
 
     syncMember(human, false, now);
     this.pushOpponentState(false, now);
+    this.checkEnd(now);
   }
 
   start(): void {

@@ -64,9 +64,15 @@ describe("battleLifecycle", () => {
   it("leaving the battle screen leaves the battle and clears the opponent", () => {
     go({ name: "battle", stageId: "ch1-2" });
     store.getState().startFighting();
-    store
-      .getState()
-      .setOpponent({ characterId: "sakura", hp: 1, maxHp: 90, chakra: 0, maxChakra: 90, knockedOut: false });
+    store.getState().setOpponent({
+      characterId: "sakura",
+      hp: 1,
+      maxHp: 90,
+      chakra: 0,
+      maxChakra: 90,
+      knockedOut: false,
+      burning: false,
+    });
     go({ name: "storyMap" });
     expect(emitted.map((e) => e.event)).toEqual(["startBattle", "leaveBattle"]);
     expect(store.getState().opponent).toBeNull();

@@ -38,7 +38,15 @@ describe("gameStore", () => {
 });
 
 describe("gameStore: opponent", () => {
-  const snap = { characterId: "sasuke", hp: 100, maxHp: 100, chakra: 100, maxChakra: 100, knockedOut: false };
+  const snap = {
+    characterId: "sasuke",
+    hp: 100,
+    maxHp: 100,
+    chakra: 100,
+    maxChakra: 100,
+    knockedOut: false,
+    burning: false,
+  };
 
   it("tracks the opponent's sign trail and expires it", () => {
     const store = createGameStore();

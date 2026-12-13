@@ -11,7 +11,7 @@ drawing — so any image you leave out just uses the next option.
 
 ```
 art-private/
-  genin/            ← one folder per character id (genin, naruto, sasuke, kakashi, sakura, gaara)
+  genin/            ← one folder per character id (genin, naruto, sasuke, kakashi, sakura, gaara, lee, itachi, jiraiya)
     idle.png        ← required for the character to show as an image
     cast.png        ← optional (falls back to idle) — shown while attacking
     hurt.png        ← optional (falls back to idle) — shown when hit

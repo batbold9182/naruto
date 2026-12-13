@@ -151,6 +151,7 @@ jutsus])` (`lee.ts` is a short example), add it to `CHARACTER_KITS` in `characte
   `arena/vfx/impacts/<name>.ts` exporting an `Impact` (`(kit, vfx, at) => void`, see `burst.ts`), and add it to
   `IMPACTS` in `impacts/index.ts`. It runs after the hit and nothing waits for it, so keep it short (under ~700 ms),
   multiply sizes by `vfx.scale`, and destroy what you draw when its tween ends. `kit.ring` draws the expanding ring.
+  If the player prefers reduced motion, `kit.calm` is true: move less (see `arcs.ts` and `implode.ts`).
 - **Check effects from both sides.** In a battle, after the intro dialogue, paste this into the browser console:
 
   ```js

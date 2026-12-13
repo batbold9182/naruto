@@ -33,6 +33,10 @@ const ART_WAIT_LIMIT_MS = 5000;
 
 type Side = "me" | "opponent";
 
+/** Burning fighters (Amaterasu) give off black flames with a purple glow, a few every FLAME_EVERY_MS. */
+const FLAME_COLORS = [0x1a1020, 0x5a1a9a, 0x9a30ff, 0xc77dff] as const;
+const FLAME_EVERY_MS = 70;
+
 export interface ArenaSceneOptions {
   /** Character id for the player's art (null = placeholder ninja). */
   playerCharacterId: string | null;
@@ -78,6 +82,8 @@ export class ArenaScene {
   private readonly vfx: VfxPlayer;
   private readonly calm = reducedMotion();
   private destroyed = false;
+  private readonly burning: Record<Side, boolean> = { me: false, opponent: false };
+  private flameClock = 0;
 
   private constructor(
     private readonly app: Application,
@@ -118,6 +124,7 @@ export class ArenaScene {
       const now = performance.now();
       this.player?.update(now);
       this.opponent?.update(now);
+      this.emitFlames(ticker.deltaMS);
     });
 
     void this.runIntro();
@@ -152,6 +159,35 @@ export class ArenaScene {
     if (ratio > 0) this.hpBar.roundRect(480, 86, 120 * ratio, 10, 5).fill(0xe5533d);
     this.hpText.text = `${Math.max(0, hp)} / ${maxHp}`;
     if (hp <= 0 && maxHp > 0) void this.opponent.ko();
+  }
+
+  /** Show or stop the flames on a burning fighter (the server's `burning` flag). */
+  setBurning(side: Side, on: boolean): void {
+    this.burning[side] = on;
+  }
+
+  private emitFlames(deltaMs: number): void {
+    this.flameClock += deltaMs;
+    const every = this.calm ? FLAME_EVERY_MS * 2 : FLAME_EVERY_MS;
+    if (this.flameClock < every) return;
+    this.flameClock = 0;
+    for (const side of ["me", "opponent"] as const) {
+      const fighter = side === "me" ? this.player : this.opponent;
+      if (!this.burning[side] || !fighter) continue;
+      const c = fighter.center();
+      this.particles.emit({
+        x: c.x + (Math.random() - 0.5) * 44,
+        y: c.y - 10 + Math.random() * 60,
+        count: 6,
+        color: FLAME_COLORS,
+        speed: [20, 60],
+        angle: [-Math.PI * 0.65, -Math.PI * 0.35], // mostly up
+        life: [350, 650],
+        size: [1.4, 2.8],
+        gravity: -90, // rises like flame
+        shrink: true,
+      });
+    }
   }
 
   /** The player's HP (the bar lives in the side panel); falls over at 0. */

@@ -32,6 +32,20 @@ describe("scoreJutsu", () => {
     );
   });
 
+  it("counts a burn as damage: Amaterasu (0 power, 100 burn) beats Itachi's 50-power fire jutsu", () => {
+    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBe(100 - 70 * 0.2); // burn 20/s × 5 s, minus chakra
+    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBeGreaterThan(scoreJutsu(jutsu("ryuka"), ctx));
+  });
+
+  it("a counter boosts a burn's first tick only", () => {
+    const countered = scoreJutsu(jutsu("amaterasu"), { ...ctx, opponentLastElement: "wind" });
+    expect(countered - scoreJutsu(jutsu("amaterasu"), ctx)).toBe(20 * 0.5);
+  });
+
+  it("jutsus without a burn score as before", () => {
+    expect(scoreJutsu(jutsu("fireball"), ctx)).toBe(40 - 30 * 0.2);
+  });
+
   it("values walls much more when HP is low", () => {
     expect(scoreJutsu(jutsu("earth_wall"), { ...ctx, selfHpRatio: 0.3 })).toBeGreaterThan(
       scoreJutsu(jutsu("earth_wall"), ctx) + 30,

@@ -1,16 +1,24 @@
-"""Split a sheet of characters standing in a row into one PNG per character for the arena.
+"""Split a sheet of characters into one PNG per character and pose for the arena.
 
+Two layouts:
+
+    # one row of different characters, all in the same pose
     python scripts/split-sprites.py SHEET --names naruto,sakura,gaara,kakashi [--state idle]
 
-For each character it writes frontend/public/art-private/<name>/<state>.png (git-ignored), following the
-art rules in frontend/public/art-private/README.md:
+    # a grid: one character per row, one pose per column
+    python scripts/split-sprites.py SHEET --rows itachi,jiraiya --states idle,run,jump,cast,hurt,ko
+
+It writes frontend/public/art-private/<name>/<state>.png (git-ignored), following the art rules in
+frontend/public/art-private/README.md:
   - a white background is made transparent (flood-filled from the edges, so white inside a character,
     like Kakashi's hair, stays), and the anti-aliased edge is blended so there's no white halo; a sheet
     that is already transparent is kept as is, apart from clearing near-invisible compression noise;
   - the canvas is centered on the character's feet, with the feet on the bottom edge;
-  - the image is scaled down to at most --height pixels tall.
+  - the image is scaled down to at most --height pixels tall;
+  - in a grid, all poses of one character share one canvas size and one scale, so switching pose doesn't
+    jump and a lying KO pose isn't blown up to full height.
 
-Characters are found by the empty columns between them, so they must not overlap horizontally.
+Characters (and grid rows) are found by the empty columns (rows) between them, so they must not overlap.
 Needs Pillow (pip install pillow).
 """
 
@@ -82,7 +90,18 @@ def column_runs(img: Image.Image) -> list[tuple[int, int]]:
     """[start, end) x ranges that contain something, split wherever MIN_GAP empty columns appear."""
     alpha = img.getchannel("A")
     w, h = img.size
-    filled = [alpha.crop((x, 0, x + 1, h)).getbbox() is not None for x in range(w)]
+    return runs_of([alpha.crop((x, 0, x + 1, h)).getbbox() is not None for x in range(w)])
+
+
+def row_runs(img: Image.Image) -> list[tuple[int, int]]:
+    """[start, end) y ranges that contain something (the rows of a grid sheet)."""
+    alpha = img.getchannel("A")
+    w, h = img.size
+    return runs_of([alpha.crop((0, y, w, y + 1)).getbbox() is not None for y in range(h)])
+
+
+def runs_of(filled: list[bool]) -> list[tuple[int, int]]:
+    """Group filled lines into runs, split wherever MIN_GAP empty lines appear; drop specks."""
     runs: list[tuple[int, int]] = []
     start, empty = None, 0
     for x, has in enumerate(filled + [False] * MIN_GAP):
@@ -119,18 +138,71 @@ def to_arena_canvas(char: Image.Image, max_height: int) -> Image.Image:
     return canvas
 
 
+def to_shared_canvas(poses: list[Image.Image], max_height: int) -> list[Image.Image]:
+    """Like to_arena_canvas, but one canvas size and one scale for all of a character's poses."""
+    centers = [feet_center(p) for p in poses]
+    half = int(max(max(cx, p.width - cx) for p, cx in zip(poses, centers))) + PADDING
+    height = max(p.height for p in poses) + PADDING
+    scale = min(1.0, max_height / height)
+    out = []
+    for pose, cx in zip(poses, centers):
+        canvas = Image.new("RGBA", (half * 2, height), (0, 0, 0, 0))
+        canvas.paste(pose, (half - round(cx), height - pose.height))  # feet on the bottom edge
+        if scale < 1:
+            canvas = canvas.resize((round(canvas.width * scale), round(height * scale)), Image.LANCZOS)
+        out.append(canvas)
+    return out
+
+
+def save(sprite: Image.Image, out: Path, force: bool) -> None:
+    if out.exists() and not force:
+        print(f"skip {out.relative_to(ROOT)} (exists; use --force to overwrite)")
+        return
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sprite.save(out)
+    print(f"wrote {out.relative_to(ROOT)}  {sprite.width}x{sprite.height}")
+
+
+def split_grid(img: Image.Image, rows: list[str], states: list[str], args: argparse.Namespace) -> int:
+    found = row_runs(img)
+    if len(found) != len(rows):
+        print(f"Found {len(found)} rows at y ranges {found}, but got {len(rows)} names.", file=sys.stderr)
+        return 1
+    for name, (y0, y1) in zip(rows, found):
+        row = img.crop((0, y0, img.width, y1))
+        cells = column_runs(row)
+        if len(cells) != len(states):
+            print(f"{name}: found {len(cells)} poses at x ranges {cells}, but got {len(states)} states.", file=sys.stderr)
+            return 1
+        poses = []
+        for x0, x1 in cells:
+            piece = row.crop((x0, 0, x1, row.height))
+            poses.append(piece.crop(piece.getbbox()))
+        for state, sprite in zip(states, to_shared_canvas(poses, args.height)):
+            save(sprite, args.out / name / f"{state}.png", args.force)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("sheet", type=Path, help="the image with the characters side by side")
-    parser.add_argument("--names", required=True, help="character ids, left to right, e.g. naruto,sakura")
+    parser.add_argument("--names", help="character ids, left to right, e.g. naruto,sakura")
     parser.add_argument("--state", default="idle", help="sprite state to write: idle, cast, hurt or ko")
+    parser.add_argument("--rows", help="grid sheet: character ids, top to bottom, e.g. itachi,jiraiya")
+    parser.add_argument("--states", help="grid sheet: pose of each column, left to right, e.g. idle,cast,hurt,ko")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="art folder (default: art-private)")
     parser.add_argument("--height", type=int, default=512, help="max output height in pixels")
     parser.add_argument("--force", action="store_true", help="overwrite existing files")
     args = parser.parse_args()
 
-    names = [n.strip() for n in args.names.split(",") if n.strip()]
+    split = lambda text: [n.strip() for n in text.split(",") if n.strip()]
+    if bool(args.rows) != bool(args.states) or bool(args.rows) == bool(args.names):
+        parser.error("use either --names (one row) or --rows with --states (a grid)")
     img = remove_background(Image.open(args.sheet))
+    if args.rows:
+        return split_grid(img, split(args.rows), split(args.states), args)
+
+    names = split(args.names)
     runs = column_runs(img)
     if len(runs) != len(names):
         print(f"Found {len(runs)} characters at x ranges {runs}, but got {len(names)} names.", file=sys.stderr)
@@ -139,14 +211,7 @@ def main() -> int:
     for name, (x0, x1) in zip(names, runs):
         piece = img.crop((x0, 0, x1, img.height))
         piece = piece.crop(piece.getbbox())
-        out = args.out / name / f"{args.state}.png"
-        if out.exists() and not args.force:
-            print(f"skip {out.relative_to(ROOT)} (exists; use --force to overwrite)")
-            continue
-        out.parent.mkdir(parents=True, exist_ok=True)
-        sprite = to_arena_canvas(piece, args.height)
-        sprite.save(out)
-        print(f"wrote {out.relative_to(ROOT)}  {sprite.width}x{sprite.height}")
+        save(to_arena_canvas(piece, args.height), args.out / name / f"{args.state}.png", args.force)
     return 0
 
 

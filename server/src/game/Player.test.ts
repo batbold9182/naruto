@@ -70,6 +70,7 @@ describe("character selection", () => {
       chakra: s.maxChakra,
       maxChakra: s.maxChakra,
       knockedOut: false,
+      burning: false,
     });
   });
 

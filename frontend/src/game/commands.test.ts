@@ -61,9 +61,15 @@ describe("makeSign", () => {
 
   it("does nothing while knocked out", () => {
     commands.selectCharacter(character("naruto"));
-    store
-      .getState()
-      .setSnapshot({ characterId: "naruto", hp: 0, maxHp: 120, chakra: 0, maxChakra: 150, knockedOut: true });
+    store.getState().setSnapshot({
+      characterId: "naruto",
+      hp: 0,
+      maxHp: 120,
+      chakra: 0,
+      maxChakra: 150,
+      knockedOut: true,
+      burning: false,
+    });
     emitted = [];
     commands.makeSign("rat", 1000);
     expect(emitted).toEqual([]);

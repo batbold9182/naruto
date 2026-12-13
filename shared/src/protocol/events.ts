@@ -11,6 +11,8 @@ export interface PlayerSnapshot {
   maxChakra: number;
   /** Respawning after HP hit 0 — can't sign or cast. */
   knockedOut: boolean;
+  /** On fire from a burn (Amaterasu): the arena draws flames on them. */
+  burning: boolean;
 }
 
 export interface ClientToServerEvents {

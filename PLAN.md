@@ -4,14 +4,14 @@ What's done, what's next, and what's parked. Details of how things work live in 
 
 ## Arena effects (VFX)
 
-| Step | What                              | Status                         |
-| ---- | --------------------------------- | ------------------------------ |
-| 1    | Element effects                   | ✅ Done                        |
-| 2    | Hits land                         | ✅ Done                        |
-| 3    | Animation director (HP at impact) | ✅ Done                        |
-| 4    | Sign bubbles                      | ✅ Done — manual check pending |
-| 5    | Sound                             | ⏸ Skipped for now              |
-| 6    | Fusion and signature visuals      | 🔨 In progress (6b: impacts)   |
+| Step | What                              | Status                                           |
+| ---- | --------------------------------- | ------------------------------------------------ |
+| 1    | Element effects                   | ✅ Done                                          |
+| 2    | Hits land                         | ✅ Done                                          |
+| 3    | Animation director (HP at impact) | ✅ Done                                          |
+| 4    | Sign bubbles                      | ✅ Done — manual check pending                   |
+| 5    | Sound                             | ⏸ Skipped for now                                |
+| 6    | Fusion and signature visuals      | 🔨 In progress (6b: only Ōka Shōten's leap left) |
 
 ### 1. Element effects ✅
 
@@ -76,10 +76,11 @@ All six motions are done (PRs #14–#16). The maths is in `vfx/geometry.ts`, the
 
 - ✅ **Impacts:** `dome` (Rasenshuriken), `frost` (Ice Storm), `steam` (Fizzle), `arcs` (Chidori, Raikiri, Shock Wave) and `implode` (Sabaku Sōsō in sand, Wild Lion's Mane in white) are animated in `vfx/impacts/`. `arcs` and `implode` move less with reduced motion (`kit.calm`).
 - ✅ **Refactor** ([issue #17](https://github.com/batbold9182/naruto/issues/17)): one `stopShortX` (default `STOP_GAP`, rush passes `RUSH_GAP`), and `placeOnGround` / `fadeAway` in `VfxPlayer`, used by vortex, shockwave, wave and ground. Also fixed: the opponent's Firestorm flew away from the player.
-- ✅ **Split `VfxPlayer`:** all 13 motions live in `vfx/motions/<name>.ts`, picked from `MOTIONS: Record<VfxMotion, Motion>` (the compiler refuses a motion with no entry). Shared helpers are in the motion kit (`motions/kit.ts`: `placeOnGround`, `fadeAway`, `windUp`, `trail`, `makeProjectile`, `flyTo`, `wait`). `VfxPlayer` is down to `play()` and the impacts (~150 lines, from ~570).
-- ✅ **Impacts the same way:** all 6 impacts live in `vfx/impacts/<name>.ts`, picked from `IMPACTS: Record<VfxImpact, Impact>`; `ring` moved into the kit. `VfxPlayer` is now only `play()` (~35 lines).
+- ✅ **Split `VfxPlayer`:** all 13 motions live in `vfx/motions/<name>.ts`, picked from `MOTIONS: Record<VfxMotion, Motion>` (the compiler refuses a motion with no entry). Shared helpers are in the motion kit (`motions/kit.ts`: `placeOnGround`, `fadeAway`, `windUp`, `trail`, `makeProjectile`, `flyTo`, `wait`). `VfxPlayer` went from ~570 lines to ~150.
+- ✅ **Impacts the same way:** every impact (the 6 element defaults and the 5 above) lives in `vfx/impacts/<name>.ts`, picked from `IMPACTS: Record<VfxImpact, Impact>`; `ring` moved into the kit. `VfxPlayer` is now only `play()` (~35 lines).
 - ⬜ Ōka Shōten's leap (`Fighter.hop`); today Sakura punches with the normal wind-up lunge.
-- Projectile shapes: `spiral` (Rasengan) and `windShuriken` (Rasenshuriken) are in use; `shard` and `sandHand` wait for 6c/6d.
+- Projectile shapes: `spiral` (Rasengan) and `windShuriken` (Rasenshuriken) are in use; `shard` (Ice Storm) too; `sandHand` waits for 6c.
+- ⬜ **Looks still missing** (they fall back to their element default): Jiraiya's Toad Oil Flame Bullet (`gamayu_endan`) and Lava Burst. Plus a test that every signature and fusion has its own entry in `VFX_BY_EFFECT`.
 
 **Goal:** each of the 6 fusions and the 10 character signature jutsus is recognizable (the Academy Ninja's kunai, shuriken and substitution already have their own) at a glance. Big moves get a build-up, so they feel different from a kunai.
 
@@ -124,7 +125,7 @@ The banner shows the romaji with the English name under it, for example "Rasenga
   - `windShuriken`: a big spinning ring (Rasenshuriken).
   - `shard`: ice.
   - `sandHand`: Gaara.
-- **Impacts:**
+- **Impacts** (all ✅, in `vfx/impacts/`):
   - `dome`: an expanding sphere (Rasenshuriken).
   - `implode`: sand squeezes in, then bursts (Sōsō).
   - `frost`.
@@ -138,7 +139,7 @@ The banner shows the romaji with the English name under it, for example "Rasenga
 | Naruto    | Rasengan      | `rush` with a blue `spiral` in hand; grinding spiral particles on contact, big knockback          |
 | Naruto    | Kage Bunshin  | Upgraded `clone`: 3 ghosts fan out (today: 1)                                                     |
 | Naruto    | Rasenshuriken | Build-up, then a large `windShuriken` projectile; impact `dome` with wind streaks, heaviest shake |
-| Sasuke    | Chidori       | `rush` with crackling lightning in hand and arcs along the dash path; `flash` impact              |
+| Sasuke    | Chidori       | `rush` with crackling lightning in hand and arcs along the dash path; `arcs` impact ✅            |
 | Sasuke    | Hōsenka       | `volley` of 5 small fireballs                                                                     |
 | Kakashi   | Raikiri       | Like Chidori but white-blue and sharper: a single slash streak, brighter flash                    |
 | Kakashi   | Tsūga         | `ground`: ninja hounds burst up under the target (placeholder: earth spikes), dust                |
@@ -150,14 +151,14 @@ The banner shows the romaji with the English name under it, for example "Rasenga
 
 All fusions open with the merge build-up (two parent-colored orbs spiral together).
 
-| Fusion     | Elements          | Look                                                                                              |
-| ---------- | ----------------- | ------------------------------------------------------------------------------------------------- |
-| Firestorm  | Fire + wind       | `vortex`: a spinning fire tornado crosses the ground, embers                                      |
-| Shock Wave | Water + lightning | `wave` of water with lightning `arcs` riding on it                                                |
-| Mud Flow   | Water + earth     | Brown `wave`, droplets and dust on impact                                                         |
-| Lava Burst | Earth + fire      | `ground` eruption of orange rock under the target, embers and glow                                |
-| Ice Storm  | Wind + water      | `volley` of ice `shard`s, `frost` impact                                                          |
-| Fizzle     | Fire + water      | The orbs meet and puff into `steam` at the caster with a gray "Fizzle…" banner; nothing is thrown |
+| Fusion     | Elements          | Look                                                                                                                                                  |
+| ---------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Firestorm  | Fire + wind       | `vortex`: a spinning fire tornado crosses the ground, embers                                                                                          |
+| Shock Wave | Water + lightning | `wave` of water with lightning `arcs` riding on it                                                                                                    |
+| Mud Flow   | Water + earth     | Brown `wave`, droplets and dust on impact                                                                                                             |
+| Lava Burst | Earth + fire      | `ground` eruption of orange rock under the target, embers and glow                                                                                    |
+| Ice Storm  | Wind + water      | `volley` of ice `shard`s, `frost` impact                                                                                                              |
+| Fizzle     | Fire + water      | The orbs meet and puff into `steam` at the caster with a gray "Fizzle…" banner; nothing is thrown (today: a small orb turns to `steam` on the target) |
 
 #### Plumbing
 
@@ -180,18 +181,20 @@ A dev-only panel in the battle screen, next to "DEV: SKIP BATTLE", with a button
 
 ## Characters and jutsus
 
-| Item                                                                                                                                          | Status                                              |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Rock Lee (`lee`): taijutsu only, Leaf Hurricane and Primary Lotus (both `rush`), unlocked by stage `ch1-7` "Springtime of Youth" after Sakura | ✅ Done (PR #20). No sprites yet: placeholder ninja |
-| Close [issue #19](https://github.com/batbold9182/naruto/issues/19) (Add new character): PR #20 didn't say `Closes #19`, so it's still open    | ⬜                                                  |
-| **Jutsu pools:** move kunai, shuriken, substitution (and clone) into `jutsus/basic.ts` so every character gets them; `genin` keeps only stats | ⬜ Planned                                          |
-| Per-character folders, a sign allocator script, data files with a schema                                                                      | ⏸ Only past ~20–30 characters                       |
+| Item                                                                                                                                                                                | Status                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rock Lee (`lee`): taijutsu only, Leaf Hurricane and Primary Lotus (both `rush`), unlocked by stage `ch1-7` "Springtime of Youth" after Sakura                                       | ✅ Done (PR #20). No sprites yet: placeholder ninja                                                                                                                         |
+| Itachi (`itachi`): fire, water, wind; signatures Dragon Fire (`ryuka`), Amaterasu (fire) and Tsukuyomi (non-elemental genjutsu); stage `ch1-8` "Crimson Eyes in the Mist" after Lee | ✅ Done (PR #24, #26). Sprites and own VFX for all three. Amaterasu burns (20/s for 5 s; counters and guards only change the first second), with black flames on the target |
+| Jiraiya (`jiraiya`): fire, earth, water, wind; Toad Oil Flame Bullet, Wild Lion's Mane; stage `ch1-9` "The Gallant Toad Sage"                                                       | ✅ Done (PR #27). No sprites; Toad Oil Flame Bullet has no own VFX yet                                                                                                      |
+| Close [issue #19](https://github.com/batbold9182/naruto/issues/19) (Add new character): still open, though Lee, Itachi and Jiraiya are in                                           | ⬜ (on GitHub)                                                                                                                                                              |
+| **Jutsu pools:** kunai, shuriken and substitution in `jutsus/default.ts` for everyone (`DEFAULT_JUTSU`); `genin` keeps only stats                                                   | ✅ Done (PR #21)                                                                                                                                                            |
+| Per-character folders, a sign allocator script, data files with a schema                                                                                                            | ⏸ Only past ~20–30 characters                                                                                                                                               |
 
 Adding a character: one file in `shared/src/data/characters/`, one line in its `index.ts`, and a way to unlock them (a story stage with `rewards.unlockCharacter`, or `STARTER_CHARACTER_IDS`). Jutsu `id`s and `effect`s must be plain ASCII (`konoha_senpu`, not `konoha_senpū`): the VFX registry matches them exactly. The romaji is where the macron goes.
 
 ## Arena art
 
-- **Characters:** `idle.png` for Naruto, Sakura, Gaara and Kakashi (split from one sheet with `scripts/split-sprites.py`) and Sasuke. `cast`, `hurt` and `ko` states are still missing, so those fall back to `idle`.
+- **Characters:** `idle.png` for Naruto, Sakura, Gaara and Kakashi (split from one sheet with `scripts/split-sprites.py`) and Sasuke; their `cast`, `hurt` and `ko` states are still missing, so those fall back to `idle`. Itachi and Jiraiya have all poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`), split from a grid sheet with `--rows`/`--states`; Pain, Madara and Hashirama are split too, for later. Rock Lee still has none.
 - **Backgrounds:** four scenes (`leaf-village`, `valley-falls`, `rain-village`, `ruins`), split with `scripts/split-backgrounds.py`. Each battle picks one at random (`BACKGROUNDS` / `randomBackground` in `arena/sprites.ts`).
 - **To check:** the floor line sits at different heights in different backgrounds, so fighters may float or sink on some. Fix by cropping the images or by a per-background ground offset.
 - **Later:** a background per story stage instead of a random one.
