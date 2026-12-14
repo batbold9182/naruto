@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "database/migrations/**", "model/**"],
+    ignores: ["**/node_modules/**", "**/dist/**", "database/migrations/**", "model/**", "frontend/public/models/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -23,7 +23,7 @@ export default tseslint.config(
   },
   // Node code
   {
-    files: ["server/**/*.ts", "database/**/*.ts", "*.config.{js,ts}"],
+    files: ["server/**/*.ts", "database/**/*.ts", "scripts/**/*.{js,mjs}", "*.config.{js,ts}"],
     languageOptions: { globals: globals.node },
   },
   // Browser code

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { story } from "../services";
 import { useGame } from "../store/gameStore";
 import { DevCheats } from "./DevCheats";
+import { HandSignsPanel } from "./HandSignsPanel";
 import { HOTKEY_LABELS, devCaster } from "./tools";
 
 export default function DevBattlePanel() {
@@ -26,6 +27,7 @@ export default function DevBattlePanel() {
           </button>
         ))}
       </div>
+      <HandSignsPanel />
       <DevCheats />
       <h2>Dev: skip battle</h2>
       <button type="button" onClick={() => story.finishBattle(true)}>

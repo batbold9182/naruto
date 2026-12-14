@@ -1,0 +1,141 @@
+body {
+  margin: 0;
+  background: #17110f;
+  color: #f2ebe3;
+  font-family: system-ui, sans-serif;
+}
+.handlab {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.handlab h1 {
+  margin: 0 0 4px;
+}
+.muted {
+  color: #a89a8c;
+}
+.status {
+  font-size: 0.9rem;
+}
+.stage {
+  display: grid;
+  grid-template-columns: 640px 1fr;
+  gap: 16px;
+  position: relative;
+}
+.mirror {
+  position: relative;
+  width: 640px;
+  height: 480px;
+  transform: scaleX(-1); /* selfie view: move your right hand, the right side moves */
+  background: #000;
+}
+.mirror video,
+.mirror canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rec {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #000a;
+  font-weight: 600;
+}
+.rec.recording {
+  color: #ff5a4a;
+}
+.guess .bar {
+  display: grid;
+  grid-template-columns: 64px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.guess .bar i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: #e5533d;
+}
+section {
+  margin-top: 20px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+button,
+.file {
+  background: #2b1e2f;
+  color: inherit;
+  border: 1px solid #4a3a46;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.labels button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+button.on {
+  border-color: #f08a3c;
+  background: #3d2a2a;
+}
+button.primary {
+  background: #c2472f;
+  border-color: #c2472f;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.file input {
+  display: none;
+}
+table {
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-size: 0.85rem;
+}
+th,
+td {
+  border: 1px solid #3d332d;
+  padding: 3px 6px;
+  text-align: center;
+}
+.confusion td.hit {
+  background: #2f5a35;
+}
+.confusion td.miss {
+  background: #6a2c26;
+}
+.verdict {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #2b1e2f;
+}
+.verdict.landmarks {
+  border-left: 4px solid #4caf50;
+}
+.verdict.landmarks-with-fixes {
+  border-left: 4px solid #f0b43c;
+}
+.verdict.image-model {
+  border-left: 4px solid #e5533d;
+}

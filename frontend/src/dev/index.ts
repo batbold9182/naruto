@@ -2,7 +2,8 @@
 // import behind import.meta.env.DEV, so none of frontend/src/dev ships in the production build.
 // Game code must not import from dev/ any other way (an ESLint rule checks this).
 import type { DevCheats } from "@naruto/shared";
-import { socket } from "../services";
+import { handleSign, socket } from "../services";
+import { handSigns } from "./tools";
 import { gameStore } from "../store/gameStore";
 import { bindDevHotkeys } from "./hotkeys";
 import { resetProgress, unlockAll } from "./progress";
@@ -27,6 +28,8 @@ declare global {
 
 export function installDevTools(): () => void {
   const unbind = bindDevHotkeys((index) => devCaster.cast(index));
+  // Webcam hand signs, trained on the Hand Lab samples saved in this browser (see model/README.md).
+  const stopHandSigns = handSigns.start(handleSign);
   window.dev = {
     cast: (which) => devCaster.cast(which),
     unlockAll: () => unlockAll(gameStore),
@@ -36,6 +39,7 @@ export function installDevTools(): () => void {
   console.info("Dev tools: Shift+1…= casts a jutsu; window.dev has cast(), unlockAll(), reset(), cheats().");
   return () => {
     unbind();
+    stopHandSigns();
     delete window.dev;
   };
 }
