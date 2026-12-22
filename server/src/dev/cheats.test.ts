@@ -118,7 +118,7 @@ describe("passive opponent", () => {
     const member = handleConnection(client.socket, lobby, "test", true);
     member.player.selectCharacter("sasuke", 0);
     client.send("devCheats", { passiveOpponent: true });
-    const battle = new StoryBattle(STAGE_BY_ID.get("ch1-4") as Stage, "human", lobby, { now: 0 }); // vs Sasuke
+    const battle = new StoryBattle(STAGE_BY_ID.get("ch1-4") as Stage, "human", { now: 0 }); // vs Sasuke
     moveMember(member, battle);
     for (let t = 0; t <= BOT_START_DELAY_MS + 20_000; t += 50) battle.tick(t);
     expect(client.sent("opponentSign")).toEqual([]);
@@ -134,7 +134,7 @@ describe("undying opponent", () => {
     const member = handleConnection(client.socket, lobby, "test", true);
     member.player.selectCharacter("itachi", 0);
     client.send("devCheats", { noCooldowns: true, freeChakra: true, ...cheats });
-    const b = new StoryBattle(STAGE_BY_ID.get("ch1-1") as Stage, "human", lobby, { now: 0 });
+    const b = new StoryBattle(STAGE_BY_ID.get("ch1-1") as Stage, "human", { now: 0 });
     moveMember(member, b);
     let t = 0;
     const cast = (jutsuId: string) => {

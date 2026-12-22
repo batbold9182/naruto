@@ -1,11 +1,11 @@
 // One human vs the stage's computer opponent. Created when the client sends startBattle;
-// the human moves here from the lobby and goes back when the battle ends or they retreat.
+// the human moves here from the lobby and goes back when their client sends leaveBattle (retreat, or the result screen).
 import { BOT_PLAYER_ID, CHARACTER_BY_ID, type Character, type Stage } from "@naruto/shared";
 import { Bot, type BotEvent } from "../ai/Bot";
 import { applyHit } from "../game/applyHit";
 import { Player } from "../game/Player";
 import type { CastSuccess } from "../game/types";
-import { moveMember, syncMember, type Member, type Room } from "./Room";
+import { syncMember, type Member, type Room } from "./Room";
 
 /** How often the opponent thinks and HP/chakra are pushed. */
 export const BATTLE_TICK_MS = 100;
@@ -41,7 +41,6 @@ export class StoryBattle implements Room {
   constructor(
     readonly stage: Stage,
     private readonly humanSocketId: string,
-    private readonly lobby: Room,
     opts: StoryBattleOptions = {},
   ) {
     const now = opts.now ?? Date.now();
@@ -178,17 +177,17 @@ export class StoryBattle implements Room {
     if (this.finished || !human) return;
     const humanDown = human.player.snapshot(now).hp <= 0;
     const opponentDown = this.opponent.snapshot(now).hp <= 0;
-    if (opponentDown) this.finish(human, true, now);
-    else if (humanDown) this.finish(human, false, now);
+    if (opponentDown) this.finish(human, true);
+    else if (humanDown) this.finish(human, false);
   }
 
-  /** Announce the result and send the human back to the lobby, healed. */
-  private finish(human: Member, won: boolean, now: number): void {
+  /**
+   * Announce the result and freeze the fight. The human stays here, with the HP they ended on, while their
+   * client plays the final hit; leaveBattle then takes them back to the lobby and heals them.
+   */
+  private finish(human: Member, won: boolean): void {
     this.finished = true;
     this.stop();
     human.socket.emit("battleEnded", { stageId: this.stage.id, won });
-    moveMember(human, this.lobby);
-    human.player.reset(now);
-    this.lobby.sync(human, true);
   }
 }

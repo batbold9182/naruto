@@ -145,6 +145,44 @@ describe("battle handlers", () => {
     client.send("leaveBattle", undefined);
   });
 
+  it("after a loss, HP stays at 0 until the player leaves the battle, then it's full", () => {
+    vi.useFakeTimers();
+    const { room, client, member } = connect();
+    client.send("selectCharacter", { characterId: "genin" });
+    client.send("startBattle", { stageId: "ch1-6" });
+    while (!client.sent("battleEnded").length) vi.advanceTimersByTime(100); // stands still vs Kakashi
+    expect(client.sent("battleEnded")).toEqual([{ stageId: "ch1-6", won: false }]);
+
+    vi.advanceTimersByTime(1200); // the client shows the final hit
+    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ hp: 0 });
+
+    client.send("leaveBattle", undefined);
+    expect(member.room).toBe(room);
+    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ hp: 100, knockedOut: false });
+  });
+
+  it("casting right after a win doesn't hit the dojo", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const { client, broadcasts } = connect();
+    const cast = (jutsuId: string) => {
+      for (const sign of signsOf(jutsuId)) {
+        client.send("signLocked", { sign, clientTs: 0 });
+        vi.advanceTimersByTime(100);
+      }
+      client.send("castRequest", { jutsuId });
+    };
+    client.send("selectCharacter", { characterId: "sasuke" });
+    client.send("startBattle", { stageId: "ch1-1" });
+    cast("fireball");
+    cast("chidori");
+    expect(client.sent("battleEnded")).toEqual([{ stageId: "ch1-1", won: true }]);
+
+    cast("kunai_throw");
+    expect(broadcasts).toEqual([]);
+    client.send("leaveBattle", undefined);
+  });
+
   it("disconnecting mid-battle stops it", () => {
     vi.useFakeTimers();
     const { client, member } = connect();

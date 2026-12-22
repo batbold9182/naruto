@@ -21,7 +21,7 @@ export function registerStartBattle({ member, lobby }: HandlerContext): void {
     // Already in a battle? Abandon it first.
     if (member.room !== lobby) moveMember(member, lobby);
 
-    const battle = new StoryBattle(stage, member.socket.id, lobby);
+    const battle = new StoryBattle(stage, member.socket.id);
     moveMember(member, battle);
     battle.start();
   });

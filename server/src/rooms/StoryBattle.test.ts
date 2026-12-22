@@ -25,7 +25,7 @@ function setup(stageId: string, characterId = "sasuke") {
   const lobby = new DojoRoom(fakeIo().io);
   const { member, client } = fakeMember(lobby, "human");
   member.player.selectCharacter(characterId, 0);
-  const battle = new StoryBattle(stage(stageId), "human", lobby, { now: 0, rng: seeded(7) });
+  const battle = new StoryBattle(stage(stageId), "human", { now: 0, rng: seeded(7) });
   moveMember(member, battle);
   return { lobby, member, client, battle };
 }
@@ -68,15 +68,14 @@ describe("StoryBattle", () => {
     expect(ctx.battle.isFinished).toBe(false);
   });
 
-  it("beating the opponent wins: battleEnded, back in the lobby, healed", () => {
+  it("beating the opponent wins, and the human stays in the finished battle until they leave", () => {
     const ctx = setup("ch1-1");
-    let t = humanCasts(ctx, "fireball", 0);
-    t = humanCasts(ctx, "chidori", t + 100); // 60 total+ → dummy down
+    const t = humanCasts(ctx, "fireball", 0);
+    humanCasts(ctx, "chidori", t + 100); // 60 total+ → dummy down
     expect(ctx.client.sent("battleEnded")).toEqual([{ stageId: "ch1-1", won: true }]);
     expect(ctx.battle.isFinished).toBe(true);
-    expect(ctx.member.room).toBe(ctx.lobby);
-    expect(ctx.client.rooms).toEqual(["dojo"]);
-    expect(ctx.member.player.snapshot(t).hp).toBe(CHARACTER_BY_ID.get("sasuke")!.maxHp);
+    expect(ctx.member.room).toBe(ctx.battle);
+    expect(ctx.client.rooms).toEqual([]); // not back in the dojo yet
   });
 
   it("a burn can win between hits: Amaterasu burns the dummy down, and the battle ends on a tick", () => {
@@ -102,11 +101,12 @@ describe("StoryBattle", () => {
     expect(ctx.client.sent("damaged").length).toBeGreaterThan(0);
   });
 
-  it("losing all HP loses the battle", () => {
+  it("losing all HP loses the battle, and the last HP sent is 0 (not a healed value)", () => {
     const ctx = setup("ch1-6", "kakashi"); // Kakashi (100 HP) vs Kakashi
     for (let t = 0; t <= 120_000 && !ctx.battle.isFinished; t += 50) ctx.battle.tick(t);
     expect(ctx.client.sent("battleEnded")).toEqual([{ stageId: "ch1-6", won: false }]);
-    expect(ctx.member.room).toBe(ctx.lobby);
+    expect(ctx.client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ hp: 0, knockedOut: true });
+    expect(ctx.member.room).toBe(ctx.battle);
   });
 
   it("the training dummy never attacks", () => {
