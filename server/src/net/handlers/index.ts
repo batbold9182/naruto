@@ -1,5 +1,5 @@
 // One file per client → server event. To add an event: define it in
-// shared/src/protocol/events.ts, write a register function here, and add it to the list.
+// shared/src/protocol/events.ts, write a register function here (listen with safeOn), and add it to the list.
 import { registerCastRequest } from "./castRequest";
 import { registerLeaveBattle } from "./leaveBattle";
 import { registerSelectCharacter } from "./selectCharacter";

@@ -28,14 +28,12 @@ export function handleSign(sign: Sign): void {
   const { screen, battlePhase } = gameStore.getState();
   if (canWeaveSigns(screen, battlePhase)) commands.makeSign(sign);
 }
-/** Let the final hit (and the target falling over) play before leaving the battle screen. */
-const BATTLE_END_DELAY_MS = 1200;
 
 /** Start everything. Called once from main.tsx, before React renders. */
 export function startGame(): () => void {
   bindSocket(socket, gameStore, {
     director: hpDirector,
-    onBattleEnded: (won) => setTimeout(() => story.finishBattle(won), BATTLE_END_DELAY_MS),
+    onBattleEnded: (stageId, won) => story.battleEnded(stageId, won),
   });
   // Entering / leaving the battle screen starts / leaves the server-side battle.
   const unbindBattle = bindBattleLifecycle(gameStore, socket);

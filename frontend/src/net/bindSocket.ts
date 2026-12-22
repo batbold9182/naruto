@@ -9,8 +9,8 @@ import type { GameSocket } from "./socket";
 export type BindableSocket = Pick<GameSocket, "on" | "emit" | "id">;
 
 export interface BindSocketOptions {
-  /** The server ended the story battle. */
-  onBattleEnded?: (won: boolean) => void;
+  /** The server ended the story battle on `stageId`. */
+  onBattleEnded?: (stageId: string, won: boolean) => void;
   /** Clock for the opponent's sign trail (performance.now in the app). */
   now?: () => number;
   /** Holds the target's displayed HP until the arena shows the hit landing (story battles). */
@@ -76,8 +76,8 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
   socket.on("opponentState", (snapshot) => s().setOpponent(snapshot));
   socket.on("opponentSign", ({ sign }) => s().addOpponentSign(sign, now()));
   socket.on("battleRejected", ({ reason }) => s().addLog(`Couldn't start the battle: ${reason}`, "bad"));
-  socket.on("battleEnded", ({ won }) => {
+  socket.on("battleEnded", ({ stageId, won }) => {
     s().addLog(won ? "Victory!" : "Defeated…", won ? "ok" : "bad");
-    opts.onBattleEnded?.(won);
+    opts.onBattleEnded?.(stageId, won);
   });
 }
