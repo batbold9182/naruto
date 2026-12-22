@@ -8,12 +8,13 @@ export interface Member {
   player: Player;
   /** Last snapshot sent, to skip unchanged sync ticks. */
   lastSent: string;
-  /** The room the member is in right now (the dojo, or a story battle). */
+  /** The room the member is in right now (the lobby, the dojo, or a story battle). */
   room: Room;
 }
 
 /**
- * A place where play happens. DojoRoom is the free-for-all lobby; StoryBattle is one human vs the computer.
+ * A place where play happens. Lobby is where players wait between fights (nobody gets hit);
+ * DojoRoom is the free-for-all; StoryBattle is one human vs the computer.
  * Handlers only talk to `member.room`, so new room types don't need handler changes.
  */
 export interface Room {

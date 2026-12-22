@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DojoRoom } from "../../rooms/DojoRoom";
-import { fakeIo, fakeSocket } from "../../test/fakes";
+import { fakeRooms, fakeSocket } from "../../test/fakes";
 import { handleConnection } from "../connection";
 import { safeOn } from "./safeOn";
 
-const EVENTS = ["selectCharacter", "signLocked", "castRequest", "startBattle", "leaveBattle", "devCheats"];
+const EVENTS = [
+  "selectCharacter",
+  "signLocked",
+  "castRequest",
+  "startBattle",
+  "leaveBattle",
+  "enterDojo",
+  "leaveDojo",
+  "devCheats",
+];
 const BAD_PAYLOADS: [string, unknown][] = [
   ["nothing", undefined],
   ["null", null],
@@ -25,7 +33,7 @@ describe("malformed messages", () => {
   for (const event of EVENTS) {
     it.each(BAD_PAYLOADS)(`${event} with %s doesn't throw, and the player can carry on`, (_name, payload) => {
       const client = fakeSocket("p1");
-      const member = handleConnection(client.socket, new DojoRoom(fakeIo().io), "test", true);
+      const member = handleConnection(client.socket, fakeRooms(), "test", true);
 
       expect(() => client.send(event, payload)).not.toThrow();
       // Rejected by the handler's own checks, not by the catch-all.

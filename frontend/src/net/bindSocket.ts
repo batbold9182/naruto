@@ -30,10 +30,11 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
 
   socket.on("connect", () => {
     s().setOnline(true);
-    // A reconnect creates fresh server state — re-send the pick, and restart a battle in progress.
+    // A reconnect creates fresh server state — re-send the pick, and rejoin the dojo or restart a battle in progress.
     const character = s().character;
     if (character) socket.emit("selectCharacter", { characterId: character.id });
     const screen = s().screen;
+    if (screen.name === "dojo") socket.emit("enterDojo");
     if (character && screen.name === "battle" && s().battlePhase === "fighting") {
       socket.emit("startBattle", { stageId: screen.stageId });
     }

@@ -18,7 +18,7 @@ export function registerStartBattle({ member, lobby }: HandlerContext): void {
       return;
     }
 
-    // Already in a battle? Abandon it first.
+    // Still in the dojo or another battle? Leave it first.
     if (member.room !== lobby) moveMember(member, lobby);
 
     const battle = new StoryBattle(stage, member.socket.id);

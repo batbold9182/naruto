@@ -4,7 +4,7 @@ import type { GameServer } from "../net/types";
 import { syncMember, type Member, type Room } from "./Room";
 
 /**
- * Free-for-all practice room and lobby: every connected player starts here,
+ * Free-for-all practice room: players join while their Dojo screen is open (enterDojo / leaveDojo),
  * and a successful cast hits every other member (with counters and guards applied per target).
  */
 export class DojoRoom implements Room {

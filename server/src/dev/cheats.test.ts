@@ -5,15 +5,15 @@ import { cheatsEnabled } from "../config";
 import { applyHit } from "../game/applyHit";
 import { Player } from "../game/Player";
 import { handleConnection } from "../net/connection";
-import { DojoRoom } from "../rooms/DojoRoom";
+import { Lobby } from "../rooms/Lobby";
 import { moveMember } from "../rooms/Room";
 import { StoryBattle } from "../rooms/StoryBattle";
-import { fakeIo, fakeSocket } from "../test/fakes";
+import { fakeRooms, fakeSocket } from "../test/fakes";
 
 function connect(devCheats: boolean) {
-  const lobby = new DojoRoom(fakeIo().io);
+  const lobby = new Lobby();
   const client = fakeSocket("p1");
-  const member = handleConnection(client.socket, lobby, "test", devCheats);
+  const member = handleConnection(client.socket, { ...fakeRooms(), lobby }, "test", devCheats);
   return { lobby, client, member };
 }
 
@@ -113,9 +113,9 @@ describe("Player cheats", () => {
 
 describe("passive opponent", () => {
   it("a passive story opponent never weaves or casts", () => {
-    const lobby = new DojoRoom(fakeIo().io);
+    const lobby = new Lobby();
     const client = fakeSocket("human");
-    const member = handleConnection(client.socket, lobby, "test", true);
+    const member = handleConnection(client.socket, { ...fakeRooms(), lobby }, "test", true);
     member.player.selectCharacter("sasuke", 0);
     client.send("devCheats", { passiveOpponent: true });
     const battle = new StoryBattle(STAGE_BY_ID.get("ch1-4") as Stage, "human", { now: 0 }); // vs Sasuke
@@ -129,9 +129,9 @@ describe("passive opponent", () => {
 describe("undying opponent", () => {
   /** Itachi vs the training dummy (60 HP, no regen), with cheats on. */
   function battle(cheats: Partial<DevCheats>) {
-    const lobby = new DojoRoom(fakeIo().io);
+    const lobby = new Lobby();
     const client = fakeSocket("human");
-    const member = handleConnection(client.socket, lobby, "test", true);
+    const member = handleConnection(client.socket, { ...fakeRooms(), lobby }, "test", true);
     member.player.selectCharacter("itachi", 0);
     client.send("devCheats", { noCooldowns: true, freeChakra: true, ...cheats });
     const b = new StoryBattle(STAGE_BY_ID.get("ch1-1") as Stage, "human", { now: 0 });

@@ -46,6 +46,12 @@ describe("bindSocket", () => {
     expect(emitted).toEqual([{ event: "selectCharacter", payload: { characterId: "gaara" } }]);
   });
 
+  it("goes back into the dojo on reconnect if its screen is open", () => {
+    store.getState().navigate({ name: "dojo" });
+    serverSends("connect");
+    expect(emitted.map((e) => e.event)).toEqual(["enterDojo"]);
+  });
+
   it("stores identity and snapshots", () => {
     serverSends("welcome", { playerId: "me", serverId: "game-1" });
     expect(store.getState()).toMatchObject({ playerId: "me", serverId: "game-1" });

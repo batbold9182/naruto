@@ -8,6 +8,7 @@ import { createKeyboardSignSource } from "./input/keyboard";
 import { bindShortcuts } from "./input/shortcuts";
 import { bindBattleLifecycle } from "./net/battleLifecycle";
 import { bindSocket } from "./net/bindSocket";
+import { bindDojoLifecycle } from "./net/dojoLifecycle";
 import { createSocket } from "./net/socket";
 import { gameStore } from "./store/gameStore";
 import { canWeaveSigns, isPlayScreen } from "./store/screens";
@@ -37,6 +38,8 @@ export function startGame(): () => void {
   });
   // Entering / leaving the battle screen starts / leaves the server-side battle.
   const unbindBattle = bindBattleLifecycle(gameStore, socket);
+  // Same for the dojo: other players can only hit you while its screen is open.
+  const unbindDojo = bindDojoLifecycle(gameStore, socket);
 
   // Story progress: load once, save whenever it changes.
   gameStore.getState().setClearedStages(loadProgress());
@@ -74,6 +77,7 @@ export function startGame(): () => void {
     unbindShortcuts();
     unsubscribeProgress();
     unbindBattle();
+    unbindDojo();
     unsubscribeCamera();
     clearInterval(expiry);
     socket.disconnect();
