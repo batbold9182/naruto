@@ -10,6 +10,9 @@ reports/
 frontend/public/art-private/*
 !frontend/public/art-private/README.md
 
+# MediaPipe files (npm run models:hands)
+frontend/public/models/
+
 # database
 database/migrations/meta/_journal.json.bak
 

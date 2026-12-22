@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
     "@naruto/handtracking": "*",
     "@naruto/shared": "*",
     "pixi.js": "^8.23.0",

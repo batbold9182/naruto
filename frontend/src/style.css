@@ -498,6 +498,19 @@ main.battle .battle-top {
 .dev-tools h2 {
   width: 100%;
 }
+.dev-hand-signs {
+  width: 100%;
+}
+.dev-hand-signs canvas {
+  display: block;
+  margin: 6px 0;
+  background: #000;
+  border-radius: 4px;
+  transform: scaleX(-1); /* mirrored, like the webcam view */
+}
+.dev-hand-signs p {
+  margin: 4px 0;
+}
 .dev-casts {
   display: flex;
   flex-wrap: wrap;

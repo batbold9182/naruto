@@ -1,4 +1,5 @@
 // App-wide singletons that live outside React, and the function that wires them together.
+import type { Sign } from "@naruto/shared";
 import { Webcam } from "./camera/webcam";
 import { createCommands } from "./game/commands";
 import { createHpDirector } from "./game/hpDirector";
@@ -20,6 +21,13 @@ export const story = createStoryCommands(gameStore);
 export const hpDirector = createHpDirector(gameStore);
 
 const SEQUENCE_EXPIRY_CHECK_MS = 250;
+
+/** Every sign source feeds this. Signs count in the dojo and in battles after the countdown — not in menus,
+ * dialogue or the 3-2-1. */
+export function handleSign(sign: Sign): void {
+  const { screen, battlePhase } = gameStore.getState();
+  if (canWeaveSigns(screen, battlePhase)) commands.makeSign(sign);
+}
 /** Let the final hit (and the target falling over) play before leaving the battle screen. */
 const BATTLE_END_DELAY_MS = 1200;
 
@@ -38,14 +46,9 @@ export function startGame(): () => void {
     if (state.clearedStages !== prev.clearedStages) saveProgress(state.clearedStages);
   });
 
-  // Signs count in the dojo and in battles after the countdown — not in menus, dialogue or the 3-2-1.
-  const signSources = [createKeyboardSignSource()]; // + webcam recognizer later
-  const stopSources = signSources.map((src) =>
-    src.start((sign) => {
-      const { screen, battlePhase } = gameStore.getState();
-      if (canWeaveSigns(screen, battlePhase)) commands.makeSign(sign);
-    }),
-  );
+  // The webcam hand-sign source is added by the dev tools for now (dev/index.ts).
+  const signSources = [createKeyboardSignSource()];
+  const stopSources = signSources.map((src) => src.start(handleSign));
   const unbindShortcuts = bindShortcuts({
     toggleCamera: () => {
       if (isPlayScreen(gameStore.getState().screen)) webcam.toggle();
