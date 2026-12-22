@@ -90,6 +90,8 @@ which fails ox, tiger and boar despite ≥ 98% accuracy).
 take (101 of 162 frames with no hands). Worth repeating with a second person and in other light before stage B
 data collection.
 
+**Next:** the image model, planned in [IMAGE_MODEL_PLAN.md](IMAGE_MODEL_PLAN.md).
+
 ## Setup
 
 ```powershell

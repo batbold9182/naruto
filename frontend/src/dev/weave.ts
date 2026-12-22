@@ -13,17 +13,21 @@ const defaultSchedule: Schedule = (fn, ms) => {
 };
 
 /**
- * Send `signs` to `makeSign`: the first one now, the rest WEAVE_GAP_MS apart.
+ * Send `signs` to `makeSign`: the first one after `startDelayMs` (0: right now), the rest WEAVE_GAP_MS apart.
  * Returns a function that cancels the signs not sent yet.
  */
 export function weave(
   signs: readonly Sign[],
   makeSign: (sign: Sign) => void,
   schedule: Schedule = defaultSchedule,
+  startDelayMs = 0,
 ): () => void {
-  const [first, ...rest] = signs;
-  if (first) makeSign(first);
-  const cancels = rest.map((sign, i) => schedule(() => makeSign(sign), (i + 1) * WEAVE_GAP_MS));
+  const cancels: (() => void)[] = [];
+  signs.forEach((sign, i) => {
+    const at = startDelayMs + i * WEAVE_GAP_MS;
+    if (at <= 0) makeSign(sign);
+    else cancels.push(schedule(() => makeSign(sign), at));
+  });
   return () => cancels.forEach((cancel) => cancel());
 }
 

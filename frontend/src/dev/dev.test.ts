@@ -8,6 +8,7 @@ import {
   type Sign,
 } from "@naruto/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createCommands } from "../game/commands";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
 import { createDevCaster } from "./devCast";
 import { bindDevHotkeys } from "./hotkeys";
@@ -81,6 +82,29 @@ describe("createDevCaster", () => {
     c.cast("tsukuyomi");
     vi.advanceTimersByTime(1000);
     expect(made).toEqual(["bird", ...JUTSU_BY_ID.get("tsukuyomi")!.signs]);
+  });
+
+  it("interrupting a cast casts the new jutsu, not a mix of both, and never too fast", () => {
+    vi.advanceTimersByTime(1000);
+    store.getState().setCharacter(CHARACTER_BY_ID.get("kakashi") as Character);
+    const casts: string[] = [];
+    const signTimes: number[] = [];
+    const commands = createCommands(store, {
+      emit: ((event: string, payload: { jutsuId: string }) => {
+        if (event === "signLocked") signTimes.push(performance.now());
+        if (event === "castRequest") casts.push(payload.jutsuId);
+      }) as never,
+    });
+    const c = createDevCaster(store, commands);
+    c.cast("lightning_spear"); // bird, then interrupted
+    vi.advanceTimersByTime(30);
+    c.cast("raikiri"); // bird + ox hare monkey would be Lightning Spear
+    vi.advanceTimersByTime(2000);
+    expect(casts).toEqual(["raikiri"]);
+    expect(signTimes).toHaveLength(5);
+    for (let i = 1; i < signTimes.length; i++) {
+      expect(signTimes[i]! - signTimes[i - 1]!).toBeGreaterThan(MIN_SIGN_INTERVAL_MS);
+    }
   });
 
   it("sends nothing during the countdown, like the keyboard", () => {
