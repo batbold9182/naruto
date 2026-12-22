@@ -8,7 +8,7 @@ type Handler = (payload?: unknown) => void;
 let store: GameStoreApi;
 let handlers: Map<string, Handler>;
 let emitted: { event: string; payload: unknown }[];
-let battlesEnded: boolean[];
+let battlesEnded: { stageId: string; won: boolean }[];
 let clock: number;
 
 /** Simulate the server sending an event. */
@@ -29,7 +29,7 @@ beforeEach(() => {
   } as unknown as BindableSocket;
   battlesEnded = [];
   clock = 1000;
-  bindSocket(socket, store, { onBattleEnded: (won) => battlesEnded.push(won), now: () => clock });
+  bindSocket(socket, store, { onBattleEnded: (stageId, won) => battlesEnded.push({ stageId, won }), now: () => clock });
 });
 
 describe("bindSocket", () => {
@@ -44,6 +44,12 @@ describe("bindSocket", () => {
     store.getState().setCharacter(CHARACTER_BY_ID.get("gaara") as Character);
     serverSends("connect");
     expect(emitted).toEqual([{ event: "selectCharacter", payload: { characterId: "gaara" } }]);
+  });
+
+  it("goes back into the dojo on reconnect if its screen is open", () => {
+    store.getState().navigate({ name: "dojo" });
+    serverSends("connect");
+    expect(emitted.map((e) => e.event)).toEqual(["enterDojo"]);
   });
 
   it("stores identity and snapshots", () => {
@@ -131,9 +137,9 @@ describe("bindSocket: story battles", () => {
     expect(store.getState().opponent?.hp).toBe(40);
   });
 
-  it("battleEnded reports the result", () => {
+  it("battleEnded reports which stage ended, and the result", () => {
     serverSends("battleEnded", { stageId: "ch1-4", won: true });
-    expect(battlesEnded).toEqual([true]);
+    expect(battlesEnded).toEqual([{ stageId: "ch1-4", won: true }]);
   });
 
   it("a reconnect during a battle restarts it", () => {

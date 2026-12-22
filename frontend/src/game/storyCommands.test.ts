@@ -1,8 +1,8 @@
 import { CHARACTER_BY_ID, type Character } from "@naruto/shared";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
 import { isPlayScreen } from "../store/screens";
-import { createStoryCommands, type StoryCommands } from "./storyCommands";
+import { BATTLE_END_DELAY_MS, createStoryCommands, type StoryCommands } from "./storyCommands";
 import { afterBattle, afterDialogue, enterStage } from "./storyFlow";
 
 describe("storyFlow", () => {
@@ -97,5 +97,74 @@ describe("story commands", () => {
     store.getState().clearStage("ch1-1");
     store.getState().clearStage("ch1-1");
     expect(store.getState().clearedStages).toEqual(["ch1-1"]);
+  });
+});
+
+describe("battleEnded (from the server)", () => {
+  let store: GameStoreApi;
+  let story: StoryCommands;
+  const screen = () => store.getState().screen;
+  const cleared = () => store.getState().clearedStages;
+  /** Go straight into a running fight. */
+  const fight = (stageId: string) => {
+    store.getState().navigate({ name: "battle", stageId });
+    store.getState().startFighting();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    store = createGameStore();
+    story = createStoryCommands(store);
+    fight("ch1-1");
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("saves a win at once, but shows the result only after the final hit has played", () => {
+    story.battleEnded("ch1-1", true);
+    expect(cleared()).toEqual(["ch1-1"]);
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS - 1);
+    expect(screen().name).toBe("battle");
+    vi.advanceTimersByTime(1);
+    expect(screen()).toEqual({ name: "dialogue", stageId: "ch1-1", phase: "after" });
+  });
+
+  it("a loss shows the result without clearing the stage", () => {
+    story.battleEnded("ch1-1", false);
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS);
+    expect(cleared()).toEqual([]);
+    expect(screen()).toEqual({ name: "result", stageId: "ch1-1", won: false });
+  });
+
+  it("keeps the win when the player leaves early, and doesn't pull them off the new screen", () => {
+    story.battleEnded("ch1-1", true);
+    story.openStoryMap();
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS);
+    expect(cleared()).toEqual(["ch1-1"]);
+    expect(screen()).toEqual({ name: "storyMap" });
+  });
+
+  it("doesn't clear or end another stage entered right after a win", () => {
+    story.battleEnded("ch1-1", true);
+    fight("ch1-2");
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS);
+    expect(cleared()).toEqual(["ch1-1"]);
+    expect(screen()).toEqual({ name: "battle", stageId: "ch1-2" });
+  });
+
+  it("doesn't end a replay of the same stage", () => {
+    story.battleEnded("ch1-1", true);
+    fight("ch1-1");
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS);
+    expect(screen()).toEqual({ name: "battle", stageId: "ch1-1" });
+  });
+
+  it("a result that arrives after the player moved on to another battle is saved, but doesn't end that battle", () => {
+    fight("ch1-2");
+    story.battleEnded("ch1-1", true);
+    vi.advanceTimersByTime(BATTLE_END_DELAY_MS);
+    expect(cleared()).toEqual(["ch1-1"]);
+    expect(screen()).toEqual({ name: "battle", stageId: "ch1-2" });
   });
 });

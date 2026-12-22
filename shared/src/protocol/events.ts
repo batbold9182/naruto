@@ -46,8 +46,12 @@ export interface ClientToServerEvents {
   castRequest: (payload: { jutsuId: string }) => void;
   /** Start a story battle against the stage's computer opponent. */
   startBattle: (payload: { stageId: string }) => void;
-  /** Leave the current battle (retreat). No-op outside a battle. */
+  /** The battle screen closed (retreat, or the battle is over). No-op outside a battle. */
   leaveBattle: () => void;
+  /** The Dojo screen opened: join the free-for-all. No-op during a battle. */
+  enterDojo: () => void;
+  /** The Dojo screen closed: other players can't hit you any more. No-op outside the dojo. */
+  leaveDojo: () => void;
   /** Dev only: change some cheats (an empty object just asks for the current ones). Ignored without --cheats. */
   devCheats: (payload: Partial<DevCheats>) => void;
 }

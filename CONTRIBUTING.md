@@ -187,7 +187,7 @@ jutsus])` (`lee.ts` is a short example), add it to `CHARACTER_KITS` in `characte
 ### Server and networking
 
 - **Add a client → server event:** add its type to `ClientToServerEvents` (`shared/src/protocol/events.ts`), a
-  handler in `server/src/net/handlers/<event>.ts` added to `handlers/index.ts`, send it from
+  handler in `server/src/net/handlers/<event>.ts` (listen with `safeOn`) added to `handlers/index.ts`, send it from
   `frontend/src/game/commands.ts`, and test it in `server/src/net/connection.test.ts`.
 - **Add a server → client event:** add it to `ServerToClientEvents`, emit it on the server, and handle it in
   `frontend/src/net/bindSocket.ts` by updating the store.

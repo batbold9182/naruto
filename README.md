@@ -34,7 +34,7 @@ npm run dev:frontend    # http://localhost:5173
 | Mode      | What                                                                                                     |
 | --------- | -------------------------------------------------------------------------------------------------------- |
 | **Story** | Chapter 1: nine stages vs computer opponents (training dummy → Jiraiya). Beat a character to unlock them |
-| **Dojo**  | Free-for-all practice with everyone connected to the server                                              |
+| **Dojo**  | Free-for-all practice with everyone in the dojo                                                          |
 
 - New players start as the **Academy Ninja** (no element, basic jutsus only: Kunai, Shuriken, Substitution, Clone).
 - Every story fight opens with a **3 · 2 · 1 · Start!** countdown; signs count from "Start!".
@@ -50,7 +50,7 @@ Until webcam recognition is built, the keyboard is the controller:
 | `2` | Ox    | `5` | Dragon | `8` | Ram    | `-` | Dog  |
 | `3` | Tiger | `6` | Snake  | `9` | Monkey | `=` | Boar |
 
-`Esc` toggles the camera. Try Kunai Throw: `3` `2` (tiger → ox), or Clone Jutsu: `8` `6` `3`.
+`Esc` toggles the camera. Try Kunai Throw: `3` `=` (tiger → boar), or Clone Jutsu: `8` `6` `3`.
 
 ### Combat in short
 

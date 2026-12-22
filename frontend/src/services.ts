@@ -8,6 +8,7 @@ import { createKeyboardSignSource } from "./input/keyboard";
 import { bindShortcuts } from "./input/shortcuts";
 import { bindBattleLifecycle } from "./net/battleLifecycle";
 import { bindSocket } from "./net/bindSocket";
+import { bindDojoLifecycle } from "./net/dojoLifecycle";
 import { createSocket } from "./net/socket";
 import { gameStore } from "./store/gameStore";
 import { canWeaveSigns, isPlayScreen } from "./store/screens";
@@ -28,17 +29,17 @@ export function handleSign(sign: Sign): void {
   const { screen, battlePhase } = gameStore.getState();
   if (canWeaveSigns(screen, battlePhase)) commands.makeSign(sign);
 }
-/** Let the final hit (and the target falling over) play before leaving the battle screen. */
-const BATTLE_END_DELAY_MS = 1200;
 
 /** Start everything. Called once from main.tsx, before React renders. */
 export function startGame(): () => void {
   bindSocket(socket, gameStore, {
     director: hpDirector,
-    onBattleEnded: (won) => setTimeout(() => story.finishBattle(won), BATTLE_END_DELAY_MS),
+    onBattleEnded: (stageId, won) => story.battleEnded(stageId, won),
   });
   // Entering / leaving the battle screen starts / leaves the server-side battle.
   const unbindBattle = bindBattleLifecycle(gameStore, socket);
+  // Same for the dojo: other players can only hit you while its screen is open.
+  const unbindDojo = bindDojoLifecycle(gameStore, socket);
 
   // Story progress: load once, save whenever it changes.
   gameStore.getState().setClearedStages(loadProgress());
@@ -76,6 +77,7 @@ export function startGame(): () => void {
     unbindShortcuts();
     unsubscribeProgress();
     unbindBattle();
+    unbindDojo();
     unsubscribeCamera();
     clearInterval(expiry);
     socket.disconnect();

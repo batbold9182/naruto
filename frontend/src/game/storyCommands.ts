@@ -3,6 +3,9 @@ import { STAGE_BY_ID, isStageUnlocked } from "@naruto/shared";
 import type { GameStoreApi } from "../store/gameStore";
 import { afterBattle, afterDialogue, enterStage } from "./storyFlow";
 
+/** Let the final hit (and the target falling over) play before leaving the battle screen. */
+export const BATTLE_END_DELAY_MS = 1200;
+
 export interface StoryCommands {
   openMenu(): void;
   openDojo(): void;
@@ -11,7 +14,12 @@ export interface StoryCommands {
   startStage(stageId: string): boolean;
   /** The current dialogue ran out of lines. */
   finishDialogue(): void;
-  /** The battle ended (from the AI later; from dev buttons for now). */
+  /**
+   * The server ended the battle on `stageId`. A win is saved at once, even if the player has already left;
+   * the result shows after BATTLE_END_DELAY_MS, and only if they're still in that same battle.
+   */
+  battleEnded(stageId: string, won: boolean): void;
+  /** End the battle on screen right now (dev buttons). */
   finishBattle(won: boolean): void;
 }
 
@@ -41,6 +49,16 @@ export function createStoryCommands(store: GameStoreApi): StoryCommands {
       if (screen.name !== "battle") return;
       if (won) s().clearStage(screen.stageId);
       s().navigate(afterBattle(screen.stageId, won));
+    },
+
+    battleEnded(stageId, won) {
+      if (won) s().clearStage(stageId);
+      const battle = s().screen;
+      if (battle.name !== "battle" || battle.stageId !== stageId) return;
+      setTimeout(() => {
+        // Every navigation makes a new screen object, so this also spots a replay of the same stage.
+        if (s().screen === battle) s().navigate(afterBattle(stageId, won));
+      }, BATTLE_END_DELAY_MS);
     },
   };
 }

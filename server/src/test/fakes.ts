@@ -1,6 +1,9 @@
 // Minimal stand-ins for Socket.IO so rooms and handlers can be tested without a network.
 import { Player } from "../game/Player";
 import type { GameServer, GameSocket } from "../net/types";
+import type { SharedRooms } from "../net/handlers";
+import { DojoRoom } from "../rooms/DojoRoom";
+import { Lobby } from "../rooms/Lobby";
 import type { Member, Room } from "../rooms/Room";
 
 /** A member (with a fresh Player) placed into `room`. */
@@ -79,4 +82,9 @@ export function fakeIo(): FakeIo {
     },
   };
   return { io: io as unknown as GameServer, broadcasts };
+}
+
+/** The shared rooms of a server, as index.ts creates them. */
+export function fakeRooms(io: GameServer = fakeIo().io): SharedRooms & { dojo: DojoRoom } {
+  return { lobby: new Lobby(), dojo: new DojoRoom(io) };
 }
