@@ -57,7 +57,7 @@ Until webcam recognition is built, the keyboard is the controller:
 - **Counters:** an element that beats the opponent's last-used element hits ×1.5 (Fire → Wind → Lightning → Earth → Water → Fire).
 - **Guards:** walls, Clone and Substitution reduce incoming damage for a moment.
 - **Burns:** Itachi's Amaterasu sets the target on fire: 20 damage per second for 5 seconds. Counters and guards only change the first second.
-- **Fusions:** two casts of fusing elements within 1.5 s become a stronger jutsu (Fire + Wind → Firestorm).
+- **Fusions:** start a second jutsu within 1.5 s of the first, and fusing elements become a stronger jutsu (Fire + Wind → Firestorm).
 - **Read the opponent:** their signs appear as they weave — see the attack coming.
 
 ## Art

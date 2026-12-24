@@ -23,6 +23,11 @@ export class SignBuffer {
     return this.entries.map((e) => e.sign);
   }
 
+  /** When the first of the last `count` signs was made: the moment a jutsu of `count` signs was started. */
+  startOfLast(count: number): number | undefined {
+    return this.entries.at(-count)?.ts;
+  }
+
   clear(): void {
     this.entries = [];
   }

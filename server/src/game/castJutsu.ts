@@ -46,12 +46,17 @@ export function checkCast(
 
 export interface PreviousCast {
   jutsu: Jutsu;
+  /** When it was cast. */
   ts: number;
 }
 
-/** If `prev` was cast within the fusion window and the elements fuse, returns the fused jutsu. */
-export function resolveFusion(prev: PreviousCast | null, jutsu: Jutsu, now: number): CastSuccess {
-  if (prev && now - prev.ts <= FUSION_WINDOW_MS) {
+/**
+ * If `jutsu` was started within the fusion window after `prev` was cast and the elements fuse, returns the fused
+ * jutsu. `startedAt` is when its first sign was made: finishing it may take longer than the window, so slower
+ * weavers (webcam) can fuse too.
+ */
+export function resolveFusion(prev: PreviousCast | null, jutsu: Jutsu, startedAt: number): CastSuccess {
+  if (prev && startedAt - prev.ts <= FUSION_WINDOW_MS) {
     const fusion = findFusion(prev.jutsu.element, jutsu.element);
     const fused = fusion && JUTSU_BY_ID.get(fusion.result);
     if (fused) return { ok: true, jutsu: fused, fusedFrom: [prev.jutsu.id, jutsu.id] };

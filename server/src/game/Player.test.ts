@@ -165,12 +165,33 @@ describe("fusion", () => {
     expect(fused.ok && fused.fusedFrom).toEqual(["fireball", "wind_blade"]);
   });
 
-  it("casts outside the window don't fuse", () => {
+  /** Kakashi casts Fireball, then weaves `signs` starting `delay` ms later, one every `step` ms, and casts Wind Blade. */
+  function windAfterFire(delay: number, step: number, signs = JUTSU_BY_ID.get("wind_blade")!.signs) {
     const k = setup("kakashi");
     k.cast("fireball");
-    k.advance(FUSION_WINDOW_MS + 1);
-    const r = k.cast("wind_blade");
-    expect(r.ok && r.jutsu.id).toBe("wind_blade");
+    let t = k.now + delay;
+    for (const [i, sign] of signs.entries()) {
+      if (i > 0) t += step;
+      expect(k.p.addSign(sign, t)).toEqual({ ok: true });
+    }
+    const r = k.p.cast("wind_blade", t);
+    return r.ok ? r.jutsu.id : r.reason;
+  }
+
+  it("starting the second jutsu in time fuses, however slowly it's finished (webcam speed)", () => {
+    expect(windAfterFire(400, 400)).toBe("firestorm"); // done 1.6 s after the first cast
+    expect(windAfterFire(FUSION_WINDOW_MS, SEQUENCE_TIMEOUT_MS)).toBe("firestorm"); // as slow as allowed
+  });
+
+  it("starting too late doesn't fuse, however fast it's finished", () => {
+    expect(windAfterFire(FUSION_WINDOW_MS + 1, MIN_SIGN_INTERVAL_MS)).toBe("wind_blade");
+  });
+
+  it("a leftover wrong sign before the jutsu isn't its start", () => {
+    const signs = ["rat", ...JUTSU_BY_ID.get("wind_blade")!.signs] as const;
+    // the wrong sign is in time, but the jutsu's own first sign comes too late
+    expect(windAfterFire(FUSION_WINDOW_MS - 100, 400, signs)).toBe("wind_blade");
+    expect(windAfterFire(400, 400, signs)).toBe("firestorm");
   });
 
   it("a fused jutsu doesn't chain into another fusion", () => {

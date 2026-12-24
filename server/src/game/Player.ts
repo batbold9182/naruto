@@ -124,10 +124,11 @@ export class Player {
     const { jutsu } = check;
     if (!freeChakra) resources.spendChakra(jutsu.chakraCost);
     if (!noCooldowns) this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
+    const startedAt = this.signs.startOfLast(jutsu.signs.length) ?? now;
     this.signs.clear();
     if (jutsu.guard) this.guard = { reduction: jutsu.guard.reduction, until: now + jutsu.guard.durationMs };
 
-    const result = resolveFusion(this.lastCast, jutsu, now);
+    const result = resolveFusion(this.lastCast, jutsu, startedAt);
     // A fused jutsu can't chain into another fusion.
     this.lastCast = result.fusedFrom ? null : { jutsu, ts: now };
     this.lastElementUsed = result.jutsu.element;

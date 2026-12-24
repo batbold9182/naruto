@@ -9,7 +9,7 @@ export const SEQUENCE_TIMEOUT_MS = 2000;
 /** Longest sign sequence kept in the buffer. */
 export const MAX_SEQUENCE_LENGTH = 8;
 
-/** Max gap between two casts for them to fuse. */
+/** To fuse, the second jutsu's first sign must come within this time of the first cast. Finishing it may take longer. */
 export const FUSION_WINDOW_MS = 1500;
 
 /** After HP hits 0 the player can't act for this long, then respawns at full HP/chakra. */
