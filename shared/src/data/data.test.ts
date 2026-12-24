@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   ALL_JUTSUS,
   CHARACTERS,
+  COUNTER_MULTIPLIER,
+  DODGE_BOOST,
   FUSIONS,
   JUTSU_BY_ID,
   canUseJutsu,
@@ -27,6 +29,21 @@ describe("jutsu data", () => {
 
   it("every fusion result is a real jutsu", () => {
     for (const f of FUSIONS) expect(JUTSU_BY_ID.has(f.result), `${f.a}+${f.b}`).toBe(true);
+  });
+
+  it("fusions hit harder than any single jutsu", () => {
+    const damage = (j: Jutsu) => j.power + ((j.burn?.damagePerSec ?? 0) * (j.burn?.durationMs ?? 0)) / 1000;
+    const strongest = Math.max(...ALL_JUTSUS.filter((j) => j.signs.length > 0).map(damage));
+    for (const f of FUSIONS.filter((x) => x.result !== "fizzle")) {
+      expect(JUTSU_BY_ID.get(f.result)!.power, f.result).toBeGreaterThan(strongest);
+    }
+  });
+
+  it("no single hit takes out a character with full HP", () => {
+    const strongest = Math.max(
+      ...ALL_JUTSUS.map((j) => j.power * (j.signs.length > 0 ? COUNTER_MULTIPLIER : 1) * DODGE_BOOST),
+    );
+    for (const c of CHARACTERS) expect(c.maxHp, c.id).toBeGreaterThan(strongest);
   });
 
   it("no sequence repeats the same sign twice in a row (lock-in can't repeat)", () => {

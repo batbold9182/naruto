@@ -2,6 +2,8 @@ import {
   CHARACTER_BY_ID,
   HIT_DELAY_MS,
   JUTSU_BY_ID,
+  STAGE_BY_ID,
+  opponentMaxHp,
   type Character,
   type Jutsu,
   type PlayerSnapshot,
@@ -155,8 +157,13 @@ describe("battle handlers", () => {
     expect(broadcasts).toEqual([]); // nothing went to the dojo
     expect(client.sent("castResolved")[0]).toMatchObject({ jutsuId: "wind_blade" });
     vi.advanceTimersByTime(HIT_DELAY_MS + BATTLE_TICK_MS);
-    expect(client.sent("hitLanded")[0]).toMatchObject({ jutsuId: "wind_blade", damage: 25 });
-    expect(client.sent<PlayerSnapshot>("opponentState").at(-1)).toMatchObject({ hp: 35 });
+    expect(client.sent("hitLanded")[0]).toMatchObject({
+      jutsuId: "wind_blade",
+      damage: JUTSU_BY_ID.get("wind_blade")!.power,
+    });
+    expect(client.sent<PlayerSnapshot>("opponentState").at(-1)).toMatchObject({
+      hp: opponentMaxHp(STAGE_BY_ID.get("ch1-1")!) - JUTSU_BY_ID.get("wind_blade")!.power,
+    });
     client.send("leaveBattle", undefined);
   });
 
@@ -173,7 +180,10 @@ describe("battle handlers", () => {
 
     client.send("leaveBattle", undefined);
     expect(member.room).toBe(rooms.lobby);
-    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ hp: 100, knockedOut: false });
+    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({
+      hp: CHARACTER_BY_ID.get("genin")!.maxHp,
+      knockedOut: false,
+    });
   });
 
   it("casting right after a win doesn't hit the dojo", () => {
@@ -245,7 +255,7 @@ describe("entering and leaving the dojo", () => {
     rooms.dojo.landHits();
     expect(sparring.client.sent("hitLanded")).toHaveLength(1);
     expect(inMenu.client.sent("hitLanded")).toEqual([]);
-    expect(inMenu.member.player.snapshot().hp).toBe(100);
+    expect(inMenu.member.player.snapshot()).toMatchObject({ hp: inMenu.member.player.currentCharacter!.maxHp });
   });
 
   it("leaving the dojo makes you safe again", () => {

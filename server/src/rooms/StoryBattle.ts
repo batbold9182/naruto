@@ -16,7 +16,7 @@ export function opponentCharacter(stage: Stage): Character {
   const o = stage.opponent;
   if (o.kind === "character") {
     const c = CHARACTER_BY_ID.get(o.characterId);
-    if (c) return c;
+    if (c) return o.maxHp ? { ...c, maxHp: o.maxHp } : c;
   }
   const name = o.kind === "dummy" ? o.name : o.characterId;
   const maxHp = o.kind === "dummy" ? o.maxHp : 100;
@@ -143,6 +143,7 @@ export class StoryBattle implements Room {
       fusedFrom: cast.fusedFrom,
       boosted: cast.boosted,
       guardKept: cast.guardKept,
+      tooLittleToFuse: cast.tooLittleToFuse,
       serverTs: now,
     });
     this.hits.launch(caster, target, cast, now);

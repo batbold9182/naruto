@@ -59,7 +59,7 @@ Until webcam recognition is built, the keyboard is the controller:
   next attack 25% stronger, **Clone** takes one hit (up to 30), **Earth Wall** absorbs 70 damage and **Water Wall** 50
   (twice as much against fire).
 - **Burns:** Itachi's Amaterasu sets the target on fire: 20 damage per second for 5 seconds. Counters and guards only change the first second.
-- **Fusions:** start a second jutsu within 1.5 s of the first, and fusing elements become a stronger jutsu (Fire + Wind → Firestorm).
+- **Fusions:** start a second jutsu within 1.5 s of the first, and fusing elements become a stronger jutsu (Fire + Wind → Firestorm). Both casts together cost 70–85% of your max chakra.
 - **Read the opponent:** their signs appear as they weave — see the attack coming.
 
 ## Art

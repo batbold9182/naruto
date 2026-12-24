@@ -24,20 +24,22 @@ export interface HitOutcome {
 const NOTHING = { landed: true, damage: 0, absorbed: 0, dodged: false, shieldBroken: false, counter: false };
 
 /**
- * Apply `jutsu` to `target`: counter bonus, then `boost` (the bonus after a dodge), then guards, then HP.
+ * Apply `jutsu` to `target`: counter bonus (not for fusions), then `boost` (the bonus after a dodge), then guards, then HP.
  *
  * A burning jutsu (Amaterasu) adds its first second of burn to the hit. Unless the target dodges, the rest of
  * the burn starts and ticks at the plain rate: walls and clones take the first second, but don't stop the fire.
  */
 export function applyHit(
-  jutsu: Pick<Jutsu, "power" | "element" | "burn">,
+  jutsu: Pick<Jutsu, "power" | "element" | "burn" | "signs">,
   target: Player,
   now = Date.now(),
   boost = 1,
 ): HitOutcome {
   const { burn, element } = jutsu;
-  const hit = computeDamage(jutsu, target.lastElement);
-  const firstTick = computeDamage({ power: burn?.damagePerSec ?? 0, element }, target.lastElement);
+  // Fusions (no signs of their own) hit hard enough without the counter bonus.
+  const targetElement = jutsu.signs.length === 0 ? null : target.lastElement;
+  const hit = computeDamage(jutsu, targetElement);
+  const firstTick = computeDamage({ power: burn?.damagePerSec ?? 0, element }, targetElement);
   const total = Math.round((hit.damage + firstTick.damage) * boost);
 
   const before = target.snapshot(now);

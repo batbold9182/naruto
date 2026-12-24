@@ -1,4 +1,4 @@
-import type { Element, Sign } from "../types";
+import type { Sign } from "../types";
 
 /** playerId used for the computer opponent in story battles. */
 export const BOT_PLAYER_ID = "bot";
@@ -73,8 +73,8 @@ export interface CombatState {
   /** Milliseconds left, by jutsu id. Jutsus that are ready aren't listed. */
   cooldowns: Readonly<Record<string, number>>;
   guards: readonly GuardState[];
-  /** Start a jutsu that fuses with `element` within `msLeft` to get a fusion. */
-  fusion: { element: Element; msLeft: number } | null;
+  /** Start a jutsu that fuses with `jutsuId` (the last cast) within `msLeft` to get a fusion. */
+  fusion: { jutsuId: string; msLeft: number } | null;
   /** The next attack is stronger, after a dodge. */
   boosted: boolean;
 }
@@ -113,6 +113,8 @@ export interface ServerToClientEvents {
     boosted?: true;
     /** Present when this guard had no effect: the stronger guard (jutsu id) that was already up stays. */
     guardKept?: string;
+    /** Present when this would have fused, but there wasn't enough chakra: it was cast normally. */
+    tooLittleToFuse?: true;
     serverTs: number;
   }) => void;
   castRejected: (payload: { jutsuId: string; reason: string }) => void;

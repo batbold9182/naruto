@@ -196,6 +196,42 @@ describe("fusion", () => {
     expect(windAfterFire(400, 400, signs)).toBe("firestorm");
   });
 
+  it("the two casts together cost the character's fusion chakra", () => {
+    const k = setup("kakashi"); // 57 in total
+    k.cast("earth_wall"); // 20
+    const before = k.snap().chakra;
+    const fused = k.cast("fireball"); // its own price (40) is more than the 37 that are left
+    expect(fused.ok && fused.jutsu.id).toBe("lava_burst");
+    expect(before + 6 * 0.6 - k.snap().chakra).toBeCloseTo(40, -0.5);
+
+    const s = setup("sakura"); // 76 in total
+    s.cast("earth_wall"); // 20
+    const left = s.snap().chakra;
+    expect(s.cast("water_wall")).toMatchObject({ ok: true, fusedFrom: ["earth_wall", "water_wall"] });
+    expect(left + 11 * 0.4 - s.snap().chakra).toBeCloseTo(56, -0.5); // not 20
+  });
+
+  it("without the chakra for a fusion, the second jutsu is cast normally at its own price", () => {
+    const k = setup("kakashi");
+    k.cast("raikiri");
+    k.cast("kunai_throw"); // no element, so Raikiri doesn't fuse with the next one
+    k.cast("water_wall");
+    const before = k.snap().chakra; // about 24: enough for Wind Blade (20), not for the fusion (37)
+    const r = k.cast("wind_blade");
+    expect(r).toMatchObject({ ok: true, jutsu: { id: "wind_blade" }, tooLittleToFuse: true });
+    expect(r.ok && r.fusedFrom).toBeUndefined();
+    expect(before + 6 * 0.4 - k.snap().chakra).toBeCloseTo(20, -0.5);
+  });
+
+  it("a fizzle costs nothing extra", () => {
+    const k = setup("kakashi");
+    k.cast("water_wall");
+    const before = k.snap().chakra;
+    const r = k.cast("fireball");
+    expect(r.ok && r.jutsu.id).toBe("fizzle");
+    expect(before + 6 * 0.6 - k.snap().chakra).toBeCloseTo(40, -0.5);
+  });
+
   it("a fused jutsu doesn't chain into another fusion", () => {
     const k = setup("kakashi");
     k.cast("water_wall");
@@ -231,7 +267,7 @@ describe("guards", () => {
     const k = setup("kakashi");
     k.cast("clone"); // waits 8 s: longer than the knockout
     k.p.boostNextAttack();
-    k.p.takeDamage(99, k.now);
+    k.p.takeDamage(stats("kakashi").maxHp - 1, k.now);
     k.p.ignite(20, 1000, k.now);
     k.advance(500);
     expect(k.snap()).toMatchObject({ knockedOut: true, guards: [] });

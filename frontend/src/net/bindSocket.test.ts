@@ -111,6 +111,7 @@ describe("bindSocket", () => {
     serverSends("hitLanded", { ...blocked, byPlayerId: "me", targetId: "other", jutsuId: "kunai_throw" });
     serverSends("castResolved", { playerId: "me", jutsuId: "fireball", serverTs: 0, boosted: true });
     serverSends("castResolved", { playerId: "me", jutsuId: "clone", serverTs: 0, guardKept: "earth_wall" });
+    serverSends("castResolved", { playerId: "me", jutsuId: "wind_blade", serverTs: 0, tooLittleToFuse: true });
 
     expect(
       store
@@ -130,6 +131,7 @@ describe("bindSocket", () => {
       ["ok", "Your Kunai Throw was blocked (15 damage)"],
       ["ok", "You cast Katon: Gōkakyū no Jutsu (Fireball Jutsu) — stronger after the dodge!"],
       ["ok", "You cast Bunshin no Jutsu (Clone Jutsu) — no effect: your Earth Wall is stronger"],
+      ["ok", "You cast Fūton: Kaze no Yaiba (Wind Blade) — not enough chakra to fuse"],
     ]);
   });
 });
@@ -222,7 +224,7 @@ describe("bindSocket: timers", () => {
     playerId: "me",
     cooldowns: { fireball: 3000 },
     guards: [{ jutsuId: "earth_wall", left: 70, msLeft: 5000 }],
-    fusion: { element: "fire", msLeft: 1500 },
+    fusion: { jutsuId: "fireball", msLeft: 1500 },
     boosted: true,
   };
 
@@ -231,7 +233,7 @@ describe("bindSocket: timers", () => {
     expect(store.getState().combat).toEqual({
       cooldowns: { fireball: 4000 }, // clock is at 1000
       guards: [{ jutsuId: "earth_wall", left: 70, endsAt: 6000 }],
-      fusion: { element: "fire", endsAt: 2500 },
+      fusion: { jutsuId: "fireball", endsAt: 2500 },
       boosted: true,
     });
   });

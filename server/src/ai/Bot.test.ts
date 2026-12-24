@@ -32,8 +32,8 @@ describe("scoreJutsu", () => {
     );
   });
 
-  it("counts a burn as damage: Amaterasu (0 power, 100 burn) beats Itachi's 50-power fire jutsu", () => {
-    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBe(100 - 70 * 0.2); // burn 20/s × 5 s, minus chakra
+  it("counts a burn as damage: Amaterasu (0 power, 100 burn) beats Itachi's fire jutsu", () => {
+    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBe(100 - jutsu("amaterasu").chakraCost * 0.2); // burn 20/s × 5 s, minus chakra
     expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBeGreaterThan(scoreJutsu(jutsu("ryuka"), ctx));
   });
 
@@ -43,7 +43,7 @@ describe("scoreJutsu", () => {
   });
 
   it("jutsus without a burn score as before", () => {
-    expect(scoreJutsu(jutsu("fireball"), ctx)).toBe(40 - 30 * 0.2);
+    expect(scoreJutsu(jutsu("fireball"), ctx)).toBe(jutsu("fireball").power - jutsu("fireball").chakraCost * 0.2);
   });
 
   it("values walls much more when HP is low", () => {

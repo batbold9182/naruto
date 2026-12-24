@@ -5,10 +5,10 @@ export const sakura = defineCharacter(
     id: "sakura",
     name: "Sakura Haruno",
     natures: ["earth", "water"],
-    maxHp: 100,
-    hpRegenPerSec: 2.5, // medical ninjutsu
+    maxHp: 250,
+    hpRegenPerSec: 1, // medical ninjutsu
     maxChakra: 90,
-    chakraRegenPerSec: 15,
+    chakraRegenPerSec: 11,
   },
   // Signature jutsus — only Sakura Haruno can cast these.
   [
@@ -18,8 +18,8 @@ export const sakura = defineCharacter(
       romaji: "Ōka Shōten",
       element: "earth",
       signs: ["boar", "dragon", "tiger"],
-      chakraCost: 30,
-      power: 60,
+      chakraCost: 25,
+      power: 45,
       cooldownMs: 4000,
       effect: "oka_shoten",
     },

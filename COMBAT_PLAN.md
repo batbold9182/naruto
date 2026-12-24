@@ -131,37 +131,138 @@ dodge on purpose yet; that comes with `reads` in step 7.
 
 Most fights end in 2–4 hits, far below the 6–8 we want. Webcam players mostly lose from stage 5 on. Stage 4 is too easy.
 
-## Step 6: HP and damage
+## Step 6: HP, chakra and damage
 
-**HP × 2.5** for every character, with regen unchanged:
+Status: built 2026-12-24 with the numbers below, opponent speeds included.
 
-| Character     | HP now | New HP |
-| ------------- | -----: | -----: |
-| Academy Ninja |    100 |    250 |
-| Naruto        |    120 |    300 |
-| Sasuke        |    100 |    250 |
-| Kakashi       |    100 |    250 |
-| Sakura        |    100 |    250 |
-| Gaara         |    140 |    350 |
-| Rock Lee      |    130 |    325 |
-| Itachi        |     90 |    225 |
-| Jiraiya       |    120 |    300 |
+### Characters
 
-**Damage follows the number of signs:**
+HP × 2.5, chakra regen about × 0.75, and HP regen at most 1 per second. Max chakra stays.
 
-| Signs | Common jutsu | Signature jutsu |
-| ----: | -----------: | --------------: |
-|     2 |           15 |               – |
-|     3 |           25 |              40 |
-|     4 |           40 |              60 |
-|     5 |           55 |              80 |
-|     6 |           75 |             100 |
+| Character     |        HP | Max chakra | Chakra regen/s | HP regen/s |
+| ------------- | --------: | ---------: | -------------: | ---------: |
+| Academy Ninja | 100 → 250 |         80 |         12 → 9 |    1.5 → 1 |
+| Naruto        | 120 → 300 |        150 |         12 → 9 |      2 → 1 |
+| Sasuke        | 100 → 250 |        100 |       10 → 7.5 |          1 |
+| Kakashi       | 100 → 250 |         80 |          8 → 6 |          1 |
+| Sakura        | 100 → 250 |         90 |        15 → 11 |    2.5 → 1 |
+| Gaara         | 140 → 350 |        130 |       10 → 7.5 |        0.5 |
+| Rock Lee      | 130 → 325 |         70 |      14 → 10.5 |    1.5 → 1 |
+| Itachi        |  90 → 225 |         95 |          9 → 7 |          1 |
+| Jiraiya       | 120 → 300 |        110 |       10 → 7.5 |    1.5 → 1 |
 
-- Fusions do **100–130**, because they take two casts.
-- Jutsus with a special effect (Amaterasu's burn, Kage Bunshin) are set by hand.
-- Chakra costs and cooldowns are adjusted to match, so a stronger jutsu isn't always the best choice.
-- The first stages get weaker opponents, because the Academy Ninja only has basic jutsus and those fights would drag.
-- `×1.5` for counters stays.
+- **Chakra regen goes down** because it's so fast today that a webcam player gets most of a jutsu's cost back while
+  weaving the next one. Costs don't matter until this changes.
+- **HP regen is capped** because fights get longer: Sakura would heal more than her whole HP bar in the longest ones.
+
+### Jutsus
+
+More signs, more damage. Chakra is a bit more than half the damage, less for cheap basics.
+
+| Jutsu            | Signs |    Damage |  Chakra | Cooldown (s) |
+| ---------------- | ----: | --------: | ------: | -----------: |
+| Kunai Throw      |     2 |        15 |       5 |            1 |
+| Shuriken Barrage |     3 |        25 | 15 → 12 |          2.5 |
+| Wind Blade       |     4 |   25 → 40 |      20 |        2 → 3 |
+| Lightning Spear  |     4 |   30 → 40 | 25 → 20 |      2.5 → 3 |
+| Fireball         |     6 |   40 → 75 | 30 → 40 |        3 → 5 |
+| Rasengan         |     3 |   55 → 45 | 35 → 25 |            4 |
+| Kage Bunshin     |     3 |   20 → 35 | 25 → 18 |            3 |
+| Rasenshuriken    |     5 | 110 → 100 |      60 |        8 → 9 |
+| Chidori          |     3 |   60 → 45 | 35 → 25 |            4 |
+| Hōsenka          |     6 |   45 → 85 | 30 → 45 |        3 → 6 |
+| Raikiri          |     4 |   75 → 60 | 45 → 35 |            5 |
+| Tsuiga           |     5 |   50 → 80 | 35 → 45 |        4 → 6 |
+| Ōka Shōten       |     3 |   60 → 45 | 30 → 25 |            4 |
+| Sabaku Kyū       |     3 |   45 → 40 | 30 → 22 |            3 |
+| Sabaku Sōsō      |     5 |   95 → 90 |      55 |        7 → 8 |
+| Konoha Senpū     |     3 |   35 → 40 | 15 → 18 |        2 → 3 |
+| Omote Renge      |     4 |   75 → 70 |      40 |            6 |
+| Ryūka            |     5 |   50 → 75 | 30 → 40 |      3.5 → 5 |
+| Amaterasu        |     4 |  100 burn | 70 → 60 |        8 → 9 |
+| Tsukuyomi        |     4 |        65 | 50 → 40 |            7 |
+| Gamayu Endan     |     5 |   75 → 80 |      45 |        5 → 6 |
+| Ranjishigami     |     4 |   50 → 55 | 35 → 32 |            4 |
+
+Guards stay as they are.
+
+### Fusions
+
+**Damage 120–150** (decided):
+
+| Fusion     | Damage   |
+| ---------- | -------- |
+| Firestorm  | 90 → 150 |
+| Lava Burst | 85 → 140 |
+| Shock Wave | 80 → 135 |
+| Ice Storm  | 75 → 130 |
+| Mud Flow   | 60 → 120 |
+
+**The two casts together cost 70–85% of your max chakra** (decided). Fast regen means a higher share:
+
+| Character | Full chakra in | Share | Chakra in total |
+| --------- | -------------: | ----: | --------------: |
+| Sakura    |            8 s |   84% |              76 |
+| Kakashi   |           13 s |   72% |              57 |
+| Itachi    |           14 s |   71% |              68 |
+| Jiraiya   |           15 s |   70% |              77 |
+
+- One formula, so new characters get a share automatically: 85% if chakra refills in 8 s or less, down to 70% at 14 s or more.
+- The first jutsu costs its normal price. The second one pays the rest of the share, but never less than its own price.
+- Not enough chakra for the rest? The second jutsu is cast normally: you lose the fusion, not the jutsu.
+- The fusion hint shows the chakra still needed.
+- A fizzle costs nothing extra.
+- **Proposed: fusions get no ×1.5 counter bonus.** Otherwise a countering Firestorm does 225, exactly Itachi's full HP.
+  The +25% after a dodge stays.
+
+### What the balance tool says
+
+Tried on a copy of the game, 200 fights per stage, averages over stages 2–9:
+
+| Version                              | Webcam             | Keyboard            |
+| ------------------------------------ | ------------------ | ------------------- |
+| Today (100 fights)                   | 3.3 hits, 13 s     | 3.4 hits, 6 s       |
+| New numbers, chakra regen unchanged  | 7.3 hits, 28 s     | 9.8 hits, 15 s      |
+| **New numbers, regen × 0.75 (plan)** | **7.7 hits, 30 s** | **10.6 hits, 16 s** |
+| New numbers, regen × 0.6             | 8.2 hits, 32 s     | 11.5 hits, 18 s     |
+
+Blocked hits count as hits. The webcam reaches the targets of 6–8 hits and 25–40 s.
+
+These numbers don't fix difficulty: webcam players still win only 20–30% against Gaara, Itachi and Jiraiya, and keyboard
+players almost always win before Jiraiya. That's tuned last, per stage.
+
+**The full plan, stage by stage** (400 fights each, webcam 800 ms per sign, Sakura with 150 HP in stage 2):
+
+| Stage | Fight                   | Win rate today | With the plan | Opponent's ms per sign | Win rate with that speed | Hits, seconds |
+| ----- | ----------------------- | -------------: | ------------: | ---------------------: | -----------------------: | ------------: |
+| 2     | Academy Ninja vs Sakura |            73% |           99% |              700 → 550 |                      94% |      13.9, 48 |
+| 3     | Sakura vs Naruto        |            72% |           96% |              600 → 450 |                      88% |       7.1, 29 |
+| 4     | Naruto vs Sasuke        |            92% |           78% |                    500 |                      78% |       5.1, 21 |
+| 5     | Sasuke vs Gaara         |            26% |           31% |              550 → 750 |                      73% |       5.5, 30 |
+| 6     | Gaara vs Kakashi        |            36% |           62% |              400 → 650 |                      62% |       5.1, 24 |
+| 7     | Kakashi vs Rock Lee     |            45% |           63% |                    400 |                      63% |       7.4, 32 |
+| 8     | Rock Lee vs Itachi      |            18% |           21% |              400 → 650 |                      58% |       5.1, 21 |
+| 9     | Itachi vs Jiraiya       |            28% |           24% |              500 → 620 |                      56% |       3.7, 18 |
+
+- Win rates then fall smoothly, close to the 90% → 50% target. Jiraiya's fight is still short.
+- **Everything depends on the player's speed.** With these speeds a 600 ms webcam player wins 64–99%, a 1000 ms player
+  21–86%, and a keyboard player (300 ms) 94–100%. Measure real webcam speed before finishing the tuning.
+- Kakashi isn't harder when he's faster (62% at 400 ms, 38% at 550 ms). The bot picks jutsus badly, so tune him again
+  after step 7.
+
+### Building it
+
+1. Characters and jutsus (data only), with a test that fusions do more damage than any single jutsu.
+2. Fusion cost: `fusionCost(character)` in `shared/src/rules/`, used by `Player.cast` and the hint in `CombatTimers.tsx`.
+3. No counter bonus on fusions: `shared/src/rules/damage.ts`.
+4. First stages: about 100 HP for the dummy and a weaker Sakura (that fight takes 72 s by webcam), with an HP override per stage.
+5. Tune each stage's `signMs` and `mistakeChance` with `npm run balance`, for webcam win rates falling from about 90% to 50%.
+
+### Later: balance with real matches
+
+Decided: once the database is connected, save every match and tune from real data instead of the 800 ms guess. Useful per
+match: characters, stage, winner, length, keyboard or webcam, time between signs, each cast (jutsu, fusion or not), each hit
+(damage, blocked, dodged) and a version number for the balance, so matches from before and after a change aren't mixed.
 
 ## Step 7: Smarter bots
 
@@ -193,7 +294,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 - [x] 3. New guards
 - [x] 4. Timers for the UI
 - [x] 5. Balance tool
-- [ ] 6. HP and damage
+- [x] 6. HP, chakra and damage
 - [ ] 7. Smarter bots
 - [ ] Play every stage by keyboard and by webcam, then update `DESIGN.md` (5.3–5.7 and 6.1) and the README
 

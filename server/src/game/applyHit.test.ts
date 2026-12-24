@@ -1,7 +1,9 @@
-import { COUNTER_MULTIPLIER, JUTSU_BY_ID, type Character } from "@naruto/shared";
+import { COUNTER_MULTIPLIER, JUTSU_BY_ID, type Character, type Element } from "@naruto/shared";
 import { describe, expect, it, vi } from "vitest";
 import { applyHit } from "./applyHit";
 import { Player } from "./Player";
+
+const attack = (power: number, element: Element) => ({ power, element, signs: ["ram"] as const });
 
 /** No regen, so the numbers are easy to read. */
 const target: Character = {
@@ -14,7 +16,12 @@ const target: Character = {
   chakraRegenPerSec: 0,
 };
 
-const amaterasu = { power: 0, element: "fire" as const, burn: { damagePerSec: 20, durationMs: 5000 } };
+const amaterasu = {
+  power: 0,
+  signs: JUTSU_BY_ID.get("amaterasu")!.signs,
+  element: "fire" as const,
+  burn: { damagePerSec: 20, durationMs: 5000 },
+};
 
 function player(): Player {
   const p = new Player("p");
@@ -56,9 +63,16 @@ describe("applyHit with a burn", () => {
     expect(p.snapshot(4000)).toMatchObject({ hp: 200, burning: false });
   });
 
+  it("a fusion gets no counter bonus", () => {
+    const p = player();
+    vi.spyOn(p, "lastElement", "get").mockReturnValue("wind");
+    const firestorm = JUTSU_BY_ID.get("firestorm")!;
+    expect(applyHit(firestorm, p, 0)).toMatchObject({ damage: firestorm.power, counter: false });
+  });
+
   it("jutsus without a burn hit as before", () => {
     const p = player();
-    const hit = applyHit({ power: 40, element: "fire" }, p, 0);
+    const hit = applyHit(attack(40, "fire"), p, 0);
     expect(hit).toMatchObject({ damage: 40, landed: true });
     expect(hit.after.burning).toBe(false);
   });
@@ -72,7 +86,7 @@ describe("applyHit against guards", () => {
   it("what a guard doesn't absorb goes through to HP", () => {
     const p = player();
     guard(p, "clone");
-    expect(applyHit({ power: 75, element: "lightning" }, p, 0)).toMatchObject({
+    expect(applyHit(attack(75, "lightning"), p, 0)).toMatchObject({
       damage: 45,
       absorbed: 30,
       dodged: false,
@@ -84,13 +98,13 @@ describe("applyHit against guards", () => {
     const p = player();
     vi.spyOn(p, "lastElement", "get").mockReturnValue("wind");
     guard(p, "earth_wall");
-    expect(applyHit({ power: 40, element: "fire" }, p, 0)).toMatchObject({ absorbed: 60, damage: 0, counter: true });
+    expect(applyHit(attack(40, "fire"), p, 0)).toMatchObject({ absorbed: 60, damage: 0, counter: true });
   });
 
   it("hits on a knocked-out target don't land", () => {
     const p = player();
     p.takeDamage(200, 0);
     guard(p, "earth_wall");
-    expect(applyHit({ power: 40, element: "fire" }, p, 0)).toMatchObject({ landed: false, damage: 0, absorbed: 0 });
+    expect(applyHit(attack(40, "fire"), p, 0)).toMatchObject({ landed: false, damage: 0, absorbed: 0 });
   });
 });

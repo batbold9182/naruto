@@ -24,8 +24,9 @@ export function castResolvedMessage(
   const kept = p.guardKept
     ? ` — no effect: ${who === "You" ? "your" : "their"} ${nameOf(p.guardKept)} is stronger`
     : "";
+  const unfused = p.tooLittleToFuse ? " — not enough chakra to fuse" : "";
   const fused = p.fusedFrom ? ` (fusion: ${p.fusedFrom.map(nameOf).join(" + ")})` : "";
-  return `${who} cast ${name}${fused}${p.boosted ? " — stronger after the dodge!" : ""}${kept}`;
+  return `${who} cast ${name}${fused}${p.boosted ? " — stronger after the dodge!" : ""}${kept}${unfused}`;
 }
 
 /** You hit someone, or someone hit you. */

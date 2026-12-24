@@ -1,10 +1,21 @@
-import { CHARACTER_BY_ID, HIT_DELAY_MS, JUTSU_BY_ID, type Character, type Jutsu } from "@naruto/shared";
+import {
+  CHARACTER_BY_ID,
+  COUNTER_MULTIPLIER,
+  DODGE_BOOST,
+  HIT_DELAY_MS,
+  JUTSU_BY_ID,
+  type Character,
+  type Jutsu,
+} from "@naruto/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { FlyingHits } from "./FlyingHits";
 import { Player } from "./Player";
 import type { CastSuccess } from "./types";
 
 const jutsu = (id: string) => JUTSU_BY_ID.get(id) as Jutsu;
+
+const FIREBALL = jutsu("fireball").power;
+const FULL_HP = (CHARACTER_BY_ID.get("kakashi") as Character).maxHp;
 
 /** `id` as Kakashi without regen, so HP only changes through hits. */
 function fighter(id: string): Player {
@@ -39,15 +50,15 @@ describe("FlyingHits", () => {
   it("a hit lands HIT_DELAY_MS after the launch, once", () => {
     launch(a, b, "fireball", 1000);
     expect(hits.land(1000 + HIT_DELAY_MS - 1)).toEqual([]);
-    expect(b.snapshot(1000 + HIT_DELAY_MS - 1).hp).toBe(100);
+    expect(b.snapshot(1000 + HIT_DELAY_MS - 1).hp).toBe(FULL_HP);
 
     expect(hits.land(1000 + HIT_DELAY_MS)).toEqual([
       {
         byPlayerId: "a",
         targetId: "b",
         jutsuId: "fireball",
-        damage: 40,
-        hp: 60,
+        damage: FIREBALL,
+        hp: FULL_HP - FIREBALL,
         knockedOut: false,
         counter: false,
         absorbed: 0,
@@ -61,36 +72,36 @@ describe("FlyingHits", () => {
   it("a guard cast while the attack is in the air works", () => {
     launch(a, b, "fireball", 1000);
     castAt(b, "earth_wall", 1700);
-    expect(hits.land(1800)).toMatchObject([{ damage: 0, absorbed: 40 }]);
+    expect(hits.land(1800)).toMatchObject([{ absorbed: 70, damage: FIREBALL - 70 }]);
   });
 
   it("a guard that runs out before the attack lands doesn't help", () => {
     castAt(b, "substitution", 500); // lasts 1.5 s
     launch(a, b, "fireball", 1300); // cast while the guard is up, lands at 2100
-    expect(hits.land(2100)).toMatchObject([{ damage: 40, dodged: false }]);
+    expect(hits.land(2100)).toMatchObject([{ damage: FIREBALL, dodged: false }]);
   });
 
   it("dodging an attack makes your next one 25% stronger, once", () => {
     launch(a, b, "fireball", 1000);
     castAt(b, "substitution", 1700);
-    expect(hits.land(1800)).toMatchObject([{ targetId: "b", damage: 0, dodged: true, hp: 100 }]);
+    expect(hits.land(1800)).toMatchObject([{ targetId: "b", damage: 0, dodged: true, hp: FULL_HP }]);
 
     const first = weaveAndCast(b, "fireball", 3000);
     expect(first.boosted).toBe(true);
     hits.launch(b, a, first, 3000);
-    expect(hits.land(3800)).toMatchObject([{ targetId: "a", damage: 50 }]);
+    expect(hits.land(3800)).toMatchObject([{ targetId: "a", damage: Math.round(FIREBALL * DODGE_BOOST) }]);
     expect(weaveAndCast(b, "wind_blade", 6000).boosted).toBeUndefined();
   });
 
   it("counters use what the target cast last when it lands", () => {
     launch(a, b, "fireball", 1000);
     castAt(b, "wind_blade", 1700); // fire beats wind
-    expect(hits.land(1800)).toMatchObject([{ damage: 60, counter: true }]);
+    expect(hits.land(1800)).toMatchObject([{ damage: Math.round(FIREBALL * COUNTER_MULTIPLIER), counter: true }]);
   });
 
   it("the first hit to land wins: a knocked-out fighter's attacks are lost", () => {
-    a.takeDamage(90, 0); // both on 10 HP
-    b.takeDamage(90, 0);
+    a.takeDamage(FULL_HP - 10, 0); // both on 10 HP
+    b.takeDamage(FULL_HP - 10, 0);
     launch(a, b, "fireball", 1000);
     launch(b, a, "fireball", 1010);
     // Both are due in the same check.

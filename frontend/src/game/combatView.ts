@@ -1,6 +1,6 @@
 // The server sends how much time is left; the client stores when that is on its own clock (performance.now)
 // and counts down by itself.
-import type { CombatState, Element, GuardState } from "@naruto/shared";
+import type { CombatState, GuardState } from "@naruto/shared";
 
 export interface GuardView {
   jutsuId: string;
@@ -13,7 +13,8 @@ export interface CombatView {
   /** When each jutsu is ready again, by jutsu id. */
   cooldowns: Readonly<Record<string, number>>;
   guards: readonly GuardView[];
-  fusion: { element: Element; endsAt: number } | null;
+  /** Cast a jutsu that fuses with this one (the last cast) in time to get a fusion. */
+  fusion: { jutsuId: string; endsAt: number } | null;
   boosted: boolean;
 }
 
@@ -27,7 +28,7 @@ export function toCombatView(state: CombatState, now: number): CombatView {
   return {
     cooldowns: Object.fromEntries(Object.entries(state.cooldowns).map(([id, msLeft]) => [id, now + msLeft])),
     guards: toGuardViews(state.guards, now),
-    fusion: state.fusion && { element: state.fusion.element, endsAt: now + state.fusion.msLeft },
+    fusion: state.fusion && { jutsuId: state.fusion.jutsuId, endsAt: now + state.fusion.msLeft },
     boosted: state.boosted,
   };
 }

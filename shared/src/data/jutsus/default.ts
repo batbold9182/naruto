@@ -18,7 +18,7 @@ export const DEFAULT_JUTSU: readonly Jutsu[] = [
     romaji: "Shuriken",
     element: "none",
     signs: ["dog", "boar", "tiger"],
-    chakraCost: 15,
+    chakraCost: 12,
     power: 25,
     cooldownMs: 2500,
     effect: "shuriken",

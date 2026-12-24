@@ -52,7 +52,8 @@ export function CombatTimers() {
   const { guards, fusion, boosted } = useGame((s) => s.combat);
   const incoming = useGame((s) => s.incoming);
   const character = useGame((s) => s.character);
-  const options = character && fusion ? fusionOptions(character, fusion.element) : [];
+  const first = fusion && JUTSU_BY_ID.get(fusion.jutsuId);
+  const options = character && first ? fusionOptions(character, first) : [];
 
   return (
     <div className="timers">
@@ -69,7 +70,7 @@ export function CombatTimers() {
       {fusion && options.length > 0 && (
         <Timer
           kind="fusion"
-          label={`Fuse: ${options.map((o) => `${o.element} → ${o.jutsu.name}`).join(", ")}`}
+          label={`Fuse: ${options.map((o) => `${o.element} → ${o.jutsu.name} (${o.chakraCost} chakra)`).join(", ")}`}
           endsAt={fusion.endsAt}
           totalMs={FUSION_WINDOW_MS}
         />

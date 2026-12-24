@@ -11,7 +11,7 @@ export function toCombatState(playerId: string, timers: CombatTimers, now: numbe
     playerId,
     cooldowns: Object.fromEntries(Object.entries(cooldowns).map(([id, until]) => [id, until - now])),
     guards: guards.map(({ jutsuId, left, until }) => ({ jutsuId, left, msLeft: until - now })),
-    fusion: fusion && { element: fusion.element, msLeft: fusion.until - now },
+    fusion: fusion && { jutsuId: fusion.jutsuId, msLeft: fusion.until - now },
     boosted,
   };
 }

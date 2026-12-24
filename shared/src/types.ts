@@ -67,7 +67,9 @@ export interface Fusion {
 // ---- Story mode ------------------------------------------------------------
 
 /** Who you fight in a stage: a playable character, or a non-character like a training dummy. */
-export type StageOpponent = { kind: "character"; characterId: string } | { kind: "dummy"; name: string; maxHp: number };
+export type StageOpponent =
+  /** `maxHp`: less (or more) HP than the playable character, for this stage only. */
+  { kind: "character"; characterId: string; maxHp?: number } | { kind: "dummy"; name: string; maxHp: number };
 
 /** Difficulty knobs for the computer opponent (used once the AI exists). */
 export interface StageAi {

@@ -32,7 +32,7 @@ describe("combatState", () => {
       playerId: "me",
       cooldowns: { earth_wall: cooldown("earth_wall") - 200 },
       guards: [{ jutsuId: "earth_wall", left: 70, msLeft: 4800 }],
-      fusion: { element: "earth", msLeft: FUSION_WINDOW_MS - 200 },
+      fusion: { jutsuId: "earth_wall", msLeft: FUSION_WINDOW_MS - 200 },
       boosted: false,
     });
   });
@@ -68,7 +68,7 @@ describe("combatState", () => {
     castAt(member, "kunai_throw", 1000);
     expect(member.player.combatTimers(1000).fusion).toBeNull();
     castAt(member, "fireball", 2000);
-    expect(member.player.combatTimers(2000).fusion).toEqual({ element: "fire", until: 2000 + FUSION_WINDOW_MS });
+    expect(member.player.combatTimers(2000).fusion).toEqual({ jutsuId: "fireball", until: 2000 + FUSION_WINDOW_MS });
     castAt(member, "wind_blade", 2500); // firestorm
     expect(member.player.combatTimers(2500).fusion).toBeNull();
   });

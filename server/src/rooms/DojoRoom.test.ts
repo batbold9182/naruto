@@ -1,5 +1,6 @@
 import {
   CHARACTER_BY_ID,
+  COUNTER_MULTIPLIER,
   HIT_DELAY_MS,
   JUTSU_BY_ID,
   type Character,
@@ -45,7 +46,11 @@ describe("DojoRoom", () => {
     mb.player.cast("wind_blade", 400);
     room.onCast(ma, { ok: true, jutsu: jutsu("fireball") }, 500);
     room.landHits(500 + HIT_DELAY_MS);
-    expect(b.sent("hitLanded")[0]).toMatchObject({ damage: 60, counter: true, dodged: false });
+    expect(b.sent("hitLanded")[0]).toMatchObject({
+      damage: Math.round(jutsu("fireball").power * COUNTER_MULTIPLIER),
+      counter: true,
+      dodged: false,
+    });
   });
 
   it("onCast broadcasts to the room at once, then damages every other member", () => {
@@ -70,8 +75,8 @@ describe("DojoRoom", () => {
         byPlayerId: "a",
         targetId: "b",
         jutsuId: "fireball",
-        damage: 40,
-        hp: character("naruto").maxHp - 40,
+        damage: jutsu("fireball").power,
+        hp: character("naruto").maxHp - jutsu("fireball").power,
         knockedOut: false,
         counter: false,
         absorbed: 0,
@@ -109,7 +114,8 @@ describe("DojoRoom", () => {
     const { room, b, ma, mb } = setup();
     ma.player.selectCharacter("naruto", 0);
     mb.player.selectCharacter("kakashi", 0);
-    room.onCast(ma, { ok: true, jutsu: jutsu("rasenshuriken") }, 0); // 110 damage vs 100 HP
+    mb.player.takeDamage(character("kakashi").maxHp - 10, 0);
+    room.onCast(ma, { ok: true, jutsu: jutsu("rasenshuriken") }, 0);
     room.landHits(HIT_DELAY_MS);
     expect(b.sent("hitLanded")[0]).toMatchObject({ hp: 0, knockedOut: true });
   });

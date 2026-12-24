@@ -47,6 +47,7 @@ export class DojoRoom implements Room {
       fusedFrom: cast.fusedFrom,
       boosted: cast.boosted,
       guardKept: cast.guardKept,
+      tooLittleToFuse: cast.tooLittleToFuse,
       serverTs: now,
     });
 
