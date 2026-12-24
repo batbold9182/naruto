@@ -9,6 +9,12 @@ export const BOT_START_DELAY_MS = 800;
 /** How long to wait before re-checking when nothing is affordable. */
 export const BOT_IDLE_RETRY_MS = 400;
 
+/**
+ * "opponent": pauses before casting and rests afterwards, so the player has time to react.
+ * "human": casts with the last sign and carries on, like a real player (used to simulate one, see balance/).
+ */
+export type BotPace = "opponent" | "human";
+
 export type BotEvent = { type: "sign"; sign: Sign } | { type: "cast"; jutsu: Jutsu; result: CastResult };
 
 /** What the bot knows about the fight when deciding. */
@@ -74,11 +80,12 @@ export class Bot {
     private readonly ai: StageAi,
     startAt: number,
     private readonly rng: () => number = Math.random,
+    private readonly pace: BotPace = "opponent",
   ) {
     this.nextActionAt = startAt + BOT_START_DELAY_MS;
   }
 
-  /** Advance to `now`: at most one sign or one cast per call. */
+  /** Advance to `now`: at most one sign and one cast per call. */
   tick(now: number, view: BotView): BotEvent[] {
     if (this.ai.passive || now < this.nextActionAt) return [];
     if (this.player.snapshot(now).knockedOut) {
@@ -108,12 +115,19 @@ export class Bot {
         this.plan = null;
         this.nextActionAt = now + this.ai.signMs * 2;
       }
-      return [{ type: "sign", sign }];
+      const event: BotEvent = { type: "sign", sign };
+      const castsNow = this.pace === "human" && this.plan?.index === jutsu.signs.length;
+      return castsNow ? [event, this.cast(jutsu, now, this.ai.signMs)] : [event];
     }
 
+    return [this.cast(jutsu, now, this.ai.signMs * 2)];
+  }
+
+  /** `restMs`: how long until the next jutsu's first sign. */
+  private cast(jutsu: Jutsu, now: number, restMs: number): BotEvent {
     const result = this.player.cast(jutsu.id, now);
     this.plan = null;
-    this.nextActionAt = now + this.ai.signMs * 2; // recover before the next jutsu
-    return [{ type: "cast", jutsu, result }];
+    this.nextActionAt = now + restMs;
+    return { type: "cast", jutsu, result };
   }
 }

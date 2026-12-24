@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
+    "balance": "tsx src/balance/run.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {

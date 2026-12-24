@@ -10,6 +10,7 @@ import {
 } from "@naruto/shared";
 import { describe, expect, it } from "vitest";
 import { BOT_START_DELAY_MS } from "../ai/Bot";
+import { seededRng } from "../balance/simulate";
 import { DojoRoom } from "./DojoRoom";
 import { moveMember } from "./Room";
 import { StoryBattle, opponentCharacter } from "./StoryBattle";
@@ -18,23 +19,12 @@ import { fakeIo, fakeMember } from "../test/fakes";
 const stage = (id: string) => STAGE_BY_ID.get(id) as Stage;
 const jutsu = (id: string) => JUTSU_BY_ID.get(id) as Jutsu;
 
-/** Small deterministic PRNG (mulberry32) so opponent behaviour is repeatable. */
-function seeded(seed: number): () => number {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** A human (Sasuke by default) moved from the dojo into a battle for `stageId`, at t=0. */
 function setup(stageId: string, characterId = "sasuke") {
   const lobby = new DojoRoom(fakeIo().io);
   const { member, client } = fakeMember(lobby, "human");
   member.player.selectCharacter(characterId, 0);
-  const battle = new StoryBattle(stage(stageId), "human", { now: 0, rng: seeded(7) });
+  const battle = new StoryBattle(stage(stageId), "human", { now: 0, rng: seededRng(7) });
   moveMember(member, battle);
   return { lobby, member, client, battle };
 }

@@ -77,6 +77,7 @@ Layout: `<character-id>/idle.png` (plus optional `cast.png`, `hurt.png`, `ko.png
 
 ```powershell
 npm run check   # format check + lint + typecheck + tests
+npm run balance # simulate every story fight: win rates, fight length, hits to win (npm run balance 2000 for more fights)
 ```
 
 How changes get merged, and recipes for adding characters, jutsus and effects: [CONTRIBUTING.md](CONTRIBUTING.md).

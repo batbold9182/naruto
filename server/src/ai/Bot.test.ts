@@ -101,6 +101,18 @@ describe("Bot", () => {
     expect(signs).toEqual(cast.jutsu.signs);
   });
 
+  it("at a human pace it casts with the last sign and carries on without a rest", () => {
+    const p = botPlayer("sasuke");
+    const bot = new Bot(p, perfect, 0, always(0), "human");
+    const times: { type: string; t: number }[] = [];
+    for (let t = 0; t <= BOT_START_DELAY_MS + 3000; t += 50) {
+      for (const e of bot.tick(t, view)) times.push({ type: e.type, t });
+    }
+    const cast = times.findIndex((e) => e.type === "cast");
+    expect(times[cast - 1]).toEqual({ type: "sign", t: times[cast]!.t });
+    expect(times[cast + 1]).toEqual({ type: "sign", t: times[cast]!.t + perfect.signMs });
+  });
+
   it("a passive bot (dummy) never acts", () => {
     const bot = new Bot(botPlayer("naruto"), { ...perfect, passive: true }, 0, always(0));
     expect(run(bot, 10_000)).toEqual([]);

@@ -111,6 +111,26 @@ For the Figma design:
 
 It's built before the numbers change, so every change can be measured.
 
+How the simulated player works: it plays each stage with the character unlocked last, picks jutsus like the bot does,
+and weaves at a human pace (casts with the last sign, no rest afterwards). 800 ms per webcam sign is a guess. It doesn't
+dodge on purpose yet; that comes with `reads` in step 7.
+
+**Before step 6** (500 fights per stage):
+
+| Stage | Fight                   | Keyboard wins | Webcam wins | Hits to win (keyboard) |
+| ----- | ----------------------- | ------------: | ----------: | ---------------------: |
+| 1     | Academy Ninja vs dummy  |          100% |        100% |                    3.8 |
+| 2     | Academy Ninja vs Sakura |           99% |         71% |                    8.0 |
+| 3     | Sakura vs Naruto        |           97% |         71% |                    3.6 |
+| 4     | Naruto vs Sasuke        |          100% |         92% |                    1.4 |
+| 5     | Sasuke vs Gaara         |           89% |         25% |                    3.5 |
+| 6     | Gaara vs Kakashi        |           97% |         38% |                    2.2 |
+| 7     | Kakashi vs Rock Lee     |           96% |         45% |                    4.0 |
+| 8     | Rock Lee vs Itachi      |           95% |         20% |                    2.2 |
+| 9     | Itachi vs Jiraiya       |           88% |         28% |                    2.6 |
+
+Most fights end in 2–4 hits, far below the 6–8 we want. Webcam players mostly lose from stage 5 on. Stage 4 is too easy.
+
 ## Step 6: HP and damage
 
 **HP × 2.5** for every character, with regen unchanged:
@@ -172,7 +192,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 - [x] 2. Delayed hits (the biggest change: server and arena)
 - [x] 3. New guards
 - [x] 4. Timers for the UI
-- [ ] 5. Balance tool
+- [x] 5. Balance tool
 - [ ] 6. HP and damage
 - [ ] 7. Smarter bots
 - [ ] Play every stage by keyboard and by webcam, then update `DESIGN.md` (5.3–5.7 and 6.1) and the README
