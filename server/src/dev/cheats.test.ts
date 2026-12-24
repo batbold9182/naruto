@@ -1,4 +1,12 @@
-import { CHARACTER_BY_ID, JUTSU_BY_ID, STAGE_BY_ID, type Character, type DevCheats, type Stage } from "@naruto/shared";
+import {
+  CHARACTER_BY_ID,
+  HIT_DELAY_MS,
+  JUTSU_BY_ID,
+  STAGE_BY_ID,
+  type Character,
+  type DevCheats,
+  type Stage,
+} from "@naruto/shared";
 import { describe, expect, it } from "vitest";
 import { BOT_START_DELAY_MS } from "../ai/Bot";
 import { cheatsEnabled } from "../config";
@@ -122,7 +130,7 @@ describe("passive opponent", () => {
     moveMember(member, battle);
     for (let t = 0; t <= BOT_START_DELAY_MS + 20_000; t += 50) battle.tick(t);
     expect(client.sent("opponentSign")).toEqual([]);
-    expect(client.sent("damaged")).toEqual([]);
+    expect(client.sent("hitLanded")).toEqual([]);
   });
 });
 
@@ -137,11 +145,13 @@ describe("undying opponent", () => {
     const b = new StoryBattle(STAGE_BY_ID.get("ch1-1") as Stage, "human", { now: 0 });
     moveMember(member, b);
     let t = 0;
+    /** Cast and let it land. */
     const cast = (jutsuId: string) => {
       t = weave(member.player, jutsuId, t + 100);
       const result = member.player.cast(jutsuId, t);
       if (!result.ok) throw new Error(result.reason);
       b.onCast(member, result, t);
+      b.tick((t += HIT_DELAY_MS));
     };
     return { client, battle: b, cast, tick: (ms: number) => b.tick((t += ms)) };
   }

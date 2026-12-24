@@ -126,6 +126,11 @@ export class Fighter {
     this.body.y = Math.sin(timeMs / 450) * 2;
   }
 
+  /** Take the cast pose (while an attack charges); `attack` or `dash` ends it. */
+  brace(): void {
+    if (!this.knockedOut) this.show("cast");
+  }
+
   async attack(): Promise<void> {
     if (this.knockedOut) return;
     this.show("cast");

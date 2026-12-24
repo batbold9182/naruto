@@ -6,7 +6,6 @@ import { drawWall } from "../shapes/ground";
 import type { Motion } from "./kit";
 
 export const wall: Motion = {
-  hits: false,
   async run(kit, vfx, caster) {
     const kind = vfx.element === "earth" ? "earth" : "water";
     const shape = drawWall(vfx, kind);

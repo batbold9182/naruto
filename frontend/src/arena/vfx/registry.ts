@@ -55,7 +55,7 @@ export interface VfxDef {
   accent: number;
   /** Rotate while flying. */
   spin: boolean;
-  /** Flight time in ms. */
+  /** Flight time in ms. What's left of HIT_DELAY_MS is spent charging (see VfxPlayer). */
   travelMs: number;
   /** Screen shake on hit, in scene pixels (0 = none). */
   shake: number;
@@ -67,6 +67,8 @@ export interface VfxDef {
   artKey: string;
   /** What a "ground" motion raises under the target. */
   eruption: VfxEruption;
+  /** An attack that does no damage (Fizzle): the server sends no hit, so the impact plays on arrival. */
+  harmless: boolean;
 }
 
 export const ELEMENT_COLORS: Readonly<Record<Element, number>> = {
@@ -176,6 +178,7 @@ export function resolveVfx(jutsuId: string): VfxDef {
     scale: 1,
     holdMs: jutsu?.guard?.durationMs ?? 0,
     artKey: jutsu?.effect ?? "orb",
+    harmless: jutsu !== undefined && jutsu.power <= 0 && !jutsu.burn,
     eruption: "spikes", // sand is Gaara-only; his entries set it
   };
   // A defensive jutsu keeps its guard motion even if its element normally attacks (e.g. wind's slash).

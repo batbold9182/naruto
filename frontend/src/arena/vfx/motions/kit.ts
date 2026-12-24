@@ -11,11 +11,13 @@ import { drawShape } from "../shapes/projectiles";
 /** On-screen height of a PNG projectile. */
 const FX_ART_HEIGHT = 36;
 /** The caster lunges this long before the attack leaves their hand (reads as a wind-up). */
-const WINDUP_MS = 120;
+export const WINDUP_MS = 120;
 
 export interface MotionKit extends VfxContext {
   /** Resolve after `ms` (a pause inside a motion). */
   wait(ms: number): Promise<void>;
+  /** Chakra gathers in the caster's hand for `ms`, in the jutsu's colors: the target's warning to guard. */
+  charge(vfx: VfxDef, caster: Fighter, ms: number): Promise<void>;
   /** Start the caster's lunge and resolve partway into it, when the attack should leave their hand. */
   windUp(caster: Fighter): Promise<void>;
   /** Put a ground shape (origin = bottom center) at `x` on `floorOf`'s floor, mirrored by `facing`, on the layer. */
@@ -33,12 +35,15 @@ export interface MotionKit extends VfxContext {
 }
 
 /**
- * One motion: what a jutsu does between the cast and the hit. `run` resolves at the moment of contact;
- * for attacks (`hits: true`) `VfxPlayer.play` then applies the hit and plays the impact. Anything after
- * contact (fading, running home) must run without being awaited.
+ * One motion: what a jutsu looks like from the cast until it reaches the target. For attacks, `run` resolves
+ * at the moment of contact. Anything after contact (fading, running home) must run without being awaited.
  */
 export interface Motion {
-  hits: boolean;
+  /**
+   * Attacks only: how long `run` takes to reach the target. VfxPlayer charges first, so that contact comes
+   * HIT_DELAY_MS after the cast, when the server lands the hit.
+   */
+  contactMs?(vfx: VfxDef): number;
   run(kit: MotionKit, vfx: VfxDef, caster: Fighter, target: Fighter): Promise<void>;
 }
 
@@ -51,6 +56,35 @@ export function createMotionKit(ctx: VfxContext, texture: (artKey: string) => Te
     ...ctx,
 
     wait: (ms) => ctx.tweens.add(ms, () => {}),
+
+    async charge(vfx, caster, ms) {
+      if (ms <= 0) return;
+      caster.brace();
+      const glow = new Graphics()
+        .circle(0, 0, 15 * vfx.scale)
+        .fill({ color: vfx.color, alpha: 0.45 })
+        .circle(0, 0, 7 * vfx.scale)
+        .fill({ color: vfx.accent, alpha: 0.9 });
+      const release = caster.hold(glow);
+      await ctx.tweens.add(
+        ms,
+        (v) => {
+          glow.scale.set(0.25 + 0.75 * v);
+          const hand = caster.handPoint();
+          ctx.particles.emit({
+            ...hand,
+            count: 1,
+            color: [vfx.color, vfx.accent],
+            speed: [20, 50],
+            life: [150, 300],
+            size: [0.4, 0.8],
+            shrink: true,
+          });
+        },
+        easeOutCubic,
+      );
+      release();
+    },
 
     async windUp(caster) {
       void caster.attack();

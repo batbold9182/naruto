@@ -45,14 +45,15 @@ be finished at normal speed (the 2 s limit between signs still applies).
 
 An attack lands **0.8 s after it's cast**, when the arena shows it hitting. A guard cast during the flight counts.
 
-> **To confirm:** the 0.8 s delay. Step 3 depends on it.
+> **Decided:** 0.8 s (`HIT_DELAY_MS` in `shared/src/config.ts`), to be tuned by playing.
 
 - The server announces the cast at once, then the hit when it lands. Counters and guards are worked out **on landing**.
 - If a fighter is knocked out, their attacks still in the air are cancelled. The first hit to land wins.
 - Leaving or ending a battle, or leaving the dojo, cancels pending hits.
-- The arena's travel times must match the delay. `hpDirector.ts` now holds HP until the impact; it may become simpler.
-- Files: `StoryBattle.ts`, `DojoRoom.ts`, `applyHit.ts`, `shared/src/protocol/events.ts`, `bindSocket.ts`,
-  `hpDirector.ts`, the arena's `vfx/motions/`.
+- The arena's travel times must match the delay. `hpDirector.ts`, which held HP until the
+  impact, isn't needed any more and was removed.
+- Files: `FlyingHits.ts`, `StoryBattle.ts`, `DojoRoom.ts`, `shared/src/protocol/events.ts`, `bindSocket.ts`,
+  the arena's `VfxPlayer.ts` and `vfx/motions/`.
 - Tests: a guard cast mid-flight works; a guard that ends before landing doesn't; a KO cancels hits in the air.
 
 ## Step 3: Guards with their own jobs
@@ -164,7 +165,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 ## Order
 
 - [x] 1. Fusion
-- [ ] 2. Delayed hits (the biggest change: server and arena)
+- [x] 2. Delayed hits (the biggest change: server and arena)
 - [ ] 3. New guards
 - [ ] 4. Timers for the UI
 - [ ] 5. Balance tool

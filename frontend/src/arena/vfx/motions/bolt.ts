@@ -2,10 +2,10 @@
 import { Graphics } from "pixi.js";
 import { linear } from "../../tween";
 import type { Point } from "../context";
-import type { Motion } from "./kit";
+import { WINDUP_MS, type Motion } from "./kit";
 
 export const bolt: Motion = {
-  hits: true,
+  contactMs: (vfx) => WINDUP_MS + vfx.travelMs,
   async run(kit, vfx, caster, target) {
     await kit.windUp(caster);
     const from = caster.handPoint();

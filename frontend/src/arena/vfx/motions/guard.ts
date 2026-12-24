@@ -3,7 +3,6 @@ import { Graphics } from "pixi.js";
 import type { Motion } from "./kit";
 
 export const guard: Motion = {
-  hits: false,
   async run(kit, vfx, caster) {
     const c = caster.center();
     const bubble = new Graphics()

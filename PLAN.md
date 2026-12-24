@@ -34,7 +34,8 @@ What's done, what's next, and what's parked. Details of how things work live in 
 
 ### 3. Animation director ✅
 
-- `game/hpDirector.ts` holds the target's displayed HP from the cast until the arena reports the impact.
+- ~~`game/hpDirector.ts` holds the target's displayed HP from the cast until the arena reports the impact.~~ Replaced:
+  the server now lands hits 0.8 s after the cast (`hitLanded`), when the arena shows them.
   - If no impact is reported, it releases after 1.2 s.
   - Story battles only; dojo HP updates instantly.
 - Every HP display reads `shownHp(state, side)`.

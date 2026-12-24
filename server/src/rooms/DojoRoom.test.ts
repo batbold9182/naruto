@@ -1,4 +1,11 @@
-import { CHARACTER_BY_ID, JUTSU_BY_ID, type Character, type Jutsu, type PlayerSnapshot } from "@naruto/shared";
+import {
+  CHARACTER_BY_ID,
+  HIT_DELAY_MS,
+  JUTSU_BY_ID,
+  type Character,
+  type Jutsu,
+  type PlayerSnapshot,
+} from "@naruto/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeIo, fakeMember } from "../test/fakes";
 import { DojoRoom } from "./DojoRoom";
@@ -37,10 +44,11 @@ describe("DojoRoom", () => {
     for (const [i, s] of jutsu("wind_blade").signs.entries()) mb.player.addSign(s, i * 100);
     mb.player.cast("wind_blade", 400);
     room.onCast(ma, { ok: true, jutsu: jutsu("fireball") }, 500);
-    expect(b.sent("damaged")[0]).toMatchObject({ damage: 60, counter: true, guarded: false });
+    room.landHits(500 + HIT_DELAY_MS);
+    expect(b.sent("hitLanded")[0]).toMatchObject({ damage: 60, counter: true, guarded: false });
   });
 
-  it("onCast broadcasts to the room and damages every other member", () => {
+  it("onCast broadcasts to the room at once, then damages every other member", () => {
     const { room, broadcasts, a, b, ma, mb } = setup();
     ma.player.selectCharacter("sasuke", 0);
     mb.player.selectCharacter("naruto", 0);
@@ -51,12 +59,16 @@ describe("DojoRoom", () => {
       {
         room: "dojo",
         event: "castResolved",
-        payload: { playerId: "a", jutsuId: "fireball", fusedFrom: undefined, damage: 40, serverTs: 0 },
+        payload: { playerId: "a", jutsuId: "fireball", fusedFrom: undefined, serverTs: 0 },
       },
     ]);
-    expect(b.sent("damaged")).toEqual([
+    expect(b.sent("hitLanded")).toEqual([]); // still in the air
+
+    room.landHits(HIT_DELAY_MS);
+    expect(b.sent("hitLanded")).toEqual([
       {
         byPlayerId: "a",
+        targetId: "b",
         jutsuId: "fireball",
         damage: 40,
         hp: character("naruto").maxHp - 40,
@@ -66,14 +78,29 @@ describe("DojoRoom", () => {
       },
     ]);
     expect(b.sent("stateSync")).toHaveLength(1); // forced sync after the hit
-    expect(a.sent("damaged")).toEqual([]); // the caster is not hit
+    expect(a.sent("hitLanded")).toEqual(b.sent("hitLanded")); // the caster hears about it too, but is not hit
+    expect(ma.player.snapshot(HIT_DELAY_MS).hp).toBe(character("sasuke").maxHp);
   });
 
   it("skips members without a character", () => {
     const { room, b, ma } = setup();
     ma.player.selectCharacter("sasuke", 0);
     room.onCast(ma, { ok: true, jutsu: jutsu("fireball") }, 0);
-    expect(b.sent("damaged")).toEqual([]);
+    room.landHits(HIT_DELAY_MS);
+    expect(b.sent("hitLanded")).toEqual([]);
+  });
+
+  it("leaving the dojo cancels hits on the way, and joining late doesn't catch one", () => {
+    const { room, a, b, ma, mb } = setup();
+    ma.player.selectCharacter("sasuke", 0);
+    mb.player.selectCharacter("naruto", 0);
+    room.onCast(ma, { ok: true, jutsu: jutsu("fireball") }, 0);
+    room.remove(mb);
+    room.add(mb); // back before it would have landed
+    const { member: late, client: c } = fakeMember(room, "c");
+    late.player.selectCharacter("naruto", 0);
+    room.landHits(HIT_DELAY_MS);
+    for (const client of [a, b, c]) expect(client.sent("hitLanded")).toEqual([]);
   });
 
   it("reports knockouts", () => {
@@ -81,7 +108,8 @@ describe("DojoRoom", () => {
     ma.player.selectCharacter("naruto", 0);
     mb.player.selectCharacter("kakashi", 0);
     room.onCast(ma, { ok: true, jutsu: jutsu("rasenshuriken") }, 0); // 110 damage vs 100 HP
-    expect(b.sent("damaged")[0]).toMatchObject({ hp: 0, knockedOut: true });
+    room.landHits(HIT_DELAY_MS);
+    expect(b.sent("hitLanded")[0]).toMatchObject({ hp: 0, knockedOut: true });
   });
 
   it("sync skips unchanged snapshots unless forced", () => {

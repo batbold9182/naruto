@@ -126,7 +126,14 @@ describe("assetProbe", () => {
 });
 
 describe("store effects", () => {
-  const fx = { jutsuId: "kunai_throw", from: "me" as const, damage: 15, counter: false, guarded: false };
+  const fx = {
+    kind: "hit" as const,
+    jutsuId: "kunai_throw",
+    from: "me" as const,
+    damage: 15,
+    counter: false,
+    guarded: false,
+  };
 
   it("adds with unique ids and removes by id", () => {
     const store = createGameStore();
@@ -143,7 +150,7 @@ describe("store effects", () => {
     for (let i = 0; i < MAX_EFFECTS + 3; i++) store.getState().addEffect({ ...fx, damage: i });
     const effects = store.getState().effects;
     expect(effects).toHaveLength(MAX_EFFECTS);
-    expect(effects.at(-1)!.damage).toBe(MAX_EFFECTS + 2);
+    expect(effects.at(-1)).toMatchObject({ damage: MAX_EFFECTS + 2 });
   });
 });
 

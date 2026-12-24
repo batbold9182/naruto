@@ -3,8 +3,7 @@
 import { opponentMaxHp, opponentName, type Stage } from "@naruto/shared";
 import { useEffect, useRef } from "react";
 import { isSequenceExpired } from "../../game/sequence";
-import { hpDirector } from "../../services";
-import { gameStore, shownHp, useGame } from "../../store/gameStore";
+import { gameStore, useGame } from "../../store/gameStore";
 import { ArenaScene, SCENE_HEIGHT, SCENE_WIDTH } from "./ArenaScene";
 
 export function PixiArena({ stage }: { stage: Stage }) {
@@ -30,9 +29,8 @@ export function PixiArena({ stage }: { stage: Stage }) {
       for (const effect of fresh) state.removeEffect(effect.id);
     };
 
-    // Bars and KO follow the *shown* HP, so they move when the hit lands, not when the server says so.
     const fallbackHp = opponentMaxHp(stage);
-    const opponentHp = () => shownHp(gameStore.getState(), "opponent") ?? fallbackHp;
+    const opponentHp = () => gameStore.getState().opponent?.hp ?? fallbackHp;
     const opponentMax = () => gameStore.getState().opponent?.maxHp ?? fallbackHp;
     let lastOpponentHp = opponentHp();
     let lastOpponentMax = opponentMax();
@@ -46,7 +44,6 @@ export function PixiArena({ stage }: { stage: Stage }) {
       onStart: () => {
         if (!disposed) gameStore.getState().startFighting();
       },
-      onImpact: (target) => hpDirector.onImpact(target),
     }).then((created) => {
       if (disposed) {
         created.destroy(); // unmounted while the renderer was starting (e.g. StrictMode)
@@ -55,7 +52,7 @@ export function PixiArena({ stage }: { stage: Stage }) {
       scene = created;
       scene.setOpponentHp(lastOpponentHp, lastOpponentMax);
       sync();
-      let lastPlayerHp = shownHp(gameStore.getState(), "me");
+      let lastPlayerHp = gameStore.getState().snapshot?.hp;
       // Flames follow the server's `burning` flag on each side.
       let lastBurning = { me: false, opponent: false };
       const syncBurning = () => {
@@ -94,10 +91,9 @@ export function PixiArena({ stage }: { stage: Stage }) {
           lastOpponentMax = max;
           scene?.setOpponentHp(hp, max);
         }
-        const playerHp = shownHp(state, "me");
-        if (playerHp !== lastPlayerHp) {
-          lastPlayerHp = playerHp;
-          if (playerHp !== null && state.snapshot) scene?.setPlayerHp(playerHp, state.snapshot.maxHp);
+        if (state.snapshot && state.snapshot.hp !== lastPlayerHp) {
+          lastPlayerHp = state.snapshot.hp;
+          scene?.setPlayerHp(state.snapshot.hp, state.snapshot.maxHp);
         }
         syncBurning();
         if (state.effects.some((e) => !played.has(e.id))) sync();

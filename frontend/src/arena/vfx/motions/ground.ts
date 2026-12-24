@@ -6,9 +6,12 @@ import { drawEruption } from "../shapes/ground";
 import { SAND, SAND_SHADE } from "../shapes/shared";
 import type { Motion } from "./kit";
 
+const RISE_MS = 200;
+
 export const ground: Motion = {
-  hits: true,
-  async run(kit, vfx, _caster, target) {
+  contactMs: () => RISE_MS,
+  async run(kit, vfx, caster, target) {
+    void caster.attack();
     const eruption = drawEruption(vfx, vfx.eruption);
     const x = target.x;
     kit.placeOnGround(eruption, x, target);
@@ -40,7 +43,7 @@ export const ground: Motion = {
     kit.particles.emit(debris);
 
     // Rise out of the ground; returning after this is the moment of the hit.
-    await kit.tweens.add(200, (v) => (eruption.scale.y = v), easeOutCubic);
+    await kit.tweens.add(RISE_MS, (v) => (eruption.scale.y = v), easeOutCubic);
 
     // Sink away without making `play` wait.
     kit.fadeAway(eruption, { ms: 300, shrink: true });

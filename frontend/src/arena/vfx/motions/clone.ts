@@ -2,6 +2,5 @@
 import type { Motion } from "./kit";
 
 export const clone: Motion = {
-  hits: false,
   run: (kit, _vfx, caster) => caster.ghost(kit.layer),
 };

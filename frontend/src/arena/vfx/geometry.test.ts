@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ELEMENT_ACCENTS, ELEMENT_COLORS, resolveVfx } from "./registry";
 import { SPREAD_Y, STAGGER_MS, STOP_GAP, stopShortX, volleyShots } from "./geometry";
-import { MAX_HOLD_MS } from "../../game/hpDirector";
 
 describe("volleyShots", () => {
   const target = { x: 500, y: 150 };
@@ -65,14 +64,8 @@ describe("shockwave", () => {
     expect(resolveVfx("oka_shoten").motion).toBe("shockwave");
   });
 
-  it("Ōka Shōten's cracks reach the target before the HP director gives up waiting", () => {
-    // Otherwise HP drops before the cracks arrive (see MAX_HOLD_MS in hpDirector.ts).
-    expect(resolveVfx("oka_shoten").travelMs).toBeLessThan(MAX_HOLD_MS);
-  });
-
-  it("Firestorm uses the vortex motion and reaches the target before the HP director gives up waiting", () => {
+  it("Firestorm uses the vortex motion", () => {
     expect(resolveVfx("firestorm").motion).toBe("vortex");
-    expect(resolveVfx("firestorm").travelMs).toBeLessThan(MAX_HOLD_MS);
   });
 
   it("stops SHOCKWAVE_GAP short of the target, running right", () => {

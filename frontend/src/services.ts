@@ -2,7 +2,6 @@
 import type { Sign } from "@naruto/shared";
 import { Webcam } from "./camera/webcam";
 import { createCommands } from "./game/commands";
-import { createHpDirector } from "./game/hpDirector";
 import { createStoryCommands } from "./game/storyCommands";
 import { createKeyboardSignSource } from "./input/keyboard";
 import { bindShortcuts } from "./input/shortcuts";
@@ -18,8 +17,6 @@ export const socket = createSocket();
 export const webcam = new Webcam(gameStore);
 export const commands = createCommands(gameStore, socket);
 export const story = createStoryCommands(gameStore);
-/** HP drops when the hit lands in the arena (fed by bindSocket and PixiArena). */
-export const hpDirector = createHpDirector(gameStore);
 
 const SEQUENCE_EXPIRY_CHECK_MS = 250;
 
@@ -33,7 +30,6 @@ export function handleSign(sign: Sign): void {
 /** Start everything. Called once from main.tsx, before React renders. */
 export function startGame(): () => void {
   bindSocket(socket, gameStore, {
-    director: hpDirector,
     onBattleEnded: (stageId, won) => story.battleEnded(stageId, won),
   });
   // Entering / leaving the battle screen starts / leaves the server-side battle.

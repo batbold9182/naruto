@@ -56,35 +56,38 @@ export interface ClientToServerEvents {
   devCheats: (payload: Partial<DevCheats>) => void;
 }
 
-/** How a hit landed — shared by castResolved and damaged. */
-export interface HitInfo {
+/** An attack reached its target. HP is already updated; stateSync / opponentState follow. */
+export interface HitLanded {
+  byPlayerId: string;
+  targetId: string;
+  jutsuId: string;
+  /** Damage dealt, after counters and guards. */
+  damage: number;
+  /** The target's HP after the hit. */
+  hp: number;
+  knockedOut: boolean;
   /** The attack countered the target's last element. */
-  counter?: boolean;
+  counter: boolean;
   /** A guard (wall, clone) reduced the hit. */
-  guarded?: boolean;
+  guarded: boolean;
 }
 
 export interface ServerToClientEvents {
   welcome: (payload: { playerId: string; serverId: string }) => void;
   signAccepted: (payload: { sign: Sign }) => void;
   signRejected: (payload: { sign: Sign; reason: string }) => void;
-  castResolved: (
-    payload: {
-      playerId: string;
-      jutsuId: string;
-      /** Present when this cast fused with the previous one. */
-      fusedFrom?: [string, string];
-      /** Base power in the dojo; actual damage dealt in a 1v1 battle. */
-      damage: number;
-      serverTs: number;
-    } & HitInfo,
-  ) => void;
+  /** A cast went off. If it's an attack it's now in the air; hitLanded follows after HIT_DELAY_MS if it connects. */
+  castResolved: (payload: {
+    playerId: string;
+    jutsuId: string;
+    /** Present when this cast fused with the previous one. */
+    fusedFrom?: [string, string];
+    serverTs: number;
+  }) => void;
   castRejected: (payload: { jutsuId: string; reason: string }) => void;
   stateSync: (payload: PlayerSnapshot) => void;
-  /** Sent to a player who was hit. */
-  damaged: (
-    payload: { byPlayerId: string; jutsuId: string; damage: number; hp: number; knockedOut: boolean } & HitInfo,
-  ) => void;
+  /** Sent to the player who was hit and to the one who hit them. */
+  hitLanded: (payload: HitLanded) => void;
 
   // ---- Story battles ----
   battleStarted: (payload: { stageId: string; opponent: PlayerSnapshot }) => void;

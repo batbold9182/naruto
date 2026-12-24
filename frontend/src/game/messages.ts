@@ -1,12 +1,12 @@
 // Human-readable log lines for server events. Pure, so they're easy to test and tweak.
-import { JUTSU_BY_ID, type HitInfo, type ServerToClientEvents } from "@naruto/shared";
+import { JUTSU_BY_ID, type HitLanded, type ServerToClientEvents } from "@naruto/shared";
 
 type Payload<E extends keyof ServerToClientEvents> = Parameters<ServerToClientEvents[E]>[0];
 
 const nameOf = (jutsuId: string) => JUTSU_BY_ID.get(jutsuId)?.name ?? jutsuId;
 
 /** " (counter!)", " (blocked)" or both. */
-function hitTags(hit: HitInfo): string {
+function hitTags(hit: HitLanded): string {
   return `${hit.counter ? " (counter!)" : ""}${hit.guarded ? " (blocked)" : ""}`;
 }
 
@@ -22,11 +22,13 @@ export function castResolvedMessage(
   const name = j ? `${j.romaji} (${j.name})` : p.jutsuId;
   const who = p.playerId === myPlayerId ? "You" : otherName;
   const fused = p.fusedFrom ? ` (fusion: ${p.fusedFrom.map(nameOf).join(" + ")})` : "";
-  return `${who} cast ${name}${fused} — ${p.damage} damage${hitTags(p)}`;
+  return `${who} cast ${name}${fused}`;
 }
 
-export function damagedMessage(p: Payload<"damaged">): string {
-  return `Hit by ${nameOf(p.jutsuId)}: -${p.damage} HP${hitTags(p)}${p.knockedOut ? " — knocked out!" : ""}`;
+/** You hit someone, or someone hit you. */
+export function hitLandedMessage(p: HitLanded, myPlayerId: string | undefined): string {
+  const hit = p.byPlayerId === myPlayerId ? `Your ${nameOf(p.jutsuId)} hit` : `Hit by ${nameOf(p.jutsuId)}`;
+  return `${hit}: -${p.damage} HP${hitTags(p)}${p.knockedOut ? " — knocked out!" : ""}`;
 }
 
 export function castRejectedMessage(p: Payload<"castRejected">): string {

@@ -5,7 +5,7 @@
 // placeholder). Fighters appear only once their art is known, then "Start!" and `onStart` fires.
 import { CHARACTER_BY_ID, FUSED_JUTSUS, jutsusFor, type Sign } from "@naruto/shared";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import type { ArenaEffect } from "../effects";
+import type { ArenaEffect, HitEffect } from "../effects";
 import { Tweens, easeOutCubic, linear } from "../tween";
 import { randomBackground } from "../sprites";
 import { resolveVfx } from "../vfx/registry";
@@ -46,8 +46,6 @@ export interface ArenaSceneOptions {
   opponentIsDummy: boolean;
   /** Called once, when the countdown ends and the fight should start. */
   onStart?: () => void;
-  /** A damaging hit visibly lands on `target` (drives when the HP bar drops). */
-  onImpact?: (target: "me" | "opponent") => void;
 }
 
 interface LoadedArt {
@@ -205,20 +203,21 @@ export class ArenaScene {
     if (!this.destroyed) this.signRows?.[side].flashAndRelease(signs);
   }
 
-  /** Animate one cast from the server (nothing can be cast during the countdown). */
+  /** Animate a cast, or the hit it lands later (nothing can be cast during the countdown). */
   playEffect(effect: ArenaEffect): void {
     if (this.destroyed || !this.player || !this.opponent) return;
     const caster = effect.from === "me" ? this.player : this.opponent;
     const target = effect.from === "me" ? this.opponent : this.player;
 
     const vfx = resolveVfx(effect.jutsuId);
-    void this.vfx.play(vfx, caster, target, () => {
-      if (this.destroyed || effect.damage <= 0) return;
-      this.opts.onImpact?.(effect.from === "me" ? "opponent" : "me");
-      void target.hurt();
-      void this.damagePopup(effect, target.center());
-      this.shake(vfx.shake * (effect.damage >= BIG_HIT ? 1.5 : 1), 260);
-    });
+    if (effect.kind === "cast") {
+      void this.vfx.cast(vfx, caster, target);
+      return;
+    }
+    void target.hurt();
+    void this.damagePopup(effect, target.center());
+    this.shake(vfx.shake * (effect.damage >= BIG_HIT ? 1.5 : 1), 260);
+    this.vfx.impact(vfx, target);
   }
 
   destroy(): void {
@@ -393,7 +392,7 @@ export class ArenaScene {
     flash.destroy();
   }
 
-  private async damagePopup(effect: ArenaEffect, at: { x: number; y: number }): Promise<void> {
+  private async damagePopup(effect: HitEffect, at: { x: number; y: number }): Promise<void> {
     const tags = [effect.counter && "counter!", effect.guarded && "blocked"].filter(Boolean).join(" · ");
     const text = new Text({
       text: `−${effect.damage}${tags ? `  ${tags}` : ""}`,

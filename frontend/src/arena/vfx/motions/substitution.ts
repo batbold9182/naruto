@@ -4,7 +4,6 @@ import { drawLog } from "../shapes/ground";
 import type { Motion } from "./kit";
 
 export const substitution: Motion = {
-  hits: false,
   async run(kit, _vfx, caster) {
     const c = caster.center();
     kit.particles.emit({

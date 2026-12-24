@@ -18,7 +18,7 @@ import { wall } from "./wall";
 import { wave } from "./wave";
 
 export const MOTIONS: Record<VfxMotion, Motion> = {
-  // attacks: resolve at contact, then VfxPlayer applies the hit and the impact
+  // attacks: resolve at contact (contactMs)
   projectile,
   slash,
   bolt,

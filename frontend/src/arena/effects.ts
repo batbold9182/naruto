@@ -1,18 +1,29 @@
-// A cast queued for the arena to animate. Which visual it gets is decided by the scene via
-// vfx/registry.ts (resolveVfx), so this stays plain data from the server event.
+// What the arena has to animate, queued by bindSocket. Which visual a jutsu gets is decided by the scene
+// via vfx/registry.ts (resolveVfx), so this stays plain data from the server events.
 
-/** Who cast it, from the arena's point of view. */
+/** Whose attack it is, from the arena's point of view. */
 export type EffectSide = "me" | "opponent";
 
-export interface ArenaEffect {
-  id: number;
+/** A cast went off: play its motion. An attack reaches the target HIT_DELAY_MS later. */
+export interface CastEffect {
+  kind: "cast";
   /** The jutsu that was cast (fused jutsu id for fusions). */
+  jutsuId: string;
+  from: EffectSide;
+}
+
+/** The server says an attack connected: play the impact, the hurt animation and the damage number. */
+export interface HitEffect {
+  kind: "hit";
   jutsuId: string;
   from: EffectSide;
   damage: number;
   counter: boolean;
   guarded: boolean;
 }
+
+export type NewArenaEffect = CastEffect | HitEffect;
+export type ArenaEffect = NewArenaEffect & { id: number };
 
 /** Max effects kept at once (older ones drop). */
 export const MAX_EFFECTS = 8;
