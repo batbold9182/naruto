@@ -4,6 +4,7 @@ import type { Character, PlayerSnapshot, Sign } from "@naruto/shared";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { MAX_EFFECTS, type ArenaEffect, type NewArenaEffect } from "../arena/effects";
+import { NO_COMBAT, type CombatView, type GuardView } from "../game/combatView";
 import { isSequenceExpired, nextSequence } from "../game/sequence";
 import type { BattlePhase, Screen } from "./screens";
 
@@ -50,6 +51,12 @@ export interface GameState {
   opponentLastSignAt: number;
   /** Story battle: visual effects currently playing in the 2D arena. */
   effects: readonly ArenaEffect[];
+  /** Your cooldowns, guards and fusion window, as end times (performance.now clock). */
+  combat: CombatView;
+  /** Story battle: the guards the opponent has up. */
+  opponentGuards: readonly GuardView[];
+  /** Story battle: the opponent's latest attack, while it's in the air. */
+  incoming: { jutsuId: string; endsAt: number } | null;
 }
 
 export interface GameActions {
@@ -77,6 +84,9 @@ export interface GameActions {
   addOpponentSign(sign: Sign, now: number): void;
   clearOpponentSequence(): void;
   /** Queue an arena effect (id is assigned here). Keeps at most MAX_EFFECTS. */
+  setCombat(combat: CombatView): void;
+  setOpponentGuards(guards: readonly GuardView[]): void;
+  setIncoming(incoming: GameState["incoming"]): void;
   addEffect(effect: NewArenaEffect): void;
   removeEffect(id: number): void;
 }
@@ -107,6 +117,9 @@ export function createGameStore(): GameStoreApi {
     opponentSequence: [],
     opponentLastSignAt: 0,
     effects: [],
+    combat: NO_COMBAT,
+    opponentGuards: [],
+    incoming: null,
 
     setOnline: (online) => set({ online }),
     setIdentity: (playerId, serverId) => set({ playerId, serverId }),
@@ -142,6 +155,9 @@ export function createGameStore(): GameStoreApi {
         opponentLastSignAt: now,
       })),
     clearOpponentSequence: () => set({ opponentSequence: [] }),
+    setCombat: (combat) => set({ combat }),
+    setOpponentGuards: (opponentGuards) => set({ opponentGuards }),
+    setIncoming: (incoming) => set({ incoming }),
     addEffect: (effect) =>
       set((s) => ({ effects: [...s.effects, { ...effect, id: nextEffectId++ }].slice(-MAX_EFFECTS) })),
     removeEffect: (id) => set((s) => ({ effects: s.effects.filter((e) => e.id !== id) })),

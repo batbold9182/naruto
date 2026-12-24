@@ -1,5 +1,6 @@
 import { CameraView } from "../components/CameraView";
 import { CharacterPicker } from "../components/CharacterPicker";
+import { CombatTimers } from "../components/CombatTimers";
 import { EventLog } from "../components/EventLog";
 import { JutsuList } from "../components/JutsuList";
 import { KeyLegend } from "../components/KeyLegend";
@@ -17,6 +18,7 @@ export function DojoScreen() {
 
         <HpBar />
         <ChakraBar />
+        <CombatTimers />
 
         <h2>Signs</h2>
         <SignTrail />

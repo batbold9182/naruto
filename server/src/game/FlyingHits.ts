@@ -46,6 +46,7 @@ export class FlyingHits {
         counter: hit.counter,
         absorbed: hit.absorbed,
         dodged: hit.dodged,
+        shieldBroken: hit.shieldBroken,
       });
     }
     return landed;

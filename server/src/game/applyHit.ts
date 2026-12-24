@@ -13,11 +13,15 @@ export interface HitOutcome {
   absorbed: number;
   /** The target dodged: no damage and no burn. */
   dodged: boolean;
+  /** This hit used up the target's wall. */
+  shieldBroken: boolean;
   /** The attack countered the target's last element. */
   counter: boolean;
   /** Target state after the hit. */
   after: PlayerSnapshot;
 }
+
+const NOTHING = { landed: true, damage: 0, absorbed: 0, dodged: false, shieldBroken: false, counter: false };
 
 /**
  * Apply `jutsu` to `target`: counter bonus, then `boost` (the bonus after a dodge), then guards, then HP.
@@ -38,18 +42,18 @@ export function applyHit(
 
   const before = target.snapshot(now);
   if (total <= 0 || !target.hasCharacter || before.knockedOut) {
-    return { landed: false, damage: 0, absorbed: 0, dodged: false, counter: false, after: before };
+    return { ...NOTHING, landed: false, after: before };
   }
 
-  const { dodged, absorbed } = target.guards.block(total, element, now);
+  const { dodged, absorbed, broke } = target.guards.block(total, element, now);
   if (dodged) {
     target.boostNextAttack();
-    return { landed: true, damage: 0, absorbed: 0, dodged, counter: false, after: target.snapshot(now) };
+    return { ...NOTHING, dodged, after: target.snapshot(now) };
   }
 
   const damage = total - absorbed;
   if (damage > 0) target.takeDamage(damage, now);
   if (burn) target.ignite(burn.damagePerSec, Math.max(0, burn.durationMs - FIRST_BURN_TICK_MS), now);
   const counter = hit.counter || firstTick.counter;
-  return { landed: true, damage, absorbed, dodged, counter, after: target.snapshot(now) };
+  return { landed: true, damage, absorbed, dodged, shieldBroken: broke, counter, after: target.snapshot(now) };
 }

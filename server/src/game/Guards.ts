@@ -7,6 +7,15 @@ export interface BlockResult {
   dodged: boolean;
   /** Damage the guard took instead of the player. */
   absorbed: number;
+  /** A wall was used up by this hit. */
+  broke: boolean;
+}
+
+/** A guard that's up. `left`: damage it can still take, or null for a dodge. */
+export interface GuardTimer {
+  jutsuId: string;
+  left: number | null;
+  until: number;
 }
 
 interface Absorber {
@@ -23,17 +32,20 @@ export class Guards {
   private dodge: { jutsuId: string; until: number } | null = null;
   private absorber: Absorber | null = null;
 
-  /** Put up `jutsu`'s guard (if it has one). A weaker absorbing guard never replaces a stronger one. */
-  raise(jutsu: Jutsu, now: number): void {
+  /**
+   * Put up `jutsu`'s guard (if it has one). A weaker absorbing guard never replaces a stronger one: then this
+   * returns the jutsu id of the guard that stays, otherwise null.
+   */
+  raise(jutsu: Jutsu, now: number): string | null {
     const { guard } = jutsu;
-    if (!guard) return;
+    if (!guard) return null;
     this.expire(now);
     const until = now + guard.durationMs;
     if (guard.kind === "dodge") {
       this.dodge = { jutsuId: jutsu.id, until };
-      return;
+      return null;
     }
-    if (this.absorber && this.absorber.left > guard.absorbs) return;
+    if (this.absorber && this.absorber.left > guard.absorbs) return this.absorber.jutsuId;
     this.absorber = {
       jutsuId: jutsu.id,
       left: guard.absorbs,
@@ -41,6 +53,7 @@ export class Guards {
       singleUse: guard.kind === "decoy",
       doubleAgainst: guard.doubleAgainst,
     };
+    return null;
   }
 
   /** A hit of `damage` arrives: use the guards up against it. */
@@ -48,22 +61,31 @@ export class Guards {
     this.expire(now);
     if (this.dodge) {
       this.dodge = null;
-      return { dodged: true, absorbed: 0 };
+      return { dodged: true, absorbed: 0, broke: false };
     }
     const guard = this.absorber;
-    if (!guard) return { dodged: false, absorbed: 0 };
+    if (!guard) return { dodged: false, absorbed: 0, broke: false };
 
     const strength = element === guard.doubleAgainst ? 2 : 1;
     const absorbed = Math.min(damage, guard.left * strength);
     guard.left -= absorbed / strength;
     if (guard.singleUse || guard.left <= 0) this.absorber = null;
-    return { dodged: false, absorbed };
+    return { dodged: false, absorbed, broke: !guard.singleUse && guard.left <= 0 };
   }
 
   /** Jutsu ids of the guards that are up. */
   active(now: number): string[] {
+    return this.timers(now).map((guard) => guard.jutsuId);
+  }
+
+  /** The guards that are up: a wall or Clone first, then the dodge. */
+  timers(now: number): GuardTimer[] {
     this.expire(now);
-    return [this.absorber?.jutsuId, this.dodge?.jutsuId].filter((id) => id !== undefined);
+    const { absorber, dodge } = this;
+    const timers: GuardTimer[] = [];
+    if (absorber) timers.push({ jutsuId: absorber.jutsuId, left: Math.ceil(absorber.left), until: absorber.until });
+    if (dodge) timers.push({ ...dodge, left: null });
+    return timers;
   }
 
   clear(): void {

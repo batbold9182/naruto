@@ -46,6 +46,7 @@ export class DojoRoom implements Room {
       jutsuId: cast.jutsu.id,
       fusedFrom: cast.fusedFrom,
       boosted: cast.boosted,
+      guardKept: cast.guardKept,
       serverTs: now,
     });
 

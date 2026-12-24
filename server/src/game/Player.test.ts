@@ -241,6 +241,15 @@ describe("guards", () => {
     expect(r.ok && r.boosted).toBeUndefined();
   });
 
+  it("casting a weaker guard reports the stronger one that stays", () => {
+    const k = setup("kakashi");
+    k.cast("earth_wall");
+    expect(k.cast("clone")).toMatchObject({ ok: true, guardKept: "earth_wall" });
+    k.advance(5000);
+    const r = k.cast("kunai_throw");
+    expect(r.ok && r.guardKept).toBeUndefined();
+  });
+
   it("guards last shorter than their cooldown, so nobody is protected all the time", () => {
     for (const j of ALL_JUTSUS) if (j.guard) expect(j.cooldownMs, j.id).toBeGreaterThan(j.guard.durationMs);
   });

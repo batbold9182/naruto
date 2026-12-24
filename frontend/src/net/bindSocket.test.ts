@@ -1,4 +1,4 @@
-import { CHARACTER_BY_ID, type Character } from "@naruto/shared";
+import { CHARACTER_BY_ID, HIT_DELAY_MS, type Character } from "@naruto/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
 import { bindSocket, type BindableSocket } from "./bindSocket";
@@ -79,7 +79,15 @@ describe("bindSocket", () => {
     });
     serverSends("castRejected", { jutsuId: "fireball", reason: "on cooldown" });
     serverSends("signRejected", { sign: "rat", reason: "too fast" });
-    const hit = { damage: 60, hp: 0, knockedOut: false, counter: false, absorbed: 0, dodged: false };
+    const hit = {
+      damage: 60,
+      hp: 0,
+      knockedOut: false,
+      counter: false,
+      absorbed: 0,
+      dodged: false,
+      shieldBroken: false,
+    };
     serverSends("hitLanded", { ...hit, byPlayerId: "me", targetId: "other", jutsuId: "fireball", counter: true });
     serverSends("hitLanded", { ...hit, byPlayerId: "other", targetId: "me", jutsuId: "chidori", knockedOut: true });
     serverSends("hitLanded", {
@@ -102,6 +110,7 @@ describe("bindSocket", () => {
     serverSends("hitLanded", { ...blocked, byPlayerId: "other", targetId: "me", jutsuId: "kunai_throw" });
     serverSends("hitLanded", { ...blocked, byPlayerId: "me", targetId: "other", jutsuId: "kunai_throw" });
     serverSends("castResolved", { playerId: "me", jutsuId: "fireball", serverTs: 0, boosted: true });
+    serverSends("castResolved", { playerId: "me", jutsuId: "clone", serverTs: 0, guardKept: "earth_wall" });
 
     expect(
       store
@@ -120,6 +129,7 @@ describe("bindSocket", () => {
       ["ok", "You blocked Kunai Throw (15 damage)"],
       ["ok", "Your Kunai Throw was blocked (15 damage)"],
       ["ok", "You cast Katon: Gōkakyū no Jutsu (Fireball Jutsu) — stronger after the dodge!"],
+      ["ok", "You cast Bunshin no Jutsu (Clone Jutsu) — no effect: your Earth Wall is stronger"],
     ]);
   });
 });
@@ -196,6 +206,7 @@ describe("bindSocket: story battles", () => {
       counter: false,
       absorbed: 24,
       dodged: false,
+      shieldBroken: false,
     });
     expect(
       store
@@ -203,6 +214,45 @@ describe("bindSocket: story battles", () => {
         .log.map((e) => e.text)
         .reverse(),
     ).toEqual(["Couldn't start the battle: no character selected", "Hit by Fireball Jutsu: -16 HP (blocked 24)"]);
+  });
+});
+
+describe("bindSocket: timers", () => {
+  const state = {
+    playerId: "me",
+    cooldowns: { fireball: 3000 },
+    guards: [{ jutsuId: "earth_wall", left: 70, msLeft: 5000 }],
+    fusion: { element: "fire", msLeft: 1500 },
+    boosted: true,
+  };
+
+  it("turns the time left into end times on this computer's clock", () => {
+    serverSends("combatState", state);
+    expect(store.getState().combat).toEqual({
+      cooldowns: { fireball: 4000 }, // clock is at 1000
+      guards: [{ jutsuId: "earth_wall", left: 70, endsAt: 6000 }],
+      fusion: { element: "fire", endsAt: 2500 },
+      boosted: true,
+    });
+  });
+
+  it("keeps the opponent's guards apart, and forgets them when a new battle starts", () => {
+    serverSends("combatState", { ...state, playerId: "bot", cooldowns: {}, fusion: null });
+    expect(store.getState().opponentGuards).toEqual([{ jutsuId: "earth_wall", left: 70, endsAt: 6000 }]);
+    expect(store.getState().combat.guards).toEqual([]);
+    serverSends("battleStarted", { stageId: "ch1-4", opponent: null });
+    expect(store.getState().opponentGuards).toEqual([]);
+  });
+
+  it("warns about an incoming attack until it lands, but not about guards or your own casts", () => {
+    store.getState().navigate({ name: "battle", stageId: "ch1-4" });
+    serverSends("castResolved", { playerId: "me", jutsuId: "fireball", serverTs: 0 });
+    serverSends("castResolved", { playerId: "bot", jutsuId: "clone", serverTs: 0 });
+    expect(store.getState().incoming).toBeNull();
+    serverSends("castResolved", { playerId: "bot", jutsuId: "chidori", serverTs: 0 });
+    expect(store.getState().incoming).toEqual({ jutsuId: "chidori", endsAt: 1000 + HIT_DELAY_MS });
+    serverSends("hitLanded", { byPlayerId: "bot", targetId: "me", jutsuId: "chidori", damage: 60 });
+    expect(store.getState().incoming).toBeNull();
   });
 });
 
@@ -219,6 +269,7 @@ describe("bindSocket: arena effects", () => {
       counter: true,
       absorbed: 0,
       dodged: false,
+      shieldBroken: false,
     });
 
   it("queues the cast, then its hit, during a battle", () => {

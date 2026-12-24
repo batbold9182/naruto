@@ -52,6 +52,7 @@ describe("FlyingHits", () => {
         counter: false,
         absorbed: 0,
         dodged: false,
+        shieldBroken: false,
       },
     ]);
     expect(hits.land(9999)).toEqual([]);

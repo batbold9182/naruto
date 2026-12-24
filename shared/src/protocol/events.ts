@@ -1,4 +1,4 @@
-import type { Sign } from "../types";
+import type { Element, Sign } from "../types";
 
 /** playerId used for the computer opponent in story battles. */
 export const BOT_PLAYER_ID = "bot";
@@ -58,6 +58,27 @@ export interface ClientToServerEvents {
   devCheats: (payload: Partial<DevCheats>) => void;
 }
 
+/** A guard that's up. */
+export interface GuardState {
+  jutsuId: string;
+  /** Damage it can still take (null for a dodge: it takes one hit of any size). */
+  left: number | null;
+  msLeft: number;
+}
+
+/** Time left on a player's timers. Sent when one starts, changes or ends; the client counts down in between. */
+export interface CombatState {
+  /** The player themself, or BOT_PLAYER_ID for the opponent (then only `guards` is filled in). */
+  playerId: string;
+  /** Milliseconds left, by jutsu id. Jutsus that are ready aren't listed. */
+  cooldowns: Readonly<Record<string, number>>;
+  guards: readonly GuardState[];
+  /** Start a jutsu that fuses with `element` within `msLeft` to get a fusion. */
+  fusion: { element: Element; msLeft: number } | null;
+  /** The next attack is stronger, after a dodge. */
+  boosted: boolean;
+}
+
 /** An attack reached its target. HP is already updated; stateSync / opponentState follow. */
 export interface HitLanded {
   byPlayerId: string;
@@ -74,6 +95,8 @@ export interface HitLanded {
   absorbed: number;
   /** The target dodged it (Substitution): no damage, and their next attack is stronger. */
   dodged: boolean;
+  /** This hit used up a wall. */
+  shieldBroken: boolean;
 }
 
 export interface ServerToClientEvents {
@@ -88,12 +111,15 @@ export interface ServerToClientEvents {
     fusedFrom?: [string, string];
     /** Present when a dodge just before made this attack stronger. */
     boosted?: true;
+    /** Present when this guard had no effect: the stronger guard (jutsu id) that was already up stays. */
+    guardKept?: string;
     serverTs: number;
   }) => void;
   castRejected: (payload: { jutsuId: string; reason: string }) => void;
   stateSync: (payload: PlayerSnapshot) => void;
   /** Sent to the player who was hit and to the one who hit them. */
   hitLanded: (payload: HitLanded) => void;
+  combatState: (payload: CombatState) => void;
 
   // ---- Story battles ----
   battleStarted: (payload: { stageId: string; opponent: PlayerSnapshot }) => void;

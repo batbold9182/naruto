@@ -22,6 +22,8 @@ export interface HitEffect {
   /** Damage a wall or clone took. */
   absorbed: number;
   dodged: boolean;
+  /** This hit used up a wall. */
+  shieldBroken: boolean;
 }
 
 export type NewArenaEffect = CastEffect | HitEffect;
@@ -31,9 +33,10 @@ export type ArenaEffect = NewArenaEffect & { id: number };
 export const MAX_EFFECTS = 8;
 
 /** The text that pops up over the target: "−45  counter! · blocked 30", "Blocked 40" or "Dodged!". */
-export function hitPopupText({ damage, counter, absorbed, dodged }: HitEffect): string {
+export function hitPopupText({ damage, counter, absorbed, dodged, shieldBroken }: HitEffect): string {
   if (dodged) return "Dodged!";
-  if (damage === 0) return `Blocked ${absorbed}`;
-  const tags = [counter && "counter!", absorbed > 0 && `blocked ${absorbed}`].filter(Boolean).join(" · ");
+  const broken = shieldBroken && "shield broken";
+  if (damage === 0) return [`Blocked ${absorbed}`, broken].filter(Boolean).join(" · ");
+  const tags = [counter && "counter!", absorbed > 0 && `blocked ${absorbed}`, broken].filter(Boolean).join(" · ");
   return `−${damage}${tags ? `  ${tags}` : ""}`;
 }

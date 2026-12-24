@@ -21,8 +21,11 @@ export function castResolvedMessage(
   const j = JUTSU_BY_ID.get(p.jutsuId);
   const name = j ? `${j.romaji} (${j.name})` : p.jutsuId;
   const who = p.playerId === myPlayerId ? "You" : otherName;
+  const kept = p.guardKept
+    ? ` — no effect: ${who === "You" ? "your" : "their"} ${nameOf(p.guardKept)} is stronger`
+    : "";
   const fused = p.fusedFrom ? ` (fusion: ${p.fusedFrom.map(nameOf).join(" + ")})` : "";
-  return `${who} cast ${name}${fused}${p.boosted ? " — stronger after the dodge!" : ""}`;
+  return `${who} cast ${name}${fused}${p.boosted ? " — stronger after the dodge!" : ""}${kept}`;
 }
 
 /** You hit someone, or someone hit you. */

@@ -5,6 +5,7 @@ import { Bot, type BotEvent } from "../ai/Bot";
 import { FlyingHits } from "../game/FlyingHits";
 import { Player } from "../game/Player";
 import type { CastSuccess } from "../game/types";
+import { CombatSync } from "./combatSync";
 import { syncMember, type Member, type Room } from "./Room";
 
 /** How often hits land, the opponent thinks and HP/chakra are pushed. */
@@ -37,6 +38,7 @@ export class StoryBattle implements Room {
   private human: Member | null = null;
   private timer: ReturnType<typeof setInterval> | undefined;
   private lastOpponentState = "";
+  private readonly opponentCombat = new CombatSync(true);
   private finished = false;
 
   constructor(
@@ -140,6 +142,7 @@ export class StoryBattle implements Room {
       jutsuId: cast.jutsu.id,
       fusedFrom: cast.fusedFrom,
       boosted: cast.boosted,
+      guardKept: cast.guardKept,
       serverTs: now,
     });
     this.hits.launch(caster, target, cast, now);
@@ -158,6 +161,7 @@ export class StoryBattle implements Room {
     const human = this.human;
     if (!human) return;
     const snap = this.opponent.snapshot(now);
+    this.opponentCombat.send(human.socket, this.opponent, now);
     const key = JSON.stringify(snap);
     if (!force && key === this.lastOpponentState) return;
     this.lastOpponentState = key;

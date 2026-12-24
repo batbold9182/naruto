@@ -134,6 +134,7 @@ describe("hitPopupText", () => {
     counter: false,
     absorbed: 0,
     dodged: false,
+    shieldBroken: false,
     ...over,
   });
 
@@ -141,6 +142,8 @@ describe("hitPopupText", () => {
     expect(hitPopupText(hit({ damage: 75 }))).toBe("−75");
     expect(hitPopupText(hit({ damage: 45, counter: true, absorbed: 30 }))).toBe("−45  counter! · blocked 30");
     expect(hitPopupText(hit({ absorbed: 70 }))).toBe("Blocked 70");
+    expect(hitPopupText(hit({ damage: 20, absorbed: 30, shieldBroken: true }))).toBe("−20  blocked 30 · shield broken");
+    expect(hitPopupText(hit({ absorbed: 30, shieldBroken: true }))).toBe("Blocked 30 · shield broken");
     expect(hitPopupText(hit({ dodged: true }))).toBe("Dodged!");
   });
 });
@@ -154,6 +157,7 @@ describe("store effects", () => {
     counter: false,
     absorbed: 0,
     dodged: false,
+    shieldBroken: false,
   };
 
   it("adds with unique ids and removes by id", () => {

@@ -279,6 +279,48 @@ main {
   color: var(--bad);
 }
 
+.jutsus li.cooling {
+  opacity: 0.5;
+}
+.jutsus .cooldown {
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Countdowns: guards, fusion window, incoming attack. Plain until the Figma design. */
+.timer {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.timer-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.timer-bar {
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: #0004;
+  overflow: hidden;
+}
+.timer-bar div {
+  height: 100%;
+  background: currentColor;
+}
+.timer.guard {
+  color: var(--chakra);
+}
+.timer.fusion,
+.timer.boosted {
+  color: var(--accent);
+}
+.timer.incoming {
+  color: var(--bad);
+  font-weight: 700;
+}
+
 /* ---- Screens -------------------------------------------------------------- */
 
 .title-button {

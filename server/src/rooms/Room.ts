@@ -1,6 +1,7 @@
 import type { Player } from "../game/Player";
 import type { CastSuccess } from "../game/types";
 import type { GameSocket } from "../net/types";
+import type { CombatSync } from "./combatSync";
 
 /** A connected human player. Lives as long as the socket; moves between rooms. */
 export interface Member {
@@ -8,6 +9,8 @@ export interface Member {
   player: Player;
   /** Last snapshot sent, to skip unchanged sync ticks. */
   lastSent: string;
+  /** Sends the member's own cooldowns, guards and fusion window. */
+  combat: CombatSync;
   /** The room the member is in right now (the lobby, the dojo, or a story battle). */
   room: Room;
 }
@@ -21,15 +24,16 @@ export interface Room {
   readonly id: string;
   add(member: Member): void;
   remove(member: Member): void;
-  /** Push the member's HP/chakra to their client (skips if unchanged unless `force`). */
+  /** Push the member's HP/chakra and timers to their client (skips if unchanged unless `force`). */
   sync(member: Member, force?: boolean): void;
   /** A member cast successfully: broadcast it and apply its effects. */
   onCast(caster: Member, cast: CastSuccess, now?: number): void;
 }
 
-/** Shared by rooms: send a stateSync if the snapshot changed (or always when forced). */
+/** Shared by rooms: send stateSync and combatState, each only if it changed (or always when forced). */
 export function syncMember(member: Member, force = false, now = Date.now()): void {
   const snap = member.player.snapshot(now);
+  member.combat.send(member.socket, member.player, now, force);
   const key = JSON.stringify(snap);
   if (!force && key === member.lastSent) return;
   member.lastSent = key;

@@ -1,5 +1,6 @@
 import {
   CHARACTER_BY_ID,
+  FUSION_WINDOW_MS,
   NO_CHEATS,
   dealsDamage,
   type Character,
@@ -10,10 +11,18 @@ import {
 } from "@naruto/shared";
 import { checkCast, resolveFusion, type PreviousCast } from "./castJutsu";
 import { Cooldowns } from "./Cooldowns";
-import { Guards } from "./Guards";
+import { Guards, type GuardTimer } from "./Guards";
 import { Resources } from "./Resources";
 import { SignBuffer } from "./SignBuffer";
 import type { CastResult, Result } from "./types";
+
+/** When a player's running timers end (server clock). */
+export interface CombatTimers {
+  cooldowns: Record<string, number>;
+  guards: GuardTimer[];
+  fusion: { element: Element; until: number } | null;
+  boosted: boolean;
+}
 
 /**
  * Authoritative state of one player (human or computer): their character plus resources,
@@ -74,6 +83,18 @@ export class Player {
     };
   }
 
+  /** The timers that are running at `now`. */
+  combatTimers(now = Date.now()): CombatTimers {
+    const element = this.comboElement;
+    const until = (this.lastCast?.ts ?? 0) + FUSION_WINDOW_MS;
+    return {
+      cooldowns: this.cheats.noCooldowns ? {} : this.cooldowns.running(now),
+      guards: this.guards.timers(now),
+      fusion: element && element !== "none" && now <= until ? { element, until } : null,
+      boosted: this.nextAttackBoosted,
+    };
+  }
+
   /** Picking a character resets HP, chakra, cooldowns, the sign buffer and combat state. */
   selectCharacter(characterId: string, now = Date.now()): Result {
     const character = CHARACTER_BY_ID.get(characterId);
@@ -128,9 +149,10 @@ export class Player {
     if (!noCooldowns) this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
     const startedAt = this.signs.startOfLast(jutsu.signs.length) ?? now;
     this.signs.clear();
-    this.guards.raise(jutsu, now);
+    const guardKept = this.guards.raise(jutsu, now);
 
     const result = resolveFusion(this.lastCast, jutsu, startedAt);
+    if (guardKept) result.guardKept = guardKept;
     // A fused jutsu can't chain into another fusion.
     this.lastCast = result.fusedFrom ? null : { jutsu, ts: now };
     // Guards don't change what you can be countered with.

@@ -89,6 +89,9 @@ A new `combatState` event, sent after each cast and reset (and when a guard is u
 It sends time left rather than clock times, because the player's clock may differ from the server's. The client counts
 down by itself, so nothing extra is sent every tick. Plain timers first; the Figma styling comes later.
 
+Decided while building it: you see the opponent's guards, but not their cooldowns or fusion window. If a weaker guard
+has no effect because a stronger one is up, the log says so.
+
 For the Figma design:
 
 - a cooldown on each jutsu
@@ -168,7 +171,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 - [x] 1. Fusion
 - [x] 2. Delayed hits (the biggest change: server and arena)
 - [x] 3. New guards
-- [ ] 4. Timers for the UI
+- [x] 4. Timers for the UI
 - [ ] 5. Balance tool
 - [ ] 6. HP and damage
 - [ ] 7. Smarter bots

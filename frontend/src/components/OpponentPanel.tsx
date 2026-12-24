@@ -1,5 +1,6 @@
 import { SIGN_ROMAJI, opponentMaxHp, opponentName, type Stage } from "@naruto/shared";
 import { useGame } from "../store/gameStore";
+import { OpponentGuards } from "./CombatTimers";
 import { StatBar } from "./StatBars";
 
 const LOW_HP_RATIO = 0.3;
@@ -21,6 +22,7 @@ export function OpponentPanel({ stage }: { stage: Stage }) {
       {!started && <p className="hint">Waiting for the battle to start…</p>}
       <StatBar label="HP" value={hp} max={maxHp} fillClass={low ? "hp low" : "hp"} />
       {maxChakra > 0 && <StatBar label="Chakra" value={chakra} max={maxChakra} fillClass="chakra" />}
+      <OpponentGuards />
       <h2>Their signs</h2>
       <ol className="sequence opponent-signs">
         {signs.map((sign, i) => (

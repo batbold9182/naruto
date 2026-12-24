@@ -76,6 +76,7 @@ describe("DojoRoom", () => {
         counter: false,
         absorbed: 0,
         dodged: false,
+        shieldBroken: false,
       },
     ]);
     expect(b.sent("stateSync")).toHaveLength(1); // forced sync after the hit
