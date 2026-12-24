@@ -56,10 +56,10 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
     if (inBattle()) s().addEffect({ kind: "cast", jutsuId: p.jutsuId, from: sideOf(p.playerId) });
   });
   socket.on("hitLanded", (p) => {
-    s().addLog(hitLandedMessage(p, socket.id), p.byPlayerId === socket.id ? "ok" : "bad");
+    s().addLog(hitLandedMessage(p, socket.id), p.byPlayerId === socket.id || p.damage === 0 ? "ok" : "bad");
     if (!inBattle()) return;
-    const { jutsuId, damage, counter, guarded } = p;
-    s().addEffect({ kind: "hit", jutsuId, from: sideOf(p.byPlayerId), damage, counter, guarded });
+    const { jutsuId, damage, counter, absorbed, dodged } = p;
+    s().addEffect({ kind: "hit", jutsuId, from: sideOf(p.byPlayerId), damage, counter, absorbed, dodged });
   });
 
   // ---- Story battles ----

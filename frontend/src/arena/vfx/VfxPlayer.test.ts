@@ -21,21 +21,23 @@ function fakeFighter(tweens: Tweens, x: number, facing: 1 | -1): Fighter {
     hold: () => () => {},
     brace: () => {},
     attack: async () => {},
+    copy: () => new Container(),
+    setGhostly: () => {},
     dash: (_offset: number, ms: number) => tweens.add(ms, () => {}),
   } as unknown as Fighter;
 }
 
+function setup() {
+  const tweens = new Tweens();
+  const layer = new Container();
+  const particles = { emit: () => {} } as unknown as Particles;
+  const player = new VfxPlayer({ layer, tweens, particles, shake: () => {}, flash: () => {}, calm: false });
+  return { tweens, layer, player };
+}
+
 /** Cast `jutsuId` and return how long the motion took to reach the target. */
 async function timeToContact(jutsuId: string): Promise<number> {
-  const tweens = new Tweens();
-  const player = new VfxPlayer({
-    layer: new Container(),
-    tweens,
-    particles: { emit: () => {} } as unknown as Particles,
-    shake: () => {},
-    flash: () => {},
-    calm: false,
-  });
+  const { tweens, player } = setup();
   let done = false;
   const vfx = resolveVfx(jutsuId);
   void player.cast(vfx, fakeFighter(tweens, 130, 1), fakeFighter(tweens, 540, -1)).then(() => (done = true));
@@ -61,6 +63,23 @@ describe("VfxPlayer", () => {
       const vfx = resolveVfx(id);
       expect(HIT_DELAY_MS - MOTIONS[vfx.motion].contactMs!(vfx), id).toBeGreaterThanOrEqual(100);
     }
+  });
+
+  it("shows exactly the guards that are up, and cleans up even if one breaks while rising", async () => {
+    const { tweens, layer, player } = setup();
+    const fighter = fakeFighter(tweens, 130, 1);
+    player.showGuards(fighter, ["earth_wall"]);
+    player.showGuards(fighter, ["earth_wall", "substitution"]); // nothing drawn twice
+    expect(layer.children).toHaveLength(1);
+    tweens.update(50);
+    player.showGuards(fighter, ["clone"]);
+    expect(layer.children).toHaveLength(2); // the wall sinks while the clone steps out
+    player.showGuards(fighter, []);
+    for (let i = 0; i < 10; i++) {
+      tweens.update(50);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    expect(layer.children).toHaveLength(0);
   });
 
   it("only attacks without damage are harmless", () => {

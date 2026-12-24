@@ -63,6 +63,18 @@ export function PixiArena({ stage }: { stage: Stage }) {
         lastBurning = now;
       };
       syncBurning();
+      // Same for the guards that are up. Compared as text: every snapshot brings a new array.
+      const lastGuards = { me: "", opponent: "" };
+      const syncGuards = () => {
+        const state = gameStore.getState();
+        for (const side of ["me", "opponent"] as const) {
+          const guards = (side === "me" ? state.snapshot : state.opponent)?.guards ?? [];
+          const key = guards.join();
+          if (key === lastGuards[side]) continue;
+          lastGuards[side] = key;
+          scene?.setGuards(side, guards);
+        }
+      };
       let {
         sequence: lastSequence,
         castSigns: lastCastSigns,
@@ -96,6 +108,7 @@ export function PixiArena({ stage }: { stage: Stage }) {
           scene?.setPlayerHp(state.snapshot.hp, state.snapshot.maxHp);
         }
         syncBurning();
+        syncGuards();
         if (state.effects.some((e) => !played.has(e.id))) sync();
       });
     });

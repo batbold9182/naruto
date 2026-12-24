@@ -139,9 +139,10 @@ export class StoryBattle implements Room {
       playerId: caster.id,
       jutsuId: cast.jutsu.id,
       fusedFrom: cast.fusedFrom,
+      boosted: cast.boosted,
       serverTs: now,
     });
-    this.hits.launch(caster, target, cast.jutsu, now);
+    this.hits.launch(caster, target, cast, now);
   }
 
   private landHits(human: Member, now: number): void {

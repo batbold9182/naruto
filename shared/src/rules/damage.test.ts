@@ -5,46 +5,16 @@ import { computeDamage } from "./damage";
 const fire = { power: 40, element: "fire" as const };
 
 describe("computeDamage", () => {
-  it("deals base power with no counter and no guard", () => {
-    expect(computeDamage(fire, { lastElement: null, guardReduction: 0 })).toEqual({
-      damage: 40,
-      counter: false,
-      guarded: false,
-    });
+  it("deals base power with no counter", () => {
+    expect(computeDamage(fire, null)).toEqual({ damage: 40, counter: false });
   });
 
   it("applies the counter bonus when the attack beats the target's last element", () => {
-    expect(computeDamage(fire, { lastElement: "wind", guardReduction: 0 })).toEqual({
-      damage: 40 * COUNTER_MULTIPLIER,
-      counter: true,
-      guarded: false,
-    });
-    // water is not beaten by fire
-    expect(computeDamage(fire, { lastElement: "water", guardReduction: 0 }).counter).toBe(false);
-  });
-
-  it("guards reduce damage, and stack with counters", () => {
-    expect(computeDamage(fire, { lastElement: null, guardReduction: 0.6 })).toMatchObject({
-      damage: 16,
-      guarded: true,
-    });
-    expect(computeDamage(fire, { lastElement: "wind", guardReduction: 0.5 })).toMatchObject({
-      damage: 30,
-      counter: true,
-      guarded: true,
-    });
+    expect(computeDamage(fire, "wind")).toEqual({ damage: 40 * COUNTER_MULTIPLIER, counter: true });
+    expect(computeDamage(fire, "water").counter).toBe(false); // water is not beaten by fire
   });
 
   it("zero-power jutsus deal nothing and report nothing", () => {
-    expect(computeDamage({ power: 0, element: "water" }, { lastElement: "fire", guardReduction: 0 })).toEqual({
-      damage: 0,
-      counter: false,
-      guarded: false,
-    });
-  });
-
-  it("clamps guard reduction to 0..1", () => {
-    expect(computeDamage(fire, { lastElement: null, guardReduction: 5 }).damage).toBe(0);
-    expect(computeDamage(fire, { lastElement: null, guardReduction: -1 }).damage).toBe(40);
+    expect(computeDamage({ power: 0, element: "water" }, "fire")).toEqual({ damage: 0, counter: false });
   });
 });

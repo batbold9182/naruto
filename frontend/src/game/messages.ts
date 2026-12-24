@@ -5,9 +5,9 @@ type Payload<E extends keyof ServerToClientEvents> = Parameters<ServerToClientEv
 
 const nameOf = (jutsuId: string) => JUTSU_BY_ID.get(jutsuId)?.name ?? jutsuId;
 
-/** " (counter!)", " (blocked)" or both. */
+/** " (counter!)", " (blocked 30)" or both. */
 function hitTags(hit: HitLanded): string {
-  return `${hit.counter ? " (counter!)" : ""}${hit.guarded ? " (blocked)" : ""}`;
+  return `${hit.counter ? " (counter!)" : ""}${hit.absorbed > 0 ? ` (blocked ${hit.absorbed})` : ""}`;
 }
 
 /**
@@ -22,12 +22,18 @@ export function castResolvedMessage(
   const name = j ? `${j.romaji} (${j.name})` : p.jutsuId;
   const who = p.playerId === myPlayerId ? "You" : otherName;
   const fused = p.fusedFrom ? ` (fusion: ${p.fusedFrom.map(nameOf).join(" + ")})` : "";
-  return `${who} cast ${name}${fused}`;
+  return `${who} cast ${name}${fused}${p.boosted ? " — stronger after the dodge!" : ""}`;
 }
 
 /** You hit someone, or someone hit you. */
 export function hitLandedMessage(p: HitLanded, myPlayerId: string | undefined): string {
-  const hit = p.byPlayerId === myPlayerId ? `Your ${nameOf(p.jutsuId)} hit` : `Hit by ${nameOf(p.jutsuId)}`;
+  const mine = p.byPlayerId === myPlayerId;
+  if (p.dodged) return mine ? `Your ${nameOf(p.jutsuId)} was dodged` : `You dodged ${nameOf(p.jutsuId)}!`;
+  if (p.damage === 0) {
+    const what = `(${p.absorbed} damage)`;
+    return mine ? `Your ${nameOf(p.jutsuId)} was blocked ${what}` : `You blocked ${nameOf(p.jutsuId)} ${what}`;
+  }
+  const hit = mine ? `Your ${nameOf(p.jutsuId)} hit` : `Hit by ${nameOf(p.jutsuId)}`;
   return `${hit}: -${p.damage} HP${hitTags(p)}${p.knockedOut ? " — knocked out!" : ""}`;
 }
 

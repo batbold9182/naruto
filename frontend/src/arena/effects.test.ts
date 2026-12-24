@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGameStore } from "../store/gameStore";
 import { clearAssetProbeCache, firstAvailable, isAvailable } from "./assetProbe";
-import { MAX_EFFECTS } from "./effects";
+import { MAX_EFFECTS, hitPopupText, type HitEffect } from "./effects";
 import { RUSH_GAP, stopShortX } from "./vfx/geometry";
 import { fxCandidates } from "./sprites";
 import { ELEMENT_COLORS, resolveVfx } from "./vfx/registry";
@@ -20,12 +20,12 @@ describe("resolveVfx", () => {
     expect(resolveVfx("omote_renge")).toMatchObject({ motion: "rush", impact: "dust" });
   });
 
-  it("defensive jutsus get their own motion and hold for the guard duration", () => {
-    expect(resolveVfx("substitution")).toMatchObject({ motion: "substitution", holdMs: 1200 });
-    expect(resolveVfx("earth_wall")).toMatchObject({ motion: "wall", element: "earth", holdMs: 2000 });
-    expect(resolveVfx("water_wall")).toMatchObject({ motion: "wall", element: "water", holdMs: 2500 });
-    expect(resolveVfx("clone").motion).toBe("clone"); // clone has a guard too, but its entry wins
-    expect(resolveVfx("kage_bunshin").motion).toBe("clone");
+  it("defensive jutsus gesture, and get a guard look by kind", () => {
+    expect(resolveVfx("substitution")).toMatchObject({ motion: "guard", guard: "dodge" });
+    expect(resolveVfx("earth_wall")).toMatchObject({ motion: "guard", guard: "shield", element: "earth" });
+    expect(resolveVfx("water_wall")).toMatchObject({ motion: "guard", guard: "shield", element: "water" });
+    expect(resolveVfx("clone")).toMatchObject({ motion: "guard", guard: "decoy" });
+    expect(resolveVfx("kage_bunshin")).toMatchObject({ motion: "clone", guard: null }); // an attack
   });
 
   it("each element has its own look", () => {
@@ -125,6 +125,26 @@ describe("assetProbe", () => {
   });
 });
 
+describe("hitPopupText", () => {
+  const hit = (over: Partial<HitEffect>): HitEffect => ({
+    kind: "hit",
+    jutsuId: "raikiri",
+    from: "me",
+    damage: 0,
+    counter: false,
+    absorbed: 0,
+    dodged: false,
+    ...over,
+  });
+
+  it("says what happened to the hit", () => {
+    expect(hitPopupText(hit({ damage: 75 }))).toBe("−75");
+    expect(hitPopupText(hit({ damage: 45, counter: true, absorbed: 30 }))).toBe("−45  counter! · blocked 30");
+    expect(hitPopupText(hit({ absorbed: 70 }))).toBe("Blocked 70");
+    expect(hitPopupText(hit({ dodged: true }))).toBe("Dodged!");
+  });
+});
+
 describe("store effects", () => {
   const fx = {
     kind: "hit" as const,
@@ -132,7 +152,8 @@ describe("store effects", () => {
     from: "me" as const,
     damage: 15,
     counter: false,
-    guarded: false,
+    absorbed: 0,
+    dodged: false,
   };
 
   it("adds with unique ids and removes by id", () => {

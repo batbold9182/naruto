@@ -1,13 +1,14 @@
 // Attacks on their way to a target. A cast launches a hit; it lands HIT_DELAY_MS later, and only then are
 // counters, guards and damage worked out, so the target has time to react. Rooms call `land` often.
-import { HIT_DELAY_MS, type HitLanded, type Jutsu } from "@naruto/shared";
+import { DODGE_BOOST, HIT_DELAY_MS, dealsDamage, type HitLanded } from "@naruto/shared";
 import { applyHit } from "./applyHit";
 import type { Player } from "./Player";
+import type { CastSuccess } from "./types";
 
 interface FlyingHit {
   caster: Player;
   target: Player;
-  jutsu: Jutsu;
+  cast: CastSuccess;
   landsAt: number;
 }
 
@@ -15,10 +16,10 @@ export class FlyingHits {
   /** In landing order: every hit flies for the same time. */
   private hits: FlyingHit[] = [];
 
-  /** Send `jutsu` at `target`. Jutsus that do no damage (guards) launch nothing. */
-  launch(caster: Player, target: Player, jutsu: Jutsu, now: number): void {
-    if (jutsu.power <= 0 && !jutsu.burn) return;
-    this.hits.push({ caster, target, jutsu, landsAt: now + HIT_DELAY_MS });
+  /** Send a cast at `target`. Jutsus that do no damage (guards) launch nothing. */
+  launch(caster: Player, target: Player, cast: CastSuccess, now: number): void {
+    if (!dealsDamage(cast.jutsu)) return;
+    this.hits.push({ caster, target, cast, landsAt: now + HIT_DELAY_MS });
   }
 
   /**
@@ -31,19 +32,20 @@ export class FlyingHits {
     this.hits = this.hits.filter((hit) => hit.landsAt > now);
 
     const landed: HitLanded[] = [];
-    for (const { caster, target, jutsu } of due) {
+    for (const { caster, target, cast } of due) {
       if (caster.snapshot(now).knockedOut) continue;
-      const hit = applyHit(jutsu, target, now);
+      const hit = applyHit(cast.jutsu, target, now, cast.boosted ? DODGE_BOOST : 1);
       if (!hit.landed) continue;
       landed.push({
         byPlayerId: caster.id,
         targetId: target.id,
-        jutsuId: jutsu.id,
+        jutsuId: cast.jutsu.id,
         damage: hit.damage,
         hp: hit.after.hp,
         knockedOut: hit.after.knockedOut,
         counter: hit.counter,
-        guarded: hit.guarded,
+        absorbed: hit.absorbed,
+        dodged: hit.dodged,
       });
     }
     return landed;

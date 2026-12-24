@@ -5,7 +5,7 @@
 // placeholder). Fighters appear only once their art is known, then "Start!" and `onStart` fires.
 import { CHARACTER_BY_ID, FUSED_JUTSUS, jutsusFor, type Sign } from "@naruto/shared";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import type { ArenaEffect, HitEffect } from "../effects";
+import { hitPopupText, type ArenaEffect, type HitEffect } from "../effects";
 import { Tweens, easeOutCubic, linear } from "../tween";
 import { randomBackground } from "../sprites";
 import { resolveVfx } from "../vfx/registry";
@@ -164,6 +164,12 @@ export class ArenaScene {
     this.burning[side] = on;
   }
 
+  /** Show the guards that are up on a fighter (the server's `guards`, as jutsu ids). */
+  setGuards(side: Side, jutsuIds: readonly string[]): void {
+    const fighter = side === "me" ? this.player : this.opponent;
+    if (!this.destroyed && fighter) this.vfx.showGuards(fighter, jutsuIds);
+  }
+
   private emitFlames(deltaMs: number): void {
     this.flameClock += deltaMs;
     const every = this.calm ? FLAME_EVERY_MS * 2 : FLAME_EVERY_MS;
@@ -214,10 +220,15 @@ export class ArenaScene {
       void this.vfx.cast(vfx, caster, target);
       return;
     }
-    void target.hurt();
-    void this.damagePopup(effect, target.center());
+    void this.hitPopup(effect, target.center());
+    if (effect.dodged) {
+      this.vfx.dodge(target);
+      return;
+    }
+    const blocked = effect.damage === 0;
+    if (!blocked) void target.hurt();
     this.shake(vfx.shake * (effect.damage >= BIG_HIT ? 1.5 : 1), 260);
-    this.vfx.impact(vfx, target);
+    this.vfx.impact(vfx, target, blocked);
   }
 
   destroy(): void {
@@ -392,10 +403,9 @@ export class ArenaScene {
     flash.destroy();
   }
 
-  private async damagePopup(effect: HitEffect, at: { x: number; y: number }): Promise<void> {
-    const tags = [effect.counter && "counter!", effect.guarded && "blocked"].filter(Boolean).join(" · ");
+  private async hitPopup(effect: HitEffect, at: { x: number; y: number }): Promise<void> {
     const text = new Text({
-      text: `−${effect.damage}${tags ? `  ${tags}` : ""}`,
+      text: hitPopupText(effect),
       style: { fill: 0xfce3a8, fontSize: 22, fontWeight: "700", fontFamily: "system-ui, sans-serif" },
     });
     text.anchor.set(0, 0.5);

@@ -20,5 +20,8 @@ export const KO_RESPAWN_MS = 3000;
 /** An attack lands this long after it's cast, so the target can still guard. The arena times its animations to it. */
 export const HIT_DELAY_MS = 800;
 
+/** Damage multiplier for the next attack after dodging a hit (Substitution). */
+export const DODGE_BOOST = 1.25;
+
 /** Damage multiplier when the attack's element beats the target's last-used element. */
 export const COUNTER_MULTIPLIER = 1.5;

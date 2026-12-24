@@ -45,11 +45,12 @@ export class DojoRoom implements Room {
       playerId: caster.player.id,
       jutsuId: cast.jutsu.id,
       fusedFrom: cast.fusedFrom,
+      boosted: cast.boosted,
       serverTs: now,
     });
 
     for (const target of this.members) {
-      if (target !== caster) this.hits.launch(caster.player, target.player, cast.jutsu, now);
+      if (target !== caster) this.hits.launch(caster.player, target.player, cast, now);
     }
   }
 

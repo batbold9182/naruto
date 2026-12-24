@@ -67,15 +67,16 @@ An attack lands **0.8 s after it's cast**, when the arena shows it hitting. A gu
 
 Rules:
 
-- A weaker guard never replaces a stronger one.
+- A weaker guard never replaces a stronger one. Substitution has its own place next to a wall or Clone and is used first,
+  so casting one never wastes the other.
 - Cooldowns are longer than the guard lasts, so nobody is protected all the time.
 - Any hit uses up Substitution or Clone, so a cheap Kunai can bait them out.
 - Damage above what a guard absorbs goes through to HP.
 - Casting a wall no longer opens you to a counter, but it still starts a fusion (Earth Wall, then fire → Lava Burst).
-- Substitution's new signs must stay unambiguous for every character (`shared/src/data/data.test.ts` checks this).
+- Substitution's new signs are Dog → Monkey (`-` `9`): both read 100% by webcam. They must stay unambiguous for every character (`shared/src/data/data.test.ts` checks this).
 
-**To decide while building:** whether dodging Amaterasu also avoids its burn (suggested: yes), and whether a shield
-absorbs burn damage over time (suggested: no, as today).
+**Decided while building:** dodging Amaterasu avoids its burn. Walls and Clone take the first second, but don't stop the
+fire. Until step 6 raises HP, guards are strong compared to 100 HP.
 
 ## Step 4: Timers for the UI
 
@@ -166,7 +167,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 
 - [x] 1. Fusion
 - [x] 2. Delayed hits (the biggest change: server and arena)
-- [ ] 3. New guards
+- [x] 3. New guards
 - [ ] 4. Timers for the UI
 - [ ] 5. Balance tool
 - [ ] 6. HP and damage

@@ -1,5 +1,6 @@
 import {
   CHARACTER_BY_ID,
+  ALL_JUTSUS,
   FUSION_WINDOW_MS,
   JUTSU_BY_ID,
   KO_RESPAWN_MS,
@@ -71,6 +72,7 @@ describe("character selection", () => {
       maxChakra: s.maxChakra,
       knockedOut: false,
       burning: false,
+      guards: [],
     });
   });
 
@@ -202,6 +204,45 @@ describe("fusion", () => {
     // Still inside the window, but the fusion consumed the previous cast:
     const next = k.cast("lightning_spear");
     expect(next.ok && next.jutsu.id).toBe("lightning_spear");
+  });
+});
+
+describe("guards", () => {
+  it("casting a guard raises it, and it shows in the snapshot until it runs out", () => {
+    const k = setup("kakashi");
+    k.cast("earth_wall");
+    expect(k.snap().guards).toEqual(["earth_wall"]);
+    k.advance(5000);
+    expect(k.snap().guards).toEqual([]);
+  });
+
+  it("casting a wall doesn't open you to a counter, but can still start a fusion", () => {
+    const k = setup("kakashi");
+    k.cast("wind_blade");
+    k.advance(FUSION_WINDOW_MS + 1);
+    k.cast("earth_wall");
+    expect(k.p.lastElement).toBe("wind"); // not earth
+    const fused = k.cast("fireball");
+    expect(fused.ok && fused.jutsu.id).toBe("lava_burst");
+    expect(k.p.lastElement).toBe("fire");
+  });
+
+  it("a knockout, even by a burn, takes guards and a stored dodge bonus away", () => {
+    const k = setup("kakashi");
+    k.cast("clone"); // waits 8 s: longer than the knockout
+    k.p.boostNextAttack();
+    k.p.takeDamage(99, k.now);
+    k.p.ignite(20, 1000, k.now);
+    k.advance(500);
+    expect(k.snap()).toMatchObject({ knockedOut: true, guards: [] });
+    k.advance(KO_RESPAWN_MS);
+    expect(k.snap()).toMatchObject({ knockedOut: false, guards: [] });
+    const r = k.cast("wind_blade");
+    expect(r.ok && r.boosted).toBeUndefined();
+  });
+
+  it("guards last shorter than their cooldown, so nobody is protected all the time", () => {
+    for (const j of ALL_JUTSUS) if (j.guard) expect(j.cooldownMs, j.id).toBeGreaterThan(j.guard.durationMs);
   });
 });
 

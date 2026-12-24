@@ -13,6 +13,8 @@ export interface PlayerSnapshot {
   knockedOut: boolean;
   /** On fire from a burn (Amaterasu): the arena draws flames on them. */
   burning: boolean;
+  /** Jutsu ids of the guards that are up (a wall or Clone, and Substitution): the arena draws them. */
+  guards: readonly string[];
 }
 
 /**
@@ -61,15 +63,17 @@ export interface HitLanded {
   byPlayerId: string;
   targetId: string;
   jutsuId: string;
-  /** Damage dealt, after counters and guards. */
+  /** HP the target lost, after counters and guards. */
   damage: number;
   /** The target's HP after the hit. */
   hp: number;
   knockedOut: boolean;
   /** The attack countered the target's last element. */
   counter: boolean;
-  /** A guard (wall, clone) reduced the hit. */
-  guarded: boolean;
+  /** Damage the target's guard (a wall or Clone) took. */
+  absorbed: number;
+  /** The target dodged it (Substitution): no damage, and their next attack is stronger. */
+  dodged: boolean;
 }
 
 export interface ServerToClientEvents {
@@ -82,6 +86,8 @@ export interface ServerToClientEvents {
     jutsuId: string;
     /** Present when this cast fused with the previous one. */
     fusedFrom?: [string, string];
+    /** Present when a dodge just before made this attack stronger. */
+    boosted?: true;
     serverTs: number;
   }) => void;
   castRejected: (payload: { jutsuId: string; reason: string }) => void;

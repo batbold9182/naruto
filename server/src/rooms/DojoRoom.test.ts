@@ -36,7 +36,7 @@ describe("DojoRoom", () => {
     expect(a.rooms).toEqual([]);
   });
 
-  it("applies counters and guards per target", () => {
+  it("applies counters per target", () => {
     const { room, b, ma, mb } = setup();
     ma.player.selectCharacter("kakashi", 0);
     mb.player.selectCharacter("kakashi", 0);
@@ -45,7 +45,7 @@ describe("DojoRoom", () => {
     mb.player.cast("wind_blade", 400);
     room.onCast(ma, { ok: true, jutsu: jutsu("fireball") }, 500);
     room.landHits(500 + HIT_DELAY_MS);
-    expect(b.sent("hitLanded")[0]).toMatchObject({ damage: 60, counter: true, guarded: false });
+    expect(b.sent("hitLanded")[0]).toMatchObject({ damage: 60, counter: true, dodged: false });
   });
 
   it("onCast broadcasts to the room at once, then damages every other member", () => {
@@ -74,7 +74,8 @@ describe("DojoRoom", () => {
         hp: character("naruto").maxHp - 40,
         knockedOut: false,
         counter: false,
-        guarded: false,
+        absorbed: 0,
+        dodged: false,
       },
     ]);
     expect(b.sent("stateSync")).toHaveLength(1); // forced sync after the hit

@@ -22,7 +22,12 @@ export interface BotView {
 /** Higher = better move. Pure, so difficulty tuning is testable. */
 export function scoreJutsu(
   jutsu: Jutsu,
-  ctx: { opponentLastElement: Element | null; ownLastElement: Element | null; selfHpRatio: number },
+  ctx: {
+    opponentLastElement: Element | null;
+    /** Element of the bot's last cast, if the next one can fuse with it. */
+    ownLastElement: Element | null;
+    selfHpRatio: number;
+  },
 ): number {
   const burnDamage = jutsu.burn ? (jutsu.burn.damagePerSec * jutsu.burn.durationMs) / 1000 : 0;
   let score = jutsu.power + burnDamage;
@@ -49,7 +54,7 @@ export function chooseJutsu(
   if (options.length === 0) return undefined;
 
   if (rng() < ai.smartness) {
-    const ctx = { ...view, ownLastElement: player.lastElement };
+    const ctx = { ...view, ownLastElement: player.comboElement };
     return options.reduce((best, j) => (scoreJutsu(j, ctx) > scoreJutsu(best, ctx) ? j : best));
   }
   return options[Math.floor(rng() * options.length)];

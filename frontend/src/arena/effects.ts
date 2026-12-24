@@ -12,14 +12,16 @@ export interface CastEffect {
   from: EffectSide;
 }
 
-/** The server says an attack connected: play the impact, the hurt animation and the damage number. */
+/** The server says an attack connected: play the impact, hurt and damage number, or the dodge. */
 export interface HitEffect {
   kind: "hit";
   jutsuId: string;
   from: EffectSide;
   damage: number;
   counter: boolean;
-  guarded: boolean;
+  /** Damage a wall or clone took. */
+  absorbed: number;
+  dodged: boolean;
 }
 
 export type NewArenaEffect = CastEffect | HitEffect;
@@ -27,3 +29,11 @@ export type ArenaEffect = NewArenaEffect & { id: number };
 
 /** Max effects kept at once (older ones drop). */
 export const MAX_EFFECTS = 8;
+
+/** The text that pops up over the target: "−45  counter! · blocked 30", "Blocked 40" or "Dodged!". */
+export function hitPopupText({ damage, counter, absorbed, dodged }: HitEffect): string {
+  if (dodged) return "Dodged!";
+  if (damage === 0) return `Blocked ${absorbed}`;
+  const tags = [counter && "counter!", absorbed > 0 && `blocked ${absorbed}`].filter(Boolean).join(" · ");
+  return `−${damage}${tags ? `  ${tags}` : ""}`;
+}

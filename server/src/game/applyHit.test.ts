@@ -16,41 +16,44 @@ const target: Character = {
 
 const amaterasu = { power: 0, element: "fire" as const, burn: { damagePerSec: 20, durationMs: 5000 } };
 
-function player(defense = { lastElement: null as "wind" | null, guardReduction: 0 }): Player {
+function player(): Player {
   const p = new Player("p");
   p.useCharacter(target, 0);
-  vi.spyOn(p, "defense").mockReturnValue(defense);
   return p;
 }
+
+/** Give `p` this guard directly (weaving it is tested in Player.test.ts). */
+const guard = (p: Player, jutsuId: string) => p.guards.raise(JUTSU_BY_ID.get(jutsuId)!, 0);
 
 describe("applyHit with a burn", () => {
   it("lands the first second at once, then burns the rest", () => {
     const p = player();
     const hit = applyHit(amaterasu, p, 0);
-    expect(hit).toMatchObject({ damage: 20, landed: true, counter: false, guarded: false });
+    expect(hit).toMatchObject({ damage: 20, landed: true, counter: false, absorbed: 0 });
     expect(hit.after).toMatchObject({ hp: 180, burning: true });
     expect(p.snapshot(4000)).toMatchObject({ hp: 100, burning: false }); // 20 now + 20/s for the other 4 s
   });
 
   it("a counter boosts only the first tick", () => {
-    const p = player({ lastElement: "wind", guardReduction: 0 }); // fire beats wind
+    const p = player();
+    vi.spyOn(p, "lastElement", "get").mockReturnValue("wind"); // fire beats wind
     const hit = applyHit(amaterasu, p, 0);
     expect(hit).toMatchObject({ damage: 20 * COUNTER_MULTIPLIER, counter: true });
     expect(p.snapshot(4000).hp).toBe(200 - 20 * COUNTER_MULTIPLIER - 80);
   });
 
-  it("a guard reduces only the first tick", () => {
-    const p = player({ lastElement: null, guardReduction: 0.5 });
-    const hit = applyHit(amaterasu, p, 0);
-    expect(hit).toMatchObject({ damage: 10, guarded: true });
-    expect(p.snapshot(4000).hp).toBe(200 - 10 - 80);
+  it("a wall takes the first tick, but doesn't stop the fire", () => {
+    const p = player();
+    guard(p, "earth_wall");
+    expect(applyHit(amaterasu, p, 0)).toMatchObject({ damage: 0, absorbed: 20, landed: true });
+    expect(p.snapshot(4000).hp).toBe(200 - 80);
   });
 
-  it("doesn't burn if the hit doesn't land", () => {
-    const p = player({ lastElement: null, guardReduction: 1 }); // fully blocked
-    const hit = applyHit(amaterasu, p, 0);
-    expect(hit.landed).toBe(false);
-    expect(p.snapshot(0).burning).toBe(false);
+  it("dodging avoids the fire too", () => {
+    const p = player();
+    guard(p, "substitution");
+    expect(applyHit(amaterasu, p, 0)).toMatchObject({ damage: 0, dodged: true, landed: true });
+    expect(p.snapshot(4000)).toMatchObject({ hp: 200, burning: false });
   });
 
   it("jutsus without a burn hit as before", () => {
@@ -62,5 +65,32 @@ describe("applyHit with a burn", () => {
 
   it("Amaterasu's data burns 20/s for 5 s", () => {
     expect(JUTSU_BY_ID.get("amaterasu")?.burn).toEqual({ damagePerSec: 20, durationMs: 5000 });
+  });
+});
+
+describe("applyHit against guards", () => {
+  it("what a guard doesn't absorb goes through to HP", () => {
+    const p = player();
+    guard(p, "clone");
+    expect(applyHit({ power: 75, element: "lightning" }, p, 0)).toMatchObject({
+      damage: 45,
+      absorbed: 30,
+      dodged: false,
+      after: { hp: 155, guards: [] },
+    });
+  });
+
+  it("a counter wears a wall down faster", () => {
+    const p = player();
+    vi.spyOn(p, "lastElement", "get").mockReturnValue("wind");
+    guard(p, "earth_wall");
+    expect(applyHit({ power: 40, element: "fire" }, p, 0)).toMatchObject({ absorbed: 60, damage: 0, counter: true });
+  });
+
+  it("hits on a knocked-out target don't land", () => {
+    const p = player();
+    p.takeDamage(200, 0);
+    guard(p, "earth_wall");
+    expect(applyHit({ power: 40, element: "fire" }, p, 0)).toMatchObject({ landed: false, damage: 0, absorbed: 0 });
   });
 });

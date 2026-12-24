@@ -72,6 +72,7 @@ describe("battleLifecycle", () => {
       maxChakra: 90,
       knockedOut: false,
       burning: false,
+      guards: [],
     });
     go({ name: "storyMap" });
     expect(emitted.map((e) => e.event)).toEqual(["startBattle", "leaveBattle"]);

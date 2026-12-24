@@ -63,6 +63,7 @@ describe("bindSocket", () => {
       maxChakra: 150,
       knockedOut: false,
       burning: false,
+      guards: [],
     };
     serverSends("stateSync", snap);
     expect(store.getState().snapshot).toEqual(snap);
@@ -78,9 +79,29 @@ describe("bindSocket", () => {
     });
     serverSends("castRejected", { jutsuId: "fireball", reason: "on cooldown" });
     serverSends("signRejected", { sign: "rat", reason: "too fast" });
-    const hit = { damage: 60, hp: 0, knockedOut: false, counter: false, guarded: false };
+    const hit = { damage: 60, hp: 0, knockedOut: false, counter: false, absorbed: 0, dodged: false };
     serverSends("hitLanded", { ...hit, byPlayerId: "me", targetId: "other", jutsuId: "fireball", counter: true });
     serverSends("hitLanded", { ...hit, byPlayerId: "other", targetId: "me", jutsuId: "chidori", knockedOut: true });
+    serverSends("hitLanded", {
+      ...hit,
+      byPlayerId: "me",
+      targetId: "other",
+      jutsuId: "fireball",
+      damage: 0,
+      dodged: true,
+    });
+    serverSends("hitLanded", {
+      ...hit,
+      byPlayerId: "other",
+      targetId: "me",
+      jutsuId: "chidori",
+      damage: 0,
+      dodged: true,
+    });
+    const blocked = { ...hit, damage: 0, absorbed: 15 };
+    serverSends("hitLanded", { ...blocked, byPlayerId: "other", targetId: "me", jutsuId: "kunai_throw" });
+    serverSends("hitLanded", { ...blocked, byPlayerId: "me", targetId: "other", jutsuId: "kunai_throw" });
+    serverSends("castResolved", { playerId: "me", jutsuId: "fireball", serverTs: 0, boosted: true });
 
     expect(
       store
@@ -94,6 +115,11 @@ describe("bindSocket", () => {
       ["bad", "rat rejected: too fast"],
       ["ok", "Your Fireball Jutsu hit: -60 HP (counter!)"],
       ["bad", "Hit by Chidori: -60 HP — knocked out!"],
+      ["ok", "Your Fireball Jutsu was dodged"],
+      ["ok", "You dodged Chidori!"],
+      ["ok", "You blocked Kunai Throw (15 damage)"],
+      ["ok", "Your Kunai Throw was blocked (15 damage)"],
+      ["ok", "You cast Katon: Gōkakyū no Jutsu (Fireball Jutsu) — stronger after the dodge!"],
     ]);
   });
 });
@@ -168,14 +194,15 @@ describe("bindSocket: story battles", () => {
       hp: 84,
       knockedOut: false,
       counter: false,
-      guarded: true,
+      absorbed: 24,
+      dodged: false,
     });
     expect(
       store
         .getState()
         .log.map((e) => e.text)
         .reverse(),
-    ).toEqual(["Couldn't start the battle: no character selected", "Hit by Fireball Jutsu: -16 HP (blocked)"]);
+    ).toEqual(["Couldn't start the battle: no character selected", "Hit by Fireball Jutsu: -16 HP (blocked 24)"]);
   });
 });
 
@@ -190,7 +217,8 @@ describe("bindSocket: arena effects", () => {
       hp: 85,
       knockedOut: false,
       counter: true,
-      guarded: false,
+      absorbed: 0,
+      dodged: false,
     });
 
   it("queues the cast, then its hit, during a battle", () => {
@@ -201,7 +229,7 @@ describe("bindSocket: arena effects", () => {
     cast("bot");
     hit("bot", "me");
     expect(store.getState().effects.slice(1)).toMatchObject([
-      { kind: "hit", from: "me", damage: 15, counter: true, guarded: false },
+      { kind: "hit", from: "me", damage: 15, counter: true, dodged: false },
       { kind: "cast", from: "opponent" },
       { kind: "hit", from: "opponent", damage: 15 },
     ]);
