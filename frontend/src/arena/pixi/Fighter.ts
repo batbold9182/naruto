@@ -126,6 +126,11 @@ export class Fighter {
     this.body.y = Math.sin(timeMs / 450) * 2;
   }
 
+  /** Take the cast pose (while an attack charges); `attack` or `dash` ends it. */
+  brace(): void {
+    if (!this.knockedOut) this.show("cast");
+  }
+
   async attack(): Promise<void> {
     if (this.knockedOut) return;
     this.show("cast");
@@ -171,8 +176,13 @@ export class Fighter {
     );
   }
 
-  /** A see-through copy that slides out and fades (Clone Jutsu). */
-  async ghost(parent: Container): Promise<void> {
+  /** See-through while ready to dodge (Substitution). Uses `body`, so it doesn't fight with `blink`. */
+  setGhostly(on: boolean): void {
+    this.body.alpha = on ? 0.5 : 1;
+  }
+
+  /** A still copy of this fighter, standing at their resting place (not added to the scene). */
+  copy(): Container {
     const copy = this.sprite ? new Sprite(this.sprite.texture) : null;
     const ghost = new Container();
     if (copy && this.sprite) {
@@ -185,6 +195,12 @@ export class Fighter {
     }
     ghost.scale.x = this.opts.facing;
     ghost.position.set(this.opts.x, this.opts.groundY);
+    return ghost;
+  }
+
+  /** A see-through copy that slides out and fades (Shadow Clone). */
+  async ghost(parent: Container): Promise<void> {
+    const ghost = this.copy();
     parent.addChild(ghost);
     await this.opts.tweens.add(
       1000,

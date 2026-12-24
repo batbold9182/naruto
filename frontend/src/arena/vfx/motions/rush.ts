@@ -10,7 +10,7 @@ const RUSH_CHARGE_MS = 160;
 const RUSH_RETURN_MS = 380;
 
 export const rush: Motion = {
-  hits: true,
+  contactMs: (vfx) => RUSH_CHARGE_MS + vfx.travelMs,
   async run(kit, vfx, caster, target) {
     const release = caster.hold(kit.makeProjectile(vfx, caster.facing));
     const offset = stopShortX(caster.x, target.x, caster.facing, RUSH_GAP) - caster.x;

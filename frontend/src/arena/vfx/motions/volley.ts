@@ -1,9 +1,9 @@
-// Hōsenka: five small shots fanned out and staggered. Resolves when the first one lands, so the hit lands once.
+// Hōsenka: five small shots fanned out and staggered. Resolves when the first one lands, so the hit lands with it.
 import { volleyShots, VOLLEY_COUNT } from "../geometry";
-import type { Motion } from "./kit";
+import { WINDUP_MS, type Motion } from "./kit";
 
 export const volley: Motion = {
-  hits: true,
+  contactMs: (vfx) => WINDUP_MS + vfx.travelMs, // the first shot
   async run(kit, vfx, caster, target) {
     await kit.windUp(caster);
     const from = caster.handPoint();

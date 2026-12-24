@@ -1,22 +1,34 @@
 import {
   CHARACTER_BY_ID,
+  FUSION_WINDOW_MS,
   NO_CHEATS,
+  dealsDamage,
+  secondCastCost,
   type Character,
-  type DefenseState,
   type DevCheats,
   type Element,
+  type Jutsu,
   type PlayerSnapshot,
   type Sign,
 } from "@naruto/shared";
 import { checkCast, resolveFusion, type PreviousCast } from "./castJutsu";
 import { Cooldowns } from "./Cooldowns";
+import { Guards, type GuardTimer } from "./Guards";
 import { Resources } from "./Resources";
 import { SignBuffer } from "./SignBuffer";
-import type { CastResult, Result } from "./types";
+import type { CastResult, CastSuccess, Result } from "./types";
+
+/** When a player's running timers end (server clock). */
+export interface CombatTimers {
+  cooldowns: Record<string, number>;
+  guards: GuardTimer[];
+  fusion: { jutsuId: string; until: number } | null;
+  boosted: boolean;
+}
 
 /**
  * Authoritative state of one player (human or computer): their character plus resources,
- * signs, cooldowns, and combat state (last element used, active guard).
+ * signs, cooldowns, and combat state (last attack element, active guards).
  * Lives in memory on the server instance hosting the player.
  */
 export class Player {
@@ -26,7 +38,9 @@ export class Player {
   private readonly cooldowns = new Cooldowns();
   private lastCast: PreviousCast | null = null;
   private lastElementUsed: Element | null = null;
-  private guard = { reduction: 0, until: 0 };
+  /** Set by dodging a hit; used up by the next attack. */
+  private nextAttackBoosted = false;
+  readonly guards = new Guards();
   /** Dev test switches, set only by server/src/dev/cheats.ts (server started with --cheats). Off in normal play. */
   readonly cheats: DevCheats = { ...NO_CHEATS };
 
@@ -45,14 +59,20 @@ export class Player {
     return this.character;
   }
 
-  /** Element of the most recent successful cast (null if none since the last reset). */
+  /** Element of the most recent cast that wasn't a guard: what counters work against (null if none yet). */
   get lastElement(): Element | null {
     return this.lastElementUsed;
+  }
+
+  /** Element of a cast the next one could fuse with (null if none, or it just fused). */
+  get comboElement(): Element | null {
+    return this.lastCast?.jutsu.element ?? null;
   }
 
   snapshot(now = Date.now()): PlayerSnapshot {
     const r = this.resources;
     r?.tick(now);
+    if (r?.knockedOut) this.clearDefenses(); // a burn can knock out between hits
     return {
       characterId: this.characterId,
       hp: Math.ceil(r?.hp ?? 0),
@@ -61,6 +81,20 @@ export class Player {
       maxChakra: this.character?.maxChakra ?? 0,
       knockedOut: r?.knockedOut ?? false,
       burning: r?.isBurning(now) ?? false,
+      guards: this.guards.active(now),
+    };
+  }
+
+  /** The timers that are running at `now`. */
+  combatTimers(now = Date.now()): CombatTimers {
+    const { lastCast } = this;
+    const until = (lastCast?.ts ?? 0) + FUSION_WINDOW_MS;
+    const canFuse = lastCast && lastCast.jutsu.element !== "none" && now <= until;
+    return {
+      cooldowns: this.cheats.noCooldowns ? {} : this.cooldowns.running(now),
+      guards: this.guards.timers(now),
+      fusion: canFuse ? { jutsuId: lastCast.jutsu.id, until } : null,
+      boosted: this.nextAttackBoosted,
     };
   }
 
@@ -79,7 +113,7 @@ export class Player {
     this.cooldowns.clear();
     this.resetCombo();
     this.lastElementUsed = null;
-    this.guard = { reduction: 0, until: 0 };
+    this.clearDefenses();
   }
 
   /** Full HP/chakra and a clean slate with the same character (start/end of a battle). */
@@ -89,14 +123,6 @@ export class Player {
 
   isOnCooldown(jutsuId: string, now = Date.now()): boolean {
     return this.cooldowns.isOnCooldown(jutsuId, now);
-  }
-
-  /** What an incoming hit has to get through right now. */
-  defense(now = Date.now()): DefenseState {
-    return {
-      lastElement: this.lastElementUsed,
-      guardReduction: now < this.guard.until ? this.guard.reduction : 0,
-    };
   }
 
   addSign(sign: Sign, now = Date.now()): Result {
@@ -122,16 +148,44 @@ export class Player {
     if (!check.ok) return check;
 
     const { jutsu } = check;
-    if (!freeChakra) resources.spendChakra(jutsu.chakraCost);
+    const startedAt = this.signs.startOfLast(jutsu.signs.length) ?? now;
+    const { result, chakraCost } = this.tryFusion(
+      character,
+      jutsu,
+      startedAt,
+      freeChakra ? Infinity : resources.chakra,
+    );
+    if (!freeChakra) resources.spendChakra(chakraCost);
     if (!noCooldowns) this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
     this.signs.clear();
-    if (jutsu.guard) this.guard = { reduction: jutsu.guard.reduction, until: now + jutsu.guard.durationMs };
+    const guardKept = this.guards.raise(jutsu, now);
 
-    const result = resolveFusion(this.lastCast, jutsu, now);
+    if (guardKept) result.guardKept = guardKept;
     // A fused jutsu can't chain into another fusion.
     this.lastCast = result.fusedFrom ? null : { jutsu, ts: now };
-    this.lastElementUsed = result.jutsu.element;
-    return result;
+    // Guards don't change what you can be countered with.
+    if (!result.jutsu.guard) this.lastElementUsed = result.jutsu.element;
+
+    if (!this.nextAttackBoosted || !dealsDamage(result.jutsu)) return result;
+    this.nextAttackBoosted = false;
+    return { ...result, boosted: true };
+  }
+
+  /** Fuse `jutsu` with the last cast if the elements, the timing and the chakra allow it. Otherwise it's cast normally. */
+  private tryFusion(
+    character: Character,
+    jutsu: Jutsu,
+    startedAt: number,
+    chakra: number,
+  ): { result: CastSuccess; chakraCost: number } {
+    const { lastCast } = this;
+    const result = resolveFusion(lastCast, jutsu, startedAt);
+    // A fizzle does nothing, so it costs nothing extra.
+    if (!lastCast || !result.fusedFrom || !dealsDamage(result.jutsu)) return { result, chakraCost: jutsu.chakraCost };
+
+    const chakraCost = secondCastCost(character, lastCast.jutsu, jutsu);
+    if (chakra >= chakraCost) return { result, chakraCost };
+    return { result: { ok: true, jutsu, tooLittleToFuse: true }, chakraCost: jutsu.chakraCost };
   }
 
   /** Returns false if the hit didn't land (no character, non-positive damage, or already knocked out). */
@@ -145,6 +199,16 @@ export class Player {
     const hit = this.resources.takeDamage(amount, now);
     if (hit.knockedOut) this.resetCombo();
     return hit.landed;
+  }
+
+  /** Dodged a hit: the next attack does DODGE_BOOST damage. */
+  boostNextAttack(): void {
+    this.nextAttackBoosted = true;
+  }
+
+  private clearDefenses(): void {
+    this.guards.clear();
+    this.nextAttackBoosted = false;
   }
 
   private resetCombo(): void {

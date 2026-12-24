@@ -1,15 +1,19 @@
 // Wind jutsus: three crescent blades fly at the target, staggered.
 import { Graphics } from "pixi.js";
 import { linear } from "../../tween";
-import type { Motion } from "./kit";
+import { WINDUP_MS, type Motion } from "./kit";
+
+/** When each blade leaves the hand. */
+const BLADE_DELAYS_MS = [0, 70, 140] as const;
+const LAST_BLADE_MS = 140;
 
 export const slash: Motion = {
-  hits: true,
+  contactMs: (vfx) => WINDUP_MS + LAST_BLADE_MS + vfx.travelMs, // the last blade
   async run(kit, vfx, caster, target) {
     await kit.windUp(caster);
     const from = caster.handPoint();
     const to = target.center();
-    const blades = [0, 70, 140].map(async (delay, i) => {
+    const blades = BLADE_DELAYS_MS.map(async (delay, i) => {
       if (delay) await kit.wait(delay);
       const blade = new Graphics()
         .arc(0, 0, 28, -1.1, 1.1)

@@ -11,14 +11,12 @@ import { projectile } from "./projectile";
 import { rush } from "./rush";
 import { shockwave } from "./shockwave";
 import { slash } from "./slash";
-import { substitution } from "./substitution";
 import { volley } from "./volley";
 import { vortex } from "./vortex";
-import { wall } from "./wall";
 import { wave } from "./wave";
 
 export const MOTIONS: Record<VfxMotion, Motion> = {
-  // attacks: resolve at contact, then VfxPlayer applies the hit and the impact
+  // attacks: resolve at contact (contactMs)
   projectile,
   slash,
   bolt,
@@ -30,7 +28,5 @@ export const MOTIONS: Record<VfxMotion, Motion> = {
   vortex,
   // defensive: no hit
   guard,
-  wall,
   clone,
-  substitution,
 };

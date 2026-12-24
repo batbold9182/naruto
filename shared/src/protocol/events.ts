@@ -13,6 +13,8 @@ export interface PlayerSnapshot {
   knockedOut: boolean;
   /** On fire from a burn (Amaterasu): the arena draws flames on them. */
   burning: boolean;
+  /** Jutsu ids of the guards that are up (a wall or Clone, and Substitution): the arena draws them. */
+  guards: readonly string[];
 }
 
 /**
@@ -56,35 +58,70 @@ export interface ClientToServerEvents {
   devCheats: (payload: Partial<DevCheats>) => void;
 }
 
-/** How a hit landed — shared by castResolved and damaged. */
-export interface HitInfo {
+/** A guard that's up. */
+export interface GuardState {
+  jutsuId: string;
+  /** Damage it can still take (null for a dodge: it takes one hit of any size). */
+  left: number | null;
+  msLeft: number;
+}
+
+/** Time left on a player's timers. Sent when one starts, changes or ends; the client counts down in between. */
+export interface CombatState {
+  /** The player themself, or BOT_PLAYER_ID for the opponent (then only `guards` is filled in). */
+  playerId: string;
+  /** Milliseconds left, by jutsu id. Jutsus that are ready aren't listed. */
+  cooldowns: Readonly<Record<string, number>>;
+  guards: readonly GuardState[];
+  /** Start a jutsu that fuses with `jutsuId` (the last cast) within `msLeft` to get a fusion. */
+  fusion: { jutsuId: string; msLeft: number } | null;
+  /** The next attack is stronger, after a dodge. */
+  boosted: boolean;
+}
+
+/** An attack reached its target. HP is already updated; stateSync / opponentState follow. */
+export interface HitLanded {
+  byPlayerId: string;
+  targetId: string;
+  jutsuId: string;
+  /** HP the target lost, after counters and guards. */
+  damage: number;
+  /** The target's HP after the hit. */
+  hp: number;
+  knockedOut: boolean;
   /** The attack countered the target's last element. */
-  counter?: boolean;
-  /** A guard (wall, clone) reduced the hit. */
-  guarded?: boolean;
+  counter: boolean;
+  /** Damage the target's guard (a wall or Clone) took. */
+  absorbed: number;
+  /** The target dodged it (Substitution): no damage, and their next attack is stronger. */
+  dodged: boolean;
+  /** This hit used up a wall. */
+  shieldBroken: boolean;
 }
 
 export interface ServerToClientEvents {
   welcome: (payload: { playerId: string; serverId: string }) => void;
   signAccepted: (payload: { sign: Sign }) => void;
   signRejected: (payload: { sign: Sign; reason: string }) => void;
-  castResolved: (
-    payload: {
-      playerId: string;
-      jutsuId: string;
-      /** Present when this cast fused with the previous one. */
-      fusedFrom?: [string, string];
-      /** Base power in the dojo; actual damage dealt in a 1v1 battle. */
-      damage: number;
-      serverTs: number;
-    } & HitInfo,
-  ) => void;
+  /** A cast went off. If it's an attack it's now in the air; hitLanded follows after HIT_DELAY_MS if it connects. */
+  castResolved: (payload: {
+    playerId: string;
+    jutsuId: string;
+    /** Present when this cast fused with the previous one. */
+    fusedFrom?: [string, string];
+    /** Present when a dodge just before made this attack stronger. */
+    boosted?: true;
+    /** Present when this guard had no effect: the stronger guard (jutsu id) that was already up stays. */
+    guardKept?: string;
+    /** Present when this would have fused, but there wasn't enough chakra: it was cast normally. */
+    tooLittleToFuse?: true;
+    serverTs: number;
+  }) => void;
   castRejected: (payload: { jutsuId: string; reason: string }) => void;
   stateSync: (payload: PlayerSnapshot) => void;
-  /** Sent to a player who was hit. */
-  damaged: (
-    payload: { byPlayerId: string; jutsuId: string; damage: number; hp: number; knockedOut: boolean } & HitInfo,
-  ) => void;
+  /** Sent to the player who was hit and to the one who hit them. */
+  hitLanded: (payload: HitLanded) => void;
+  combatState: (payload: CombatState) => void;
 
   // ---- Story battles ----
   battleStarted: (payload: { stageId: string; opponent: PlayerSnapshot }) => void;

@@ -2,17 +2,15 @@
 //
 // Lookup for a jutsu: its element's defaults, then its own entry (by the jutsu's `effect` key) on top.
 // Art: if `art-private/fx/<artKey>.png` (or art/fx/…) exists it replaces the drawn projectile shape.
-import { JUTSU_BY_ID, type Element } from "@naruto/shared";
+import { JUTSU_BY_ID, dealsDamage, type Element, type Guard } from "@naruto/shared";
 
 /** How the effect moves. */
 export type VfxMotion =
   | "projectile" // a shape flies from the caster to the target
   | "slash" // a few crescent wind blades fly fast
   | "bolt" // an instant zig-zag beam
-  | "guard" // a shield bubble around the caster
-  | "wall" // a wall rises in front of the caster
+  | "guard" // the caster gestures; the guard itself is drawn while it's up (guards.ts)
   | "clone" // a ghost copy slides out of the caster
-  | "substitution" // smoke puff + a log where the caster stood
   | "rush" //rush towards enemy to hit enemy
   | "volley" // throw several objectiles at once to enemy
   | "ground"
@@ -55,18 +53,20 @@ export interface VfxDef {
   accent: number;
   /** Rotate while flying. */
   spin: boolean;
-  /** Flight time in ms. */
+  /** Flight time in ms. What's left of HIT_DELAY_MS is spent charging (see VfxPlayer). */
   travelMs: number;
   /** Screen shake on hit, in scene pixels (0 = none). */
   shake: number;
   /** Size multiplier (fusions are bigger). */
   scale: number;
-  /** How long a guard/wall stays up (from the jutsu's guard duration). */
-  holdMs: number;
+  /** Defensive jutsus: which look the guard gets while it's up (GUARD_LOOKS in guards.ts). */
+  guard: Guard["kind"] | null;
   /** PNG override key: art-private/fx/<artKey>.png. */
   artKey: string;
   /** What a "ground" motion raises under the target. */
   eruption: VfxEruption;
+  /** An attack that does no damage (Fizzle): the server sends no hit, so the impact plays on arrival. */
+  harmless: boolean;
 }
 
 export const ELEMENT_COLORS: Readonly<Record<Element, number>> = {
@@ -101,11 +101,7 @@ export const ELEMENT_VFX: Readonly<Record<Element, Partial<VfxDef>>> = {
 export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   kunai: { shape: "kunai", trail: "none", impact: "spark", travelMs: 340, shake: 1 },
   shuriken: { shape: "shuriken", spin: true, trail: "none", impact: "spark", travelMs: 380, shake: 1 },
-  clone: { motion: "clone" },
   kage_bunshin: { motion: "clone" },
-  substitution: { motion: "substitution" },
-  water_wall: { motion: "wall" },
-  earth_wall: { motion: "wall" },
   // Melee signatures: travelMs is how long the run to the target takes.
   rasengan: { motion: "rush", travelMs: 300, shape: "spiral", spin: true },
   rasenshuriken: { motion: "projectile", shape: "windShuriken", spin: true, travelMs: 300, impact: "dome", scale: 1.3 },
@@ -174,8 +170,9 @@ export function resolveVfx(jutsuId: string): VfxDef {
     travelMs: 380,
     shake: 2,
     scale: 1,
-    holdMs: jutsu?.guard?.durationMs ?? 0,
+    guard: jutsu?.guard?.kind ?? null,
     artKey: jutsu?.effect ?? "orb",
+    harmless: jutsu !== undefined && !dealsDamage(jutsu),
     eruption: "spikes", // sand is Gaara-only; his entries set it
   };
   // A defensive jutsu keeps its guard motion even if its element normally attacks (e.g. wind's slash).

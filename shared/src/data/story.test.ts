@@ -89,7 +89,8 @@ describe("story rules", () => {
 
   it("opponentName / opponentMaxHp handle dummies and characters", () => {
     expect(opponentName(stage("ch1-1"))).toBe("Training Dummy");
-    expect(opponentMaxHp(stage("ch1-1"))).toBe(60);
+    expect(opponentMaxHp(stage("ch1-1"))).toBe(100);
+    expect(opponentMaxHp(stage("ch1-2"))).toBe(150); // weaker than the playable Sakura
     expect(opponentName(stage("ch1-4"))).toBe("Sasuke Uchiha");
     expect(opponentMaxHp(stage("ch1-4"))).toBe(CHARACTER_BY_ID.get("sasuke")!.maxHp);
   });
@@ -123,7 +124,7 @@ describe("character unlocks", () => {
     for (const stage of STAGES) {
       const reward = stage.rewards?.unlockCharacter;
       if (!reward) continue;
-      expect(stage.opponent, stage.id).toEqual({ kind: "character", characterId: reward });
+      expect(stage.opponent, stage.id).toMatchObject({ kind: "character", characterId: reward });
     }
   });
 

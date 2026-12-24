@@ -4,11 +4,12 @@ import { drawVortex } from "../shapes/ground";
 import type { Motion } from "./kit";
 
 export const vortex: Motion = {
-  hits: true,
+  contactMs: (vfx) => vfx.travelMs,
   async run(kit, vfx, caster, target) {
     const start = caster.handPoint().x;
     const finish = stopShortX(start, target.x, caster.facing);
     const shape = drawVortex(vfx);
+    void caster.attack();
     kit.placeOnGround(shape, start, target, caster.facing);
     shape.scale.y = 0; // grows in during the travel
 

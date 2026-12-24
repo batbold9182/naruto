@@ -2,6 +2,7 @@
 import { Player } from "../game/Player";
 import type { GameServer, GameSocket } from "../net/types";
 import type { SharedRooms } from "../net/handlers";
+import { CombatSync } from "../rooms/combatSync";
 import { DojoRoom } from "../rooms/DojoRoom";
 import { Lobby } from "../rooms/Lobby";
 import type { Member, Room } from "../rooms/Room";
@@ -9,7 +10,13 @@ import type { Member, Room } from "../rooms/Room";
 /** A member (with a fresh Player) placed into `room`. */
 export function fakeMember(room: Room, id: string): { member: Member; client: FakeSocket } {
   const client = fakeSocket(id);
-  const member: Member = { socket: client.socket, player: new Player(id), lastSent: "", room };
+  const member: Member = {
+    socket: client.socket,
+    player: new Player(id),
+    lastSent: "",
+    combat: new CombatSync(),
+    room,
+  };
   room.add(member);
   return { member, client };
 }

@@ -3,7 +3,8 @@
 import type { Character, PlayerSnapshot, Sign } from "@naruto/shared";
 import { useStore } from "zustand";
 import { createStore, type StoreApi } from "zustand/vanilla";
-import { MAX_EFFECTS, type ArenaEffect } from "../arena/effects";
+import { MAX_EFFECTS, type ArenaEffect, type NewArenaEffect } from "../arena/effects";
+import { NO_COMBAT, type CombatView, type GuardView } from "../game/combatView";
 import { isSequenceExpired, nextSequence } from "../game/sequence";
 import type { BattlePhase, Screen } from "./screens";
 
@@ -20,9 +21,6 @@ export interface LogEntry {
 export type CameraStatus = "starting" | "on" | "off" | "error";
 
 export const MAX_LOG_ENTRIES = 50;
-
-/** Whose HP: the player's own, or the story opponent's. */
-export type HpSide = "me" | "opponent";
 
 export interface GameState {
   online: boolean;
@@ -53,11 +51,12 @@ export interface GameState {
   opponentLastSignAt: number;
   /** Story battle: visual effects currently playing in the 2D arena. */
   effects: readonly ArenaEffect[];
-  /**
-   * HP to show instead of the server value while a hit is still flying (see game/hpDirector.ts).
-   * null = show the server value. Read HP through `shownHp(...)`.
-   */
-  heldHp: { me: number | null; opponent: number | null };
+  /** Your cooldowns, guards and fusion window, as end times (performance.now clock). */
+  combat: CombatView;
+  /** Story battle: the guards the opponent has up. */
+  opponentGuards: readonly GuardView[];
+  /** Story battle: the opponent's latest attack, while it's in the air. */
+  incoming: { jutsuId: string; endsAt: number } | null;
 }
 
 export interface GameActions {
@@ -84,9 +83,11 @@ export interface GameActions {
   setOpponent(opponent: PlayerSnapshot | null): void;
   addOpponentSign(sign: Sign, now: number): void;
   clearOpponentSequence(): void;
-  setHeldHp(side: HpSide, hp: number | null): void;
   /** Queue an arena effect (id is assigned here). Keeps at most MAX_EFFECTS. */
-  addEffect(effect: Omit<ArenaEffect, "id">): void;
+  setCombat(combat: CombatView): void;
+  setOpponentGuards(guards: readonly GuardView[]): void;
+  setIncoming(incoming: GameState["incoming"]): void;
+  addEffect(effect: NewArenaEffect): void;
   removeEffect(id: number): void;
 }
 
@@ -115,8 +116,10 @@ export function createGameStore(): GameStoreApi {
     opponent: null,
     opponentSequence: [],
     opponentLastSignAt: 0,
-    heldHp: { me: null, opponent: null },
     effects: [],
+    combat: NO_COMBAT,
+    opponentGuards: [],
+    incoming: null,
 
     setOnline: (online) => set({ online }),
     setIdentity: (playerId, serverId) => set({ playerId, serverId }),
@@ -152,7 +155,9 @@ export function createGameStore(): GameStoreApi {
         opponentLastSignAt: now,
       })),
     clearOpponentSequence: () => set({ opponentSequence: [] }),
-    setHeldHp: (side, hp) => set((st) => ({ heldHp: { ...st.heldHp, [side]: hp } })),
+    setCombat: (combat) => set({ combat }),
+    setOpponentGuards: (opponentGuards) => set({ opponentGuards }),
+    setIncoming: (incoming) => set({ incoming }),
     addEffect: (effect) =>
       set((s) => ({ effects: [...s.effects, { ...effect, id: nextEffectId++ }].slice(-MAX_EFFECTS) })),
     removeEffect: (id) => set((s) => ({ effects: s.effects.filter((e) => e.id !== id) })),
@@ -165,11 +170,4 @@ export const gameStore = createGameStore();
 /** React hook: `const hp = useGame((s) => s.snapshot?.hp ?? 0)`. Select primitives or stable references. */
 export function useGame<T>(selector: (state: GameStore) => T): T {
   return useStore(gameStore, selector);
-}
-
-/** HP to display for a side: held value while a hit is in flight, else the server value. */
-export function shownHp(state: GameState, side: HpSide): number | null {
-  const held = state.heldHp[side];
-  if (held !== null) return held;
-  return side === "me" ? (state.snapshot?.hp ?? null) : (state.opponent?.hp ?? null);
 }

@@ -42,8 +42,8 @@ export function opponentName(stage: Stage): string {
   return o.kind === "dummy" ? o.name : (CHARACTER_BY_ID.get(o.characterId)?.name ?? o.characterId);
 }
 
-/** Opponent's max HP (character stats, or the dummy's own value). */
+/** Opponent's max HP: the stage's own value if it has one (always for a dummy), else the character's. */
 export function opponentMaxHp(stage: Stage): number {
   const o = stage.opponent;
-  return o.kind === "dummy" ? o.maxHp : (CHARACTER_BY_ID.get(o.characterId)?.maxHp ?? 0);
+  return o.maxHp ?? (o.kind === "character" ? CHARACTER_BY_ID.get(o.characterId)?.maxHp : undefined) ?? 0;
 }

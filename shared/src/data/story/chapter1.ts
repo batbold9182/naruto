@@ -10,7 +10,7 @@ export const chapter1: Chapter = {
       id: "ch1-1",
       title: "First Signs",
       description: "A training dummy. It won't fight back — practise weaving signs.",
-      opponent: { kind: "dummy", name: "Training Dummy", maxHp: 60 },
+      opponent: { kind: "dummy", name: "Training Dummy", maxHp: 100 },
       ai: { signMs: 0, mistakeChance: 0, smartness: 0, passive: true },
       dialogue: {
         before: [
@@ -25,8 +25,8 @@ export const chapter1: Chapter = {
       id: "ch1-2",
       title: "Sparring Partner",
       description: "Sakura is careful and heals quickly. Learn to keep up the pressure.",
-      opponent: { kind: "character", characterId: "sakura" },
-      ai: { signMs: 700, mistakeChance: 0.25, smartness: 0.2 },
+      opponent: { kind: "character", characterId: "sakura", maxHp: 150 },
+      ai: { signMs: 550, mistakeChance: 0.25, smartness: 0.2 },
       dialogue: {
         before: [
           { speaker: "Sakura", text: "Don't hold back just because it's practice!" },
@@ -42,7 +42,7 @@ export const chapter1: Chapter = {
       title: "Knucklehead",
       description: "Naruto has more chakra than anyone and never gives up. Don't let the fight drag on.",
       opponent: { kind: "character", characterId: "naruto" },
-      ai: { signMs: 600, mistakeChance: 0.2, smartness: 0.35 },
+      ai: { signMs: 450, mistakeChance: 0.2, smartness: 0.35 },
       dialogue: {
         before: [
           { speaker: "Naruto", text: "I'm not losing to anyone today!" },
@@ -74,7 +74,7 @@ export const chapter1: Chapter = {
       title: "The Sand",
       description: "Gaara hits hard and has a lot of HP. Defend, then strike.",
       opponent: { kind: "character", characterId: "gaara" },
-      ai: { signMs: 550, mistakeChance: 0.08, smartness: 0.6 },
+      ai: { signMs: 750, mistakeChance: 0.08, smartness: 0.6 },
       dialogue: {
         before: [
           { speaker: "Gaara", text: "Prove that you exist." },
@@ -90,7 +90,7 @@ export const chapter1: Chapter = {
       title: "Final Exam",
       description: "Kakashi knows every element. Use everything you've learned — including fusions.",
       opponent: { kind: "character", characterId: "kakashi" },
-      ai: { signMs: 400, mistakeChance: 0.05, smartness: 0.8 },
+      ai: { signMs: 650, mistakeChance: 0.05, smartness: 0.8 },
       dialogue: {
         before: [
           { speaker: "Kakashi", text: "Final exam. Come at me like you mean to win." },
@@ -131,7 +131,7 @@ export const chapter1: Chapter = {
       title: "Crimson Eyes in the Mist",
       description: "Test your hand signs against a prodigy renowned for near-instantanous weaving",
       opponent: { kind: "character", characterId: "itachi" },
-      ai: { signMs: 400, mistakeChance: 0.02, smartness: 0.9 },
+      ai: { signMs: 650, mistakeChance: 0.02, smartness: 0.9 },
       dialogue: {
         before: [
           {
@@ -159,7 +159,7 @@ export const chapter1: Chapter = {
       title: "The Gallant Toad Sage",
       description: "Face the Legendary Sannin whose unorthodox techniques mask deep wisdom.",
       opponent: { kind: "character", characterId: "jiraiya" },
-      ai: { signMs: 500, mistakeChance: 0.05, smartness: 0.85 },
+      ai: { signMs: 620, mistakeChance: 0.05, smartness: 0.85 },
       dialogue: {
         before: [
           {

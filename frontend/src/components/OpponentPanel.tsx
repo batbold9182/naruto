@@ -1,12 +1,13 @@
 import { SIGN_ROMAJI, opponentMaxHp, opponentName, type Stage } from "@naruto/shared";
-import { shownHp, useGame } from "../store/gameStore";
+import { useGame } from "../store/gameStore";
+import { OpponentGuards } from "./CombatTimers";
 import { StatBar } from "./StatBars";
 
 const LOW_HP_RATIO = 0.3;
 
 /** The computer opponent: name, HP/chakra, and the signs it's weaving (read them to see the attack coming). */
 export function OpponentPanel({ stage }: { stage: Stage }) {
-  const hp = useGame((s) => shownHp(s, "opponent") ?? opponentMaxHp(stage));
+  const hp = useGame((s) => s.opponent?.hp ?? opponentMaxHp(stage));
   const maxHp = useGame((s) => s.opponent?.maxHp ?? opponentMaxHp(stage));
   const chakra = useGame((s) => s.opponent?.chakra ?? 0);
   const maxChakra = useGame((s) => s.opponent?.maxChakra ?? 0);
@@ -21,6 +22,7 @@ export function OpponentPanel({ stage }: { stage: Stage }) {
       {!started && <p className="hint">Waiting for the battle to start…</p>}
       <StatBar label="HP" value={hp} max={maxHp} fillClass={low ? "hp low" : "hp"} />
       {maxChakra > 0 && <StatBar label="Chakra" value={chakra} max={maxChakra} fillClass="chakra" />}
+      <OpponentGuards />
       <h2>Their signs</h2>
       <ol className="sequence opponent-signs">
         {signs.map((sign, i) => (

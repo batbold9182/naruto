@@ -32,8 +32,8 @@ describe("scoreJutsu", () => {
     );
   });
 
-  it("counts a burn as damage: Amaterasu (0 power, 100 burn) beats Itachi's 50-power fire jutsu", () => {
-    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBe(100 - 70 * 0.2); // burn 20/s × 5 s, minus chakra
+  it("counts a burn as damage: Amaterasu (0 power, 100 burn) beats Itachi's fire jutsu", () => {
+    expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBe(100 - jutsu("amaterasu").chakraCost * 0.2); // burn 20/s × 5 s, minus chakra
     expect(scoreJutsu(jutsu("amaterasu"), ctx)).toBeGreaterThan(scoreJutsu(jutsu("ryuka"), ctx));
   });
 
@@ -43,7 +43,7 @@ describe("scoreJutsu", () => {
   });
 
   it("jutsus without a burn score as before", () => {
-    expect(scoreJutsu(jutsu("fireball"), ctx)).toBe(40 - 30 * 0.2);
+    expect(scoreJutsu(jutsu("fireball"), ctx)).toBe(jutsu("fireball").power - jutsu("fireball").chakraCost * 0.2);
   });
 
   it("values walls much more when HP is low", () => {
@@ -99,6 +99,18 @@ describe("Bot", () => {
     // every sign before the cast belongs to the chosen jutsu, in order
     const signs = events.slice(0, firstCast).map((e) => (e as Extract<BotEvent, { type: "sign" }>).sign);
     expect(signs).toEqual(cast.jutsu.signs);
+  });
+
+  it("at a human pace it casts with the last sign and carries on without a rest", () => {
+    const p = botPlayer("sasuke");
+    const bot = new Bot(p, perfect, 0, always(0), "human");
+    const times: { type: string; t: number }[] = [];
+    for (let t = 0; t <= BOT_START_DELAY_MS + 3000; t += 50) {
+      for (const e of bot.tick(t, view)) times.push({ type: e.type, t });
+    }
+    const cast = times.findIndex((e) => e.type === "cast");
+    expect(times[cast - 1]).toEqual({ type: "sign", t: times[cast]!.t });
+    expect(times[cast + 1]).toEqual({ type: "sign", t: times[cast]!.t + perfect.signMs });
   });
 
   it("a passive bot (dummy) never acts", () => {

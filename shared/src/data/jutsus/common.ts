@@ -11,9 +11,9 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     romaji: "Katon: Gōkakyū no Jutsu",
     element: "fire",
     signs: ["snake", "ram", "monkey", "boar", "horse", "tiger"],
-    chakraCost: 30,
-    power: 40,
-    cooldownMs: 3000,
+    chakraCost: 40,
+    power: 75,
+    cooldownMs: 5000,
     effect: "fireball",
   },
   {
@@ -23,8 +23,8 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     element: "wind",
     signs: ["dog", "tiger", "ox", "hare"],
     chakraCost: 20,
-    power: 25,
-    cooldownMs: 2000,
+    power: 40,
+    cooldownMs: 3000,
     effect: "wind_blade",
   },
   {
@@ -35,9 +35,9 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     signs: ["tiger", "snake", "rat", "horse"],
     chakraCost: 20,
     power: 0,
-    cooldownMs: 4000,
+    cooldownMs: 8000,
     effect: "water_wall",
-    guard: { reduction: 0.6, durationMs: 2500 },
+    guard: { kind: "shield", absorbs: 50, durationMs: 5000, doubleAgainst: "fire" },
   },
   {
     id: "lightning_spear",
@@ -45,9 +45,9 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     romaji: "Raiton: Ikazuchi no Yari",
     element: "lightning",
     signs: ["bird", "ox", "hare", "monkey"],
-    chakraCost: 25,
-    power: 30,
-    cooldownMs: 2500,
+    chakraCost: 20,
+    power: 40,
+    cooldownMs: 3000,
     effect: "lightning_spear",
   },
   {
@@ -58,9 +58,9 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     signs: ["tiger", "hare", "boar", "dog"],
     chakraCost: 20,
     power: 0,
-    cooldownMs: 4000,
+    cooldownMs: 8000,
     effect: "earth_wall",
-    guard: { reduction: 0.7, durationMs: 2000 },
+    guard: { kind: "shield", absorbs: 70, durationMs: 5000 },
   },
   {
     id: "clone",
@@ -70,9 +70,9 @@ export const COMMON_JUTSUS: readonly Jutsu[] = [
     signs: ["ram", "snake", "tiger"],
     chakraCost: 10,
     power: 0,
-    cooldownMs: 3000,
+    cooldownMs: 10000,
     effect: "clone",
-    // A decoy: some attacks hit the clone instead.
-    guard: { reduction: 0.3, durationMs: 1500 },
+    // A decoy: the next attack hits the clone instead.
+    guard: { kind: "decoy", absorbs: 30, durationMs: 8000 },
   },
 ];

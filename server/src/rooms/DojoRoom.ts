@@ -1,16 +1,20 @@
-import { applyHit } from "../game/applyHit";
+import { FlyingHits } from "../game/FlyingHits";
 import type { CastSuccess } from "../game/types";
 import type { GameServer } from "../net/types";
 import { syncMember, type Member, type Room } from "./Room";
 
+/** How often flying hits are checked. */
+const HIT_CHECK_MS = 50;
+
 /**
  * Free-for-all practice room: players join while their Dojo screen is open (enterDojo / leaveDojo),
- * and a successful cast hits every other member (with counters and guards applied per target).
+ * and a successful cast flies at every other member (counters and guards apply per target when it lands).
  */
 export class DojoRoom implements Room {
   readonly id = "dojo";
   private readonly members = new Set<Member>();
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private readonly hits = new FlyingHits();
+  private timers: ReturnType<typeof setInterval>[] = [];
 
   constructor(
     private readonly io: GameServer,
@@ -28,6 +32,7 @@ export class DojoRoom implements Room {
 
   remove(member: Member): void {
     this.members.delete(member);
+    this.hits.cancelFor(member.player);
     void member.socket.leave(this.id);
   }
 
@@ -40,37 +45,41 @@ export class DojoRoom implements Room {
       playerId: caster.player.id,
       jutsuId: cast.jutsu.id,
       fusedFrom: cast.fusedFrom,
-      damage: cast.jutsu.power,
+      boosted: cast.boosted,
+      guardKept: cast.guardKept,
+      tooLittleToFuse: cast.tooLittleToFuse,
       serverTs: now,
     });
 
     for (const target of this.members) {
-      if (target === caster) continue;
-      const hit = applyHit(cast.jutsu, target.player, now);
-      if (!hit.landed) continue;
-      target.socket.emit("damaged", {
-        byPlayerId: caster.player.id,
-        jutsuId: cast.jutsu.id,
-        damage: hit.damage,
-        hp: hit.after.hp,
-        knockedOut: hit.after.knockedOut,
-        counter: hit.counter,
-        guarded: hit.guarded,
-      });
-      this.sync(target, true);
+      if (target !== caster) this.hits.launch(caster.player, target.player, cast, now);
     }
   }
 
-  /** Regen tick: push HP/chakra changes so bars fill up live. */
+  /** Land the hits that are due: the target and the caster both hear about it. */
+  landHits(now = Date.now()): void {
+    for (const hit of this.hits.land(now)) {
+      for (const member of this.members) {
+        const { id } = member.player;
+        if (id === hit.byPlayerId || id === hit.targetId) member.socket.emit("hitLanded", hit);
+        if (id === hit.targetId) syncMember(member, true, now);
+      }
+    }
+  }
+
+  /** Land hits on time, and push HP/chakra changes (regen) so bars fill up live. */
   start(): void {
     this.stop();
-    this.timer = setInterval(() => {
-      for (const member of this.members) this.sync(member);
-    }, this.syncIntervalMs);
+    this.timers = [
+      setInterval(() => this.landHits(), HIT_CHECK_MS),
+      setInterval(() => {
+        for (const member of this.members) this.sync(member);
+      }, this.syncIntervalMs),
+    ];
   }
 
   stop(): void {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = undefined;
+    for (const timer of this.timers) clearInterval(timer);
+    this.timers = [];
   }
 }

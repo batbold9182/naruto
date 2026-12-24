@@ -46,6 +46,7 @@ describe("gameStore: opponent", () => {
     maxChakra: 100,
     knockedOut: false,
     burning: false,
+    guards: [],
   };
 
   it("tracks the opponent's sign trail and expires it", () => {

@@ -5,10 +5,10 @@ export const lee = defineCharacter(
     id: "lee",
     name: "Rock Lee",
     natures: [], // Lee can't use ninjutsu: taijutsu only
-    maxHp: 130,
-    hpRegenPerSec: 1.5,
+    maxHp: 325,
+    hpRegenPerSec: 1,
     maxChakra: 70, // can't mold chakra well, so his moves are cheap
-    chakraRegenPerSec: 14,
+    chakraRegenPerSec: 10.5,
   },
   // Signature jutsus — only Rock Lee can cast these.
   [
@@ -18,9 +18,9 @@ export const lee = defineCharacter(
       romaji: "Konoha Senpū",
       element: "none",
       signs: ["horse", "dog", "snake"],
-      chakraCost: 15,
-      power: 35,
-      cooldownMs: 2000,
+      chakraCost: 18,
+      power: 40,
+      cooldownMs: 3000,
       effect: "konoha_senpu",
     },
     {
@@ -30,7 +30,7 @@ export const lee = defineCharacter(
       element: "none",
       signs: ["dog", "horse", "bird", "ram"],
       chakraCost: 40,
-      power: 75,
+      power: 70,
       cooldownMs: 6000,
       effect: "omote_renge",
     },

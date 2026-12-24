@@ -1,6 +1,7 @@
 import { STAGE_BY_ID } from "@naruto/shared";
 import { Suspense, lazy } from "react";
 import { CameraView } from "../components/CameraView";
+import { CombatTimers } from "../components/CombatTimers";
 import { EventLog } from "../components/EventLog";
 import { JutsuList } from "../components/JutsuList";
 import { OpponentPanel } from "../components/OpponentPanel";
@@ -47,6 +48,7 @@ export function BattleScreen({ stageId }: { stageId: string }) {
           <h2>You</h2>
           <HpBar />
           <ChakraBar />
+          <CombatTimers />
           <h2>Signs</h2>
           <SignTrail />
           <h2>Jutsus</h2>

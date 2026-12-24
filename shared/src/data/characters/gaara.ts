@@ -5,10 +5,10 @@ export const gaara = defineCharacter(
     id: "gaara",
     name: "Gaara",
     natures: ["wind", "earth"],
-    maxHp: 140, // sand armor
+    maxHp: 350, // sand armor
     hpRegenPerSec: 0.5,
     maxChakra: 130,
-    chakraRegenPerSec: 10,
+    chakraRegenPerSec: 7.5,
   },
   // Signature jutsus — only Gaara can cast these.
   [
@@ -18,8 +18,8 @@ export const gaara = defineCharacter(
       romaji: "Sabaku Kyū",
       element: "earth",
       signs: ["tiger", "dragon", "snake"],
-      chakraCost: 30,
-      power: 45,
+      chakraCost: 22,
+      power: 40,
       cooldownMs: 3000,
       effect: "sabaku_kyu",
     },
@@ -30,8 +30,8 @@ export const gaara = defineCharacter(
       element: "earth",
       signs: ["snake", "dragon", "tiger", "dog", "horse"],
       chakraCost: 55,
-      power: 95,
-      cooldownMs: 7000,
+      power: 90,
+      cooldownMs: 8000,
       effect: "sabaku_soso",
     },
   ],

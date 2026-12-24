@@ -69,6 +69,7 @@ describe("makeSign", () => {
       maxChakra: 150,
       knockedOut: true,
       burning: false,
+      guards: [],
     });
     emitted = [];
     commands.makeSign("rat", 1000);

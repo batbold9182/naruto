@@ -8,6 +8,19 @@ export type { Sign } from "./data/signs";
 /** An element a character can be born with ("none" is not a nature). */
 export type ChakraNature = Exclude<Element, "none">;
 
+/** What a defensive jutsu does while it's up (at most `durationMs`). Rules: server/src/game/Guards.ts. */
+export type Guard =
+  /** Dodges one hit completely, and makes the next attack stronger (DODGE_BOOST). */
+  | { kind: "dodge"; durationMs: number }
+  /** Takes up to `absorbs` damage. A decoy is gone after one hit; a shield lasts until it's used up. */
+  | {
+      kind: "decoy" | "shield";
+      absorbs: number;
+      durationMs: number;
+      /** Takes twice as much damage from this element. */
+      doubleAgainst?: Element;
+    };
+
 export interface Jutsu {
   id: string;
   name: string;
@@ -24,8 +37,8 @@ export interface Jutsu {
   effect: string;
   /** Character id for signature jutsus — only that character can cast it. Set by the registry. */
   owner?: string;
-  /** Defensive jutsu: for `durationMs` after casting, incoming damage is reduced by `reduction` (0..1). */
-  guard?: { reduction: number; durationMs: number };
+  /** Defensive jutsu: casting it puts up this guard. */
+  guard?: Guard;
   /**
    * Damage over time (Amaterasu): `damagePerSec` for `durationMs`. The first second lands with the hit
    * (so counters and guards apply to it); the rest ticks at the plain rate. A new burn replaces the old one.
@@ -54,7 +67,9 @@ export interface Fusion {
 // ---- Story mode ------------------------------------------------------------
 
 /** Who you fight in a stage: a playable character, or a non-character like a training dummy. */
-export type StageOpponent = { kind: "character"; characterId: string } | { kind: "dummy"; name: string; maxHp: number };
+export type StageOpponent =
+  /** `maxHp`: less (or more) HP than the playable character, for this stage only. */
+  { kind: "character"; characterId: string; maxHp?: number } | { kind: "dummy"; name: string; maxHp: number };
 
 /** Difficulty knobs for the computer opponent (used once the AI exists). */
 export interface StageAi {

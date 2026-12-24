@@ -13,6 +13,7 @@
     "dev:server": "npm run dev -w @naruto/server",
     "dev:server:cheats": "npm run dev -w @naruto/server -- --cheats",
     "dev:frontend": "npm run dev -w @naruto/frontend",
+    "balance": "npm run balance -w @naruto/server --",
     "models:hands": "node scripts/fetch-hand-model.mjs",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",

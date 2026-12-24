@@ -1,7 +1,7 @@
 // Server → client: every server event updates the store (and the log). Nothing else listens to the socket.
-import { BOT_PLAYER_ID, STAGE_BY_ID, opponentName } from "@naruto/shared";
-import { castRejectedMessage, castResolvedMessage, damagedMessage, signRejectedMessage } from "../game/messages";
-import type { HpDirector } from "../game/hpDirector";
+import { BOT_PLAYER_ID, HIT_DELAY_MS, JUTSU_BY_ID, STAGE_BY_ID, dealsDamage, opponentName } from "@naruto/shared";
+import { castRejectedMessage, castResolvedMessage, hitLandedMessage, signRejectedMessage } from "../game/messages";
+import { toCombatView, toGuardViews } from "../game/combatView";
 import type { GameStoreApi } from "../store/gameStore";
 import type { GameSocket } from "./socket";
 
@@ -13,13 +13,14 @@ export interface BindSocketOptions {
   onBattleEnded?: (stageId: string, won: boolean) => void;
   /** Clock for the opponent's sign trail (performance.now in the app). */
   now?: () => number;
-  /** Holds the target's displayed HP until the arena shows the hit landing (story battles). */
-  director?: Pick<HpDirector, "onCast" | "reset">;
 }
 
 export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: BindSocketOptions = {}): void {
   const s = () => store.getState();
   const now = opts.now ?? (() => performance.now());
+
+  const inBattle = () => s().screen.name === "battle";
+  const sideOf = (playerId: string) => (playerId === BOT_PLAYER_ID ? "opponent" : "me");
 
   /** "Sasuke Uchiha" during a battle, "Someone" in the dojo. */
   const otherName = () => {
@@ -50,27 +51,41 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
   socket.on("signRejected", (p) => s().addLog(signRejectedMessage(p), "bad"));
   socket.on("castRejected", (p) => s().addLog(castRejectedMessage(p), "bad"));
   socket.on("castResolved", (p) => {
-    if (p.playerId === BOT_PLAYER_ID) s().clearOpponentSequence();
-    s().addLog(castResolvedMessage(p, socket.id, otherName()), p.playerId === BOT_PLAYER_ID ? "bad" : "ok");
-    // In a story battle, the 2D arena animates every cast.
-    if (s().screen.name === "battle") {
-      // Sent before the new HP, so the target's bar is frozen before it would drop.
-      opts.director?.onCast(p.playerId === BOT_PLAYER_ID ? "me" : "opponent", p.damage);
-      s().addEffect({
-        jutsuId: p.jutsuId,
-        from: p.playerId === BOT_PLAYER_ID ? "opponent" : "me",
-        damage: p.damage,
-        counter: p.counter ?? false,
-        guarded: p.guarded ?? false,
-      });
+    if (p.playerId === BOT_PLAYER_ID) {
+      s().clearOpponentSequence();
+      const jutsu = JUTSU_BY_ID.get(p.jutsuId);
+      if (jutsu && dealsDamage(jutsu)) s().setIncoming({ jutsuId: p.jutsuId, endsAt: now() + HIT_DELAY_MS });
     }
+    s().addLog(castResolvedMessage(p, socket.id, otherName()), p.playerId === BOT_PLAYER_ID ? "bad" : "ok");
+    // In a story battle, the 2D arena animates every cast (and its hit, when it lands).
+    if (inBattle()) s().addEffect({ kind: "cast", jutsuId: p.jutsuId, from: sideOf(p.playerId) });
   });
-  socket.on("damaged", (p) => s().addLog(damagedMessage(p), "bad"));
+  socket.on("hitLanded", (p) => {
+    if (p.byPlayerId === BOT_PLAYER_ID) s().setIncoming(null);
+    s().addLog(hitLandedMessage(p, socket.id), p.byPlayerId === socket.id || p.damage === 0 ? "ok" : "bad");
+    if (!inBattle()) return;
+    const { jutsuId, damage, counter, absorbed, dodged, shieldBroken } = p;
+    s().addEffect({
+      kind: "hit",
+      jutsuId,
+      from: sideOf(p.byPlayerId),
+      damage,
+      counter,
+      absorbed,
+      dodged,
+      shieldBroken,
+    });
+  });
+  socket.on("combatState", (p) => {
+    if (p.playerId === BOT_PLAYER_ID) s().setOpponentGuards(toGuardViews(p.guards, now()));
+    else s().setCombat(toCombatView(p, now()));
+  });
 
   // ---- Story battles ----
   socket.on("battleStarted", ({ opponent }) => {
-    opts.director?.reset();
     s().setOpponent(null); // clear the previous battle's trail
+    s().setOpponentGuards([]);
+    s().setIncoming(null);
     s().setOpponent(opponent);
     s().addLog(`Fight! vs ${otherName()}`);
   });

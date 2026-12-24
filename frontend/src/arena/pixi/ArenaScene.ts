@@ -5,7 +5,7 @@
 // placeholder). Fighters appear only once their art is known, then "Start!" and `onStart` fires.
 import { CHARACTER_BY_ID, FUSED_JUTSUS, jutsusFor, type Sign } from "@naruto/shared";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import type { ArenaEffect } from "../effects";
+import { hitPopupText, type ArenaEffect, type HitEffect } from "../effects";
 import { Tweens, easeOutCubic, linear } from "../tween";
 import { randomBackground } from "../sprites";
 import { resolveVfx } from "../vfx/registry";
@@ -46,8 +46,6 @@ export interface ArenaSceneOptions {
   opponentIsDummy: boolean;
   /** Called once, when the countdown ends and the fight should start. */
   onStart?: () => void;
-  /** A damaging hit visibly lands on `target` (drives when the HP bar drops). */
-  onImpact?: (target: "me" | "opponent") => void;
 }
 
 interface LoadedArt {
@@ -166,6 +164,12 @@ export class ArenaScene {
     this.burning[side] = on;
   }
 
+  /** Show the guards that are up on a fighter (the server's `guards`, as jutsu ids). */
+  setGuards(side: Side, jutsuIds: readonly string[]): void {
+    const fighter = side === "me" ? this.player : this.opponent;
+    if (!this.destroyed && fighter) this.vfx.showGuards(fighter, jutsuIds);
+  }
+
   private emitFlames(deltaMs: number): void {
     this.flameClock += deltaMs;
     const every = this.calm ? FLAME_EVERY_MS * 2 : FLAME_EVERY_MS;
@@ -205,20 +209,26 @@ export class ArenaScene {
     if (!this.destroyed) this.signRows?.[side].flashAndRelease(signs);
   }
 
-  /** Animate one cast from the server (nothing can be cast during the countdown). */
+  /** Animate a cast, or the hit it lands later (nothing can be cast during the countdown). */
   playEffect(effect: ArenaEffect): void {
     if (this.destroyed || !this.player || !this.opponent) return;
     const caster = effect.from === "me" ? this.player : this.opponent;
     const target = effect.from === "me" ? this.opponent : this.player;
 
     const vfx = resolveVfx(effect.jutsuId);
-    void this.vfx.play(vfx, caster, target, () => {
-      if (this.destroyed || effect.damage <= 0) return;
-      this.opts.onImpact?.(effect.from === "me" ? "opponent" : "me");
-      void target.hurt();
-      void this.damagePopup(effect, target.center());
-      this.shake(vfx.shake * (effect.damage >= BIG_HIT ? 1.5 : 1), 260);
-    });
+    if (effect.kind === "cast") {
+      void this.vfx.cast(vfx, caster, target);
+      return;
+    }
+    void this.hitPopup(effect, target.center());
+    if (effect.dodged) {
+      this.vfx.dodge(target);
+      return;
+    }
+    const blocked = effect.damage === 0;
+    if (!blocked) void target.hurt();
+    this.shake(vfx.shake * (effect.damage >= BIG_HIT ? 1.5 : 1), 260);
+    this.vfx.impact(vfx, target, blocked);
   }
 
   destroy(): void {
@@ -393,10 +403,9 @@ export class ArenaScene {
     flash.destroy();
   }
 
-  private async damagePopup(effect: ArenaEffect, at: { x: number; y: number }): Promise<void> {
-    const tags = [effect.counter && "counter!", effect.guarded && "blocked"].filter(Boolean).join(" · ");
+  private async hitPopup(effect: HitEffect, at: { x: number; y: number }): Promise<void> {
     const text = new Text({
-      text: `−${effect.damage}${tags ? `  ${tags}` : ""}`,
+      text: hitPopupText(effect),
       style: { fill: 0xfce3a8, fontSize: 22, fontWeight: "700", fontFamily: "system-ui, sans-serif" },
     });
     text.anchor.set(0, 0.5);

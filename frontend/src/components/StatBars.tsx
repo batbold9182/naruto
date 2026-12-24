@@ -1,4 +1,4 @@
-import { shownHp, useGame } from "../store/gameStore";
+import { useGame } from "../store/gameStore";
 
 const LOW_HP_RATIO = 0.3;
 
@@ -28,7 +28,7 @@ export function StatBar({
 }
 
 export function HpBar() {
-  const hp = useGame((s) => shownHp(s, "me") ?? 0);
+  const hp = useGame((s) => s.snapshot?.hp ?? 0);
   const maxHp = useGame((s) => s.snapshot?.maxHp ?? 0);
   const low = maxHp > 0 && hp / maxHp < LOW_HP_RATIO;
   return <StatBar label="HP" value={hp} max={maxHp} fillClass={low ? "hp low" : "hp"} />;

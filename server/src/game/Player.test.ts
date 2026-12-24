@@ -1,5 +1,6 @@
 import {
   CHARACTER_BY_ID,
+  ALL_JUTSUS,
   FUSION_WINDOW_MS,
   JUTSU_BY_ID,
   KO_RESPAWN_MS,
@@ -71,6 +72,7 @@ describe("character selection", () => {
       maxChakra: s.maxChakra,
       knockedOut: false,
       burning: false,
+      guards: [],
     });
   });
 
@@ -165,12 +167,69 @@ describe("fusion", () => {
     expect(fused.ok && fused.fusedFrom).toEqual(["fireball", "wind_blade"]);
   });
 
-  it("casts outside the window don't fuse", () => {
+  /** Kakashi casts Fireball, then weaves `signs` starting `delay` ms later, one every `step` ms, and casts Wind Blade. */
+  function windAfterFire(delay: number, step: number, signs = JUTSU_BY_ID.get("wind_blade")!.signs) {
     const k = setup("kakashi");
     k.cast("fireball");
-    k.advance(FUSION_WINDOW_MS + 1);
+    let t = k.now + delay;
+    for (const [i, sign] of signs.entries()) {
+      if (i > 0) t += step;
+      expect(k.p.addSign(sign, t)).toEqual({ ok: true });
+    }
+    const r = k.p.cast("wind_blade", t);
+    return r.ok ? r.jutsu.id : r.reason;
+  }
+
+  it("starting the second jutsu in time fuses, however slowly it's finished (webcam speed)", () => {
+    expect(windAfterFire(400, 400)).toBe("firestorm"); // done 1.6 s after the first cast
+    expect(windAfterFire(FUSION_WINDOW_MS, SEQUENCE_TIMEOUT_MS)).toBe("firestorm"); // as slow as allowed
+  });
+
+  it("starting too late doesn't fuse, however fast it's finished", () => {
+    expect(windAfterFire(FUSION_WINDOW_MS + 1, MIN_SIGN_INTERVAL_MS)).toBe("wind_blade");
+  });
+
+  it("a leftover wrong sign before the jutsu isn't its start", () => {
+    const signs = ["rat", ...JUTSU_BY_ID.get("wind_blade")!.signs] as const;
+    // the wrong sign is in time, but the jutsu's own first sign comes too late
+    expect(windAfterFire(FUSION_WINDOW_MS - 100, 400, signs)).toBe("wind_blade");
+    expect(windAfterFire(400, 400, signs)).toBe("firestorm");
+  });
+
+  it("the two casts together cost the character's fusion chakra", () => {
+    const k = setup("kakashi"); // 57 in total
+    k.cast("earth_wall"); // 20
+    const before = k.snap().chakra;
+    const fused = k.cast("fireball"); // its own price (40) is more than the 37 that are left
+    expect(fused.ok && fused.jutsu.id).toBe("lava_burst");
+    expect(before + 6 * 0.6 - k.snap().chakra).toBeCloseTo(40, -0.5);
+
+    const s = setup("sakura"); // 76 in total
+    s.cast("earth_wall"); // 20
+    const left = s.snap().chakra;
+    expect(s.cast("water_wall")).toMatchObject({ ok: true, fusedFrom: ["earth_wall", "water_wall"] });
+    expect(left + 11 * 0.4 - s.snap().chakra).toBeCloseTo(56, -0.5); // not 20
+  });
+
+  it("without the chakra for a fusion, the second jutsu is cast normally at its own price", () => {
+    const k = setup("kakashi");
+    k.cast("raikiri");
+    k.cast("kunai_throw"); // no element, so Raikiri doesn't fuse with the next one
+    k.cast("water_wall");
+    const before = k.snap().chakra; // about 24: enough for Wind Blade (20), not for the fusion (37)
     const r = k.cast("wind_blade");
-    expect(r.ok && r.jutsu.id).toBe("wind_blade");
+    expect(r).toMatchObject({ ok: true, jutsu: { id: "wind_blade" }, tooLittleToFuse: true });
+    expect(r.ok && r.fusedFrom).toBeUndefined();
+    expect(before + 6 * 0.4 - k.snap().chakra).toBeCloseTo(20, -0.5);
+  });
+
+  it("a fizzle costs nothing extra", () => {
+    const k = setup("kakashi");
+    k.cast("water_wall");
+    const before = k.snap().chakra;
+    const r = k.cast("fireball");
+    expect(r.ok && r.jutsu.id).toBe("fizzle");
+    expect(before + 6 * 0.6 - k.snap().chakra).toBeCloseTo(40, -0.5);
   });
 
   it("a fused jutsu doesn't chain into another fusion", () => {
@@ -181,6 +240,54 @@ describe("fusion", () => {
     // Still inside the window, but the fusion consumed the previous cast:
     const next = k.cast("lightning_spear");
     expect(next.ok && next.jutsu.id).toBe("lightning_spear");
+  });
+});
+
+describe("guards", () => {
+  it("casting a guard raises it, and it shows in the snapshot until it runs out", () => {
+    const k = setup("kakashi");
+    k.cast("earth_wall");
+    expect(k.snap().guards).toEqual(["earth_wall"]);
+    k.advance(5000);
+    expect(k.snap().guards).toEqual([]);
+  });
+
+  it("casting a wall doesn't open you to a counter, but can still start a fusion", () => {
+    const k = setup("kakashi");
+    k.cast("wind_blade");
+    k.advance(FUSION_WINDOW_MS + 1);
+    k.cast("earth_wall");
+    expect(k.p.lastElement).toBe("wind"); // not earth
+    const fused = k.cast("fireball");
+    expect(fused.ok && fused.jutsu.id).toBe("lava_burst");
+    expect(k.p.lastElement).toBe("fire");
+  });
+
+  it("a knockout, even by a burn, takes guards and a stored dodge bonus away", () => {
+    const k = setup("kakashi");
+    k.cast("clone"); // waits 8 s: longer than the knockout
+    k.p.boostNextAttack();
+    k.p.takeDamage(stats("kakashi").maxHp - 1, k.now);
+    k.p.ignite(20, 1000, k.now);
+    k.advance(500);
+    expect(k.snap()).toMatchObject({ knockedOut: true, guards: [] });
+    k.advance(KO_RESPAWN_MS);
+    expect(k.snap()).toMatchObject({ knockedOut: false, guards: [] });
+    const r = k.cast("wind_blade");
+    expect(r.ok && r.boosted).toBeUndefined();
+  });
+
+  it("casting a weaker guard reports the stronger one that stays", () => {
+    const k = setup("kakashi");
+    k.cast("earth_wall");
+    expect(k.cast("clone")).toMatchObject({ ok: true, guardKept: "earth_wall" });
+    k.advance(5000);
+    const r = k.cast("kunai_throw");
+    expect(r.ok && r.guardKept).toBeUndefined();
+  });
+
+  it("guards last shorter than their cooldown, so nobody is protected all the time", () => {
+    for (const j of ALL_JUTSUS) if (j.guard) expect(j.cooldownMs, j.id).toBeGreaterThan(j.guard.durationMs);
   });
 });
 

@@ -18,7 +18,7 @@ export const DEFAULT_JUTSU: readonly Jutsu[] = [
     romaji: "Shuriken",
     element: "none",
     signs: ["dog", "boar", "tiger"],
-    chakraCost: 15,
+    chakraCost: 12,
     power: 25,
     cooldownMs: 2500,
     effect: "shuriken",
@@ -28,12 +28,12 @@ export const DEFAULT_JUTSU: readonly Jutsu[] = [
     name: "Substitution Jutsu",
     romaji: "Kawarimi no Jutsu",
     element: "none",
-    signs: ["ram", "boar", "ox", "dog", "snake"],
+    signs: ["dog", "monkey"], // short, and both read well by webcam: it's a last-second reaction
     chakraCost: 15,
     power: 0,
-    cooldownMs: 5000,
+    cooldownMs: 8000,
     effect: "substitution",
-    // Swap with a log at the last moment: most of the next hit misses.
-    guard: { reduction: 0.8, durationMs: 1200 },
+    // Swap with a log at the last moment: the next hit misses.
+    guard: { kind: "dodge", durationMs: 1500 },
   },
 ];
