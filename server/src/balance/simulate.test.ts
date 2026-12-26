@@ -81,6 +81,16 @@ describe("summarize", () => {
 });
 
 describe("simulateStage", () => {
+  it("a player who guards avoids more attacks than one who only attacks", () => {
+    const avoided = (name: string) =>
+      simulateStage(
+        stage("ch1-5"),
+        PROFILES.find((p) => p.name === name)!,
+        20,
+      ).playerAvoided;
+    expect(avoided("Webcam, guarding")).toBeGreaterThan(avoided("Webcam, only attacking"));
+  });
+
   it("is repeatable", () => {
     const run = () => simulateStage(stage("ch1-5"), PROFILES[1]!, 5);
     expect(run()).toEqual(run());

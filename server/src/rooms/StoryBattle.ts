@@ -2,6 +2,7 @@
 // the human moves here from the lobby and goes back when their client sends leaveBattle (retreat, or the result screen).
 import { BOT_PLAYER_ID, CHARACTER_BY_ID, type Character, type Stage } from "@naruto/shared";
 import { Bot, type BotEvent } from "../ai/Bot";
+import { lookAt } from "../ai/view";
 import { FlyingHits } from "../game/FlyingHits";
 import { Player } from "../game/Player";
 import type { CastSuccess } from "../game/types";
@@ -33,7 +34,7 @@ export class StoryBattle implements Room {
   readonly id: string;
   readonly opponent = new Player(BOT_PLAYER_ID);
   private readonly bot: Bot;
-  private readonly hits = new FlyingHits();
+  readonly hits = new FlyingHits();
   private readonly tickMs: number;
   private human: Member | null = null;
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -93,15 +94,9 @@ export class StoryBattle implements Room {
     this.landHits(human, now);
     if (this.finished) return;
 
-    const self = this.opponent.snapshot(now);
     // Dev cheat: a passive opponent doesn't think (no signs, no casts), like the training dummy.
     const passive = human.player.cheats.passiveOpponent;
-    const events = passive
-      ? []
-      : this.bot.tick(now, {
-          opponentLastElement: human.player.lastElement,
-          selfHpRatio: self.maxHp > 0 ? self.hp / self.maxHp : 1,
-        });
+    const events = passive ? [] : this.bot.tick(now, lookAt(human.player, this.opponent, this.hits, now));
     for (const event of events) this.handleBotEvent(human, event, now);
 
     syncMember(human, false, now);

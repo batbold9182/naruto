@@ -1,9 +1,14 @@
 import { MAX_SEQUENCE_LENGTH, MIN_SIGN_INTERVAL_MS, SEQUENCE_TIMEOUT_MS, type Sign } from "@naruto/shared";
 import type { Result } from "./types";
 
+export interface TimedSign {
+  sign: Sign;
+  ts: number;
+}
+
 /** The signs a player has made recently, with human-speed and timeout rules. */
 export class SignBuffer {
-  private entries: { sign: Sign; ts: number }[] = [];
+  private entries: TimedSign[] = [];
 
   add(sign: Sign, now: number): Result {
     const last = this.entries.at(-1);
@@ -21,6 +26,11 @@ export class SignBuffer {
   /** All buffered signs, oldest first. */
   get signs(): Sign[] {
     return this.entries.map((e) => e.sign);
+  }
+
+  /** All buffered signs with the time they were made, oldest first. */
+  get timed(): readonly TimedSign[] {
+    return this.entries;
   }
 
   /** When the first of the last `count` signs was made: the moment a jutsu of `count` signs was started. */

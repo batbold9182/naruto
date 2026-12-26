@@ -17,7 +17,7 @@ function opponentName({ opponent: o }: Stage): string {
 for (const profile of PROFILES) {
   const { signMs, mistakeChance, smartness } = profile.ai;
   console.log(
-    `\n${profile.name} player: ${signMs} ms per sign, ${percent(mistakeChance)} mistakes, ` +
+    `\n${profile.name}: ${signMs} ms per sign, ${percent(mistakeChance)} mistakes, ` +
       `best jutsu ${percent(smartness)} of the time. ${fights} fights per stage.`,
   );
   const rows = STAGES.map((stage) => {

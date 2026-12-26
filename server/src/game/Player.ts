@@ -15,7 +15,7 @@ import { checkCast, resolveFusion, type PreviousCast } from "./castJutsu";
 import { Cooldowns } from "./Cooldowns";
 import { Guards, type GuardTimer } from "./Guards";
 import { Resources } from "./Resources";
-import { SignBuffer } from "./SignBuffer";
+import { SignBuffer, type TimedSign } from "./SignBuffer";
 import type { CastResult, CastSuccess, Result } from "./types";
 
 /** When a player's running timers end (server clock). */
@@ -64,9 +64,14 @@ export class Player {
     return this.lastElementUsed;
   }
 
-  /** Element of a cast the next one could fuse with (null if none, or it just fused). */
-  get comboElement(): Element | null {
-    return this.lastCast?.jutsu.element ?? null;
+  /** The cast the next one could fuse with (null if none, or it just fused). */
+  get previousCast(): PreviousCast | null {
+    return this.lastCast;
+  }
+
+  /** Signs made since the last cast, oldest first. */
+  get recentSigns(): readonly TimedSign[] {
+    return this.signs.timed;
   }
 
   snapshot(now = Date.now()): PlayerSnapshot {

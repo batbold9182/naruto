@@ -71,14 +71,18 @@ export type StageOpponent =
   /** `maxHp`: less (or more) HP than the playable character, for this stage only. */
   { kind: "character"; characterId: string; maxHp?: number } | { kind: "dummy"; name: string; maxHp: number };
 
-/** Difficulty knobs for the computer opponent (used once the AI exists). */
+/** Difficulty knobs for the computer opponent (server/src/ai). */
 export interface StageAi {
   /** Time the opponent takes per hand sign. Lower = faster. */
   signMs: number;
   /** 0..1 — chance of a wrong sign that breaks its sequence. */
   mistakeChance: number;
-  /** 0..1 — how often it picks the smart move (counters, defense) over a random one. */
+  /** 0..1 — how often it picks the best jutsu over a random one. */
   smartness: number;
+  /** 0..1 — how often it notices an attack coming (your signs, or a jutsu in the air) and guards if it can. Default 0. */
+  reads?: number;
+  /** 0..1 — how often it sets up a fusion on purpose. Default 0. */
+  fuses?: number;
   /** A dummy never attacks. */
   passive?: boolean;
 }
