@@ -2,7 +2,7 @@
 // plus the shared motions every character gets: idle bob, attack lunge, hurt shake, KO fall.
 import { Container, Sprite, type Graphics, type Texture } from "pixi.js";
 import type { SpriteState } from "../sprites";
-import { easeInQuad, easeOutCubic, pingPong, type Ease, type Tweens } from "../tween";
+import { easeInQuad, pingPong, type Ease, type Tweens } from "../tween";
 import type { FighterTextures } from "./textures";
 
 export interface FighterOptions {
@@ -63,6 +63,12 @@ export class Fighter {
     return { x: this.view.x, y: this.opts.groundY - this.opts.height * 0.4 };
   }
 
+  /** Their eyes and mouth (eye jutsus, breathing fire). */
+  facePoint(): { x: number; y: number } {
+    const { facing, height, groundY } = this.opts;
+    return { x: this.view.x + facing * height * 0.13, y: groundY - height * 0.66 };
+  }
+
   /** Put `fx` in this fighter's hand; it moves with them. Returns a function that removes it. */
   hold(fx: Container): () => void {
     this.held = fx;
@@ -98,7 +104,7 @@ export class Fighter {
     if (direction === "home" && this.state === "run") this.rest();
   }
 
-  /** Jump in an arc, `height` px up, landing `offset` px from the resting x. Ends in the jump pose: `dash` home next. */
+  /** Jump in an arc, `height` px up, landing `offset` px from the resting x. Ends in the jump pose, unless it lands at home. */
   async leap(offset: number, height: number, durationMs: number, onFrame?: () => void): Promise<void> {
     const start = this.dashX;
     this.pose("jump");
@@ -108,6 +114,7 @@ export class Fighter {
       this.placeX();
       onFrame?.();
     });
+    if (offset === 0 && this.state === "jump") this.rest();
   }
 
   /** Whirl around `turns` times on the spot, in the jump pose (a spinning kick). */
@@ -124,6 +131,8 @@ export class Fighter {
     const { facing, height } = this.opts;
     // Running, the front fist is lower and further forward.
     if (this.state === "run" && this.has("run")) return { x: facing * height * 0.38, y: -height * 0.4 };
+    // Hands together at the chest, or the placeholder's raised arm.
+    if (this.has("cast")) return { x: facing * height * 0.25, y: -height * 0.43 };
     return { x: facing * 40, y: -height * 0.56 };
   }
 
@@ -182,6 +191,11 @@ export class Fighter {
     this.pose("cast");
   }
 
+  /** End the pose `brace` started. */
+  relax(): void {
+    if (this.state === "cast") this.rest();
+  }
+
   async attack(): Promise<void> {
     if (this.knockedOut) return;
     this.show("cast");
@@ -236,9 +250,10 @@ export class Fighter {
     this.body.alpha = on ? 0.5 : 1;
   }
 
-  /** A still copy of this fighter, standing at their resting place (not added to the scene). */
-  copy(): Container {
-    const copy = this.sprite ? new Sprite(this.sprite.texture) : null;
+  /** A still copy of this fighter at their resting place (not added to the scene), in `state` or their current pose. */
+  copy(state?: SpriteState): Container {
+    const texture = (state && this.textures[state]) ?? this.sprite?.texture;
+    const copy = this.sprite && texture ? new Sprite(texture) : null;
     const ghost = new Container();
     if (copy && this.sprite) {
       copy.anchor.set(0.5, 1);
@@ -251,21 +266,6 @@ export class Fighter {
     ghost.scale.x = this.opts.facing;
     ghost.position.set(this.opts.x, this.opts.groundY);
     return ghost;
-  }
-
-  /** A see-through copy that slides out and fades (Shadow Clone). */
-  async ghost(parent: Container): Promise<void> {
-    const ghost = this.copy();
-    parent.addChild(ghost);
-    await this.opts.tweens.add(
-      1000,
-      (v) => {
-        ghost.x = this.opts.x + this.opts.facing * 56 * Math.min(1, v * 3);
-        ghost.alpha = 0.6 * (1 - v);
-      },
-      easeOutCubic,
-    );
-    ghost.destroy({ children: true });
   }
 
   /** Show a pose, unless knocked out. */

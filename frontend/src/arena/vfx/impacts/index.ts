@@ -3,6 +3,7 @@
 import type { Impact } from "../motions/kit";
 import type { VfxImpact } from "../registry";
 import { arcs } from "./arcs";
+import { blossom } from "./blossom";
 import { burst } from "./burst";
 import { dome } from "./dome";
 import { dust } from "./dust";
@@ -28,4 +29,5 @@ export const IMPACTS: Record<VfxImpact, Impact> = {
   steam,
   arcs,
   implode,
+  blossom,
 };

@@ -1,8 +1,11 @@
 // Drawn ground things: walls, eruptions, waves, the vortex, cracks and the substitution log.
 // Origin = bottom center, facing right (mirror with scale.x = facing).
 import { Graphics } from "pixi.js";
-import type { VfxDef } from "../registry";
+import type { VfxDef, VfxEruption } from "../registry";
 import { SAND, SAND_SHADE, ellipseArc, seededRandom } from "./shared";
+
+const ROCK = 0xa0784a;
+const OUTLINE = 0x1e1510;
 
 /** A wall standing on the ground. Origin = bottom center. */
 export function drawWall(vfx: VfxDef, kind: "water" | "earth"): Graphics {
@@ -26,10 +29,12 @@ export function drawWall(vfx: VfxDef, kind: "water" | "earth"): Graphics {
  * Something bursting out of the ground under the target (the "ground" motion). Origin = bottom center;
  * about 80 wide and 100 tall, so it wraps a fighter up to the chest. Scale `y` from 0 to 1 to make it rise.
  * - "sand": two sand waves curl up from both sides and close over the target (Sabaku Kyū).
- * - "spikes": a cluster of jagged spikes in the jutsu's color (Tsūga; Lava Burst with fire colors).
+ * - "spikes": a cluster of jagged spikes in the jutsu's color (Lava Burst, in fire colors).
+ * - "dogs": three ninja dogs burst out and bite (Tsuiga).
  */
-export function drawEruption(vfx: VfxDef, kind: "sand" | "spikes"): Graphics {
+export function drawEruption(vfx: VfxDef, kind: VfxEruption): Graphics {
   const g = new Graphics();
+  if (kind === "dogs") return drawNinken(g);
   if (kind === "sand") {
     // Back wave (right side), drawn first so the front wave overlaps it.
     g.moveTo(40, 0)
@@ -74,6 +79,74 @@ export function drawEruption(vfx: VfxDef, kind: "sand" | "spikes"): Graphics {
     g.moveTo(-46, 0).bezierCurveTo(-30, -14, 30, -14, 48, 0).closePath().fill(vfx.accent);
   }
   return g;
+}
+
+/** Kakashi's ninja dogs: each jumps out of the ground toward the middle, mouth open. */
+function drawNinken(g: Graphics): Graphics {
+  // Rubble where they broke through.
+  for (const [x, w, h] of [
+    [-38, 15, 16],
+    [36, 17, 14],
+    [2, 20, 10],
+  ] as const) {
+    g.poly([x - w, 0, x - w * 0.6, -h, x + w * 0.1, -h * 0.7, x + w * 0.6, -h * 1.2, x + w, 0]).fill(0x6b4a2a);
+  }
+  drawDog(g, { x: -30, y: -74, dir: 1, size: 1.1, coat: 0x8a5a34, light: 0xc99a66 });
+  drawDog(g, { x: 34, y: -56, dir: -1, size: 1, coat: 0x6f6a72, light: 0xb4aeb8 });
+  drawDog(g, { x: -22, y: -24, dir: 1, size: 0.8, coat: 0xc99a66, light: 0xf0d4a8 });
+  return g;
+}
+
+/** One dog, from the head (x, y) down to the ground, looking toward `dir`. */
+function drawDog(
+  g: Graphics,
+  dog: { x: number; y: number; dir: 1 | -1; size: number; coat: number; light: number },
+): void {
+  const at = (points: readonly number[]) =>
+    points.map((p, i) => (i % 2 ? dog.y + p * dog.size : dog.x + dog.dir * p * dog.size));
+  const line = { width: 2, color: OUTLINE, join: "round" } as const;
+  const [cx, cy] = at([0, 0]) as [number, number];
+
+  // Body curving up out of the ground, a lighter chest, and a paw reaching for the target.
+  const base = dog.x - dog.dir * 14 * dog.size;
+  const [backX, backY, bulgeX, bulgeY] = at([-12, 0, -22, 26]) as [number, number, number, number];
+  const [chestX, chestY, bellyX, bellyY] = at([7, 9, 4, 30]) as [number, number, number, number];
+  g.moveTo(backX, backY)
+    .quadraticCurveTo(bulgeX, bulgeY, base - dog.dir * 8, 0)
+    .lineTo(base + dog.dir * 12, 0)
+    .quadraticCurveTo(bellyX, bellyY, chestX, chestY)
+    .closePath()
+    .fill(dog.coat)
+    .stroke(line);
+  g.moveTo(...(at([0, 21]) as [number, number]))
+    .lineTo(...(at([17, 22]) as [number, number]))
+    .stroke({ width: 9 * dog.size, color: OUTLINE, cap: "round" })
+    .moveTo(...(at([0, 21]) as [number, number]))
+    .lineTo(...(at([17, 22]) as [number, number]))
+    .stroke({ width: 5.5 * dog.size, color: dog.light, cap: "round" });
+  g.poly(at([-9, -8, -17, -20, -2, -13]))
+    .fill(dog.coat)
+    .stroke(line); // ear
+  g.circle(cx, cy, 13 * dog.size)
+    .fill(dog.coat)
+    .stroke(line);
+  // Open mouth: inside, lower jaw, upper jaw with the nose, fangs.
+  g.poly(at([4, 0, 25, -4, 21, 13, 5, 9])).fill(0x7a1f2a);
+  g.poly(at([2, 7, 20, 11, 19, 16, 3, 13]))
+    .fill(dog.light)
+    .stroke(line);
+  g.poly(at([4, -8, 24, -9, 28, -4, 25, 0, 5, 2]))
+    .fill(dog.light)
+    .stroke(line);
+  g.poly(at([25, -9, 30, -7, 27, -3])).fill(OUTLINE);
+  g.poly(at([18, 0, 21, 7, 23, -1])).fill(0xffffff);
+  g.poly(at([10, 1, 12, 6, 14, 0])).fill(0xffffff);
+  g.poly(at([15, 10, 17, 4, 19, 11])).fill(0xffffff);
+  // Angry eye, and the Leaf headband.
+  g.poly(at([3, -6, 9, -3, 4, -2])).fill(0xffffff);
+  g.circle(...(at([6, -3.4]) as [number, number]), 1.3).fill(OUTLINE);
+  g.poly(at([-9, -10, 6, -12, 7, -8, -10, -5])).fill(0x2f4a8a);
+  g.poly(at([-1, -11.5, 6, -12, 7, -8, 0, -7.5])).fill(0xc9d4dd);
 }
 
 /**
@@ -189,14 +262,16 @@ export function drawCracks(vfx: VfxDef, length: number, g = new Graphics(), seed
   }
   if (length > 0) seam.push(length, y);
 
-  g.poly(seam, false).stroke({ width: 7, color: vfx.color, alpha: 0.35, cap: "round", join: "round" });
-  g.poly(seam, false).stroke({ width: 2.5, color: 0x1e1510, cap: "round", join: "round" });
+  g.poly(seam, false).stroke({ width: 16, color: vfx.color, alpha: 0.35, cap: "round", join: "round" });
+  g.poly(seam, false).stroke({ width: 9, color: 0x1e1510, cap: "round", join: "round" });
+  g.poly(seam, false).stroke({ width: 4, color: vfx.color, cap: "round", join: "round" });
+  g.poly(seam, false).stroke({ width: 1.5, color: vfx.accent, cap: "round", join: "round" });
   for (const [x0, y0, x1, y1] of branches) {
-    g.moveTo(x0, y0).lineTo(x1, y1).stroke({ width: 1.5, color: 0x1e1510, cap: "round" });
+    g.moveTo(x0, y0).lineTo(x1, y1).stroke({ width: 3, color: 0x1e1510, cap: "round" });
   }
   for (const [x, sy] of slabs) {
-    g.poly([x - 6, sy, x - 3, sy - 9, x + 4, sy - 11, x + 7, sy]).fill(vfx.accent);
-    g.poly([x + 4, sy - 11, x + 7, sy, x + 2, sy]).fill({ color: 0x000000, alpha: 0.25 });
+    g.poly([x - 11, sy + 2, x - 7, sy - 17, x + 5, sy - 23, x + 12, sy + 2]).fill(ROCK);
+    g.poly([x + 5, sy - 23, x + 12, sy + 2, x + 2, sy + 2]).fill({ color: 0x000000, alpha: 0.25 });
   }
   return g;
 }

@@ -3,15 +3,18 @@
 // vortex.ts, then one line here.
 import type { VfxMotion } from "../registry";
 import { bolt } from "./bolt";
-import { clone } from "./clone";
+import { clones } from "./clones";
+import { genjutsu } from "./genjutsu";
 import { ground } from "./ground";
 import { guard } from "./guard";
+import { hair } from "./hair";
 import type { Motion } from "./kit";
 import { lotus } from "./lotus";
 import { projectile } from "./projectile";
 import { rush } from "./rush";
 import { shockwave } from "./shockwave";
 import { slash } from "./slash";
+import { stream } from "./stream";
 import { volley } from "./volley";
 import { vortex } from "./vortex";
 import { wave } from "./wave";
@@ -30,7 +33,10 @@ export const MOTIONS: Record<VfxMotion, Motion> = {
   vortex,
   whirlwind,
   lotus,
+  clones,
+  stream,
+  hair,
+  genjutsu,
   // defensive: no hit
   guard,
-  clone,
 };

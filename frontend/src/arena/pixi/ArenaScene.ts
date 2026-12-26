@@ -65,6 +65,8 @@ export class ArenaScene {
   /** Everything that shakes (backdrop, fighters, effects, HP bar); the overlay (countdown, flash) stays still. */
   private readonly world = new Container();
   private readonly bg = new Container();
+  /** Effects behind the fighters (Tsukuyomi's moon). */
+  private readonly behind = new Container();
   private readonly fighters = new Container();
   private readonly fx = new Container();
   private readonly ui = new Container();
@@ -87,13 +89,14 @@ export class ArenaScene {
     private readonly app: Application,
     private readonly opts: ArenaSceneOptions,
   ) {
-    this.world.addChild(this.bg, this.fighters, this.fx, this.ui);
+    this.world.addChild(this.bg, this.behind, this.fighters, this.fx, this.ui);
     app.stage.addChild(this.world, this.overlay);
 
     this.particles = new Particles(app.renderer, MAX_PARTICLES, this.calm ? 0.35 : 1);
     this.fx.addChild(this.particles.view);
     this.vfx = new VfxPlayer({
       layer: this.fx,
+      behind: this.behind,
       tweens: this.tweens,
       particles: this.particles,
       shake: (px, ms) => this.shake(px, ms),
