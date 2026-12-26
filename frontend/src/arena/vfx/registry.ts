@@ -19,6 +19,7 @@ export type VfxMotion =
   | "lotus" // run in, leap and slam down (Primary Lotus)
   | "volley" // throw several objectiles at once to enemy
   | "ground"
+  | "lava" // the ground melts, then burning rocks burst out (Lava Burst)
   | "wave"
   | "vortex"
   | "shockwave";
@@ -54,7 +55,7 @@ export type VfxImpact =
   | "implode"
   | "blossom";
 
-export type VfxEruption = "sand" | "spikes" | "dogs";
+export type VfxEruption = "sand" | "dogs";
 
 export interface VfxDef {
   /** The jutsu's element (walls pick their look from it). */
@@ -157,6 +158,7 @@ export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   // Sakura: an earth jutsu, but in cherry blossom pink.
   oka_shoten: { motion: "shockwave", travelMs: 260, impact: "blossom", color: 0xff7eb6, accent: 0xffe3f0 },
   firestorm: { motion: "vortex", travelMs: 600 },
+  lava_burst: { motion: "lava", shake: 7 },
   ice_storm: { motion: "volley", shape: "shard", trail: "none", impact: "frost", travelMs: 320 },
   // Fizzle (a failed fusion): a weak puff that turns to steam.
   steam: { shape: "orb", trail: "none", impact: "steam" },
@@ -192,7 +194,7 @@ export function resolveVfx(jutsuId: string): VfxDef {
     guard: jutsu?.guard?.kind ?? null,
     artKey: jutsu?.effect ?? "orb",
     harmless: jutsu !== undefined && !dealsDamage(jutsu),
-    eruption: "spikes", // sand is Gaara-only; his entries set it
+    eruption: "sand",
   };
   // A defensive jutsu keeps its guard motion even if its element normally attacks (e.g. wind's slash).
   const elementDefaults = { ...ELEMENT_VFX[element] };

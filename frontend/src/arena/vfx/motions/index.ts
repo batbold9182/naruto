@@ -9,6 +9,7 @@ import { ground } from "./ground";
 import { guard } from "./guard";
 import { hair } from "./hair";
 import type { Motion } from "./kit";
+import { lava } from "./lava";
 import { lotus } from "./lotus";
 import { projectile } from "./projectile";
 import { rush } from "./rush";
@@ -28,6 +29,7 @@ export const MOTIONS: Record<VfxMotion, Motion> = {
   rush,
   volley,
   ground,
+  lava,
   wave,
   shockwave,
   vortex,

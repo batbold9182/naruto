@@ -13,8 +13,6 @@ Two topics have their own plan:
 | Item                                                                                                                                                   | Where                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | ⬜ Play every stage by keyboard and by webcam, then update the docs                                                                                    | last box in [COMBAT_PLAN.md](COMBAT_PLAN.md)           |
-| ⬜ Lava Burst's own look (today: a bigger fireball)                                                                                                    | [Arena effects](#arena-effects)                        |
-| ⬜ Test: every signature and fusion has its own entry in `VFX_BY_EFFECT`                                                                               | `frontend/src/arena/effects.test.ts`                   |
 | ⬜ Fusion merge animation and name banner                                                                                                              | [Arena effects](#arena-effects)                        |
 | ⬜ Image model, step B0: look at the data before training                                                                                              | [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md) |
 | ⬜ UI/UX redesign: designed in Figma first, then built                                                                                                 | `frontend/src/screens/`, `frontend/src/components/`    |
@@ -30,7 +28,7 @@ Two topics have their own plan:
 | Webcam recognition  | MediaPipe hand landmarks and a nearest-neighbor classifier, playable in dev mode only: it learns from the samples in your browser. The keyboard always works              |
 | Lobby and bug fixes | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
 | Dev tools           | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
-| Arena effects       | A look per element, 16 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
+| Arena effects       | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
 | Signature jutsus    | Every signature has its own look (table below)                                                                                                                            |
 | Characters          | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
 | Jutsu pools         | Kunai, shuriken and substitution for everyone, in `jutsus/default.ts`                                                                                                     |
@@ -62,16 +60,16 @@ Two topics have their own plan:
 
 ### Fusion looks
 
-| Fusion     | Elements          | Look                                              | Status |
-| ---------- | ----------------- | ------------------------------------------------- | ------ |
-| Firestorm  | Fire + wind       | `vortex`: a fire tornado crosses the ground       | ✅     |
-| Shock Wave | Water + lightning | `wave` of water, `arcs` impact                    | ✅     |
-| Mud Flow   | Water + earth     | Brown `wave`                                      | ✅     |
-| Ice Storm  | Wind + water      | `volley` of ice shards, `frost` impact            | ✅     |
-| Fizzle     | Fire + water      | A small orb that turns to `steam`                 | ✅     |
-| Lava Burst | Earth + fire      | `ground`: burning rock bursts up under the target | ⬜     |
+| Fusion     | Elements          | Look                                                   | Status |
+| ---------- | ----------------- | ------------------------------------------------------ | ------ |
+| Firestorm  | Fire + wind       | `vortex`: a fire tornado crosses the ground            | ✅     |
+| Shock Wave | Water + lightning | `wave` of water, `arcs` impact                         | ✅     |
+| Mud Flow   | Water + earth     | Brown `wave`                                           | ✅     |
+| Ice Storm  | Wind + water      | `volley` of ice shards, `frost` impact                 | ✅     |
+| Fizzle     | Fire + water      | A small orb that turns to `steam`                      | ✅     |
+| Lava Burst | Earth + fire      | `lava`: the ground melts, then burning rocks burst out | ✅     |
 
-Lava Burst can use the `spikes` eruption, which is drawn but unused since Tsuiga got its dogs.
+A test in `effects.test.ts` fails if a signature or fusion has no look of its own in `VFX_BY_EFFECT`.
 
 ### Merge animation and banner ⬜
 

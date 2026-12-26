@@ -1,10 +1,11 @@
+import { ALL_JUTSUS } from "@naruto/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGameStore } from "../store/gameStore";
 import { clearAssetProbeCache, firstAvailable, isAvailable } from "./assetProbe";
 import { MAX_EFFECTS, hitPopupText, type HitEffect } from "./effects";
 import { RUSH_GAP, stopShortX } from "./vfx/geometry";
 import { fxCandidates } from "./sprites";
-import { ELEMENT_COLORS, resolveVfx } from "./vfx/registry";
+import { ELEMENT_COLORS, VFX_BY_EFFECT, resolveVfx } from "./vfx/registry";
 
 describe("resolveVfx", () => {
   it("uses per-effect entries for kunai and shuriken", () => {
@@ -67,6 +68,21 @@ describe("resolveVfx", () => {
     expect(resolveVfx("amaterasu")).toMatchObject({ shape: "fireball", color: 0x1a1020 });
     expect(resolveVfx("tsukuyomi")).toMatchObject({ motion: "genjutsu", impact: "implode", color: 0xc4102c });
     expect(resolveVfx("gamayu_endan")).toMatchObject({ motion: "stream", impact: "burst" });
+  });
+
+  it("every signature and fusion has a look of its own", () => {
+    const special = ALL_JUTSUS.filter((j) => j.owner || j.signs.length === 0);
+    const missing = special.filter((j) => !(j.effect in VFX_BY_EFFECT)).map((j) => j.id);
+    expect(missing).toEqual([]);
+  });
+
+  it("every look belongs to a jutsu", () => {
+    const effects = new Set(ALL_JUTSUS.map((j) => j.effect));
+    expect(Object.keys(VFX_BY_EFFECT).filter((effect) => !effects.has(effect))).toEqual([]); // a typo would never show
+  });
+
+  it("Lava Burst comes out of the ground instead of flying across", () => {
+    expect(resolveVfx("lava_burst")).toMatchObject({ motion: "lava", impact: "burst", element: "fire", scale: 1.4 });
   });
 
   it("earth shakes harder than a kunai", () => {

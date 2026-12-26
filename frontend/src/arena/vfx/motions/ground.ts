@@ -1,4 +1,4 @@
-// Gaara's sand, Tsūga's spikes: something erupts from the ground under the target. Resolves at the peak, so
+// Gaara's sand, Kakashi's ninja dogs: something erupts from the ground under the target. Resolves at the peak, so
 // the hit lands right then; the shape sinks away afterwards on its own.
 import type { EmitOptions } from "../../pixi/Particles";
 import { easeOutCubic } from "../../tween";
@@ -12,7 +12,7 @@ export const ground: Motion = {
   contactMs: () => RISE_MS,
   async run(kit, vfx, caster, target) {
     void caster.attack();
-    const eruption = drawEruption(vfx, vfx.eruption);
+    const eruption = drawEruption(vfx.eruption);
     const x = target.x;
     kit.placeOnGround(eruption, x, target);
     eruption.scale.y = 0;
