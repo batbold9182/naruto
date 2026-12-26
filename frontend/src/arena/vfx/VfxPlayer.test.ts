@@ -11,19 +11,21 @@ import { VfxPlayer } from "./VfxPlayer";
 const FRAME_MS = 5;
 
 /** Just enough of a Fighter for the motions; dashes take real tween time. */
-function fakeFighter(tweens: Tweens, x: number, facing: 1 | -1): Fighter {
+function fakeFighter(tweens: Tweens, x: number, facing: 1 | -1, hold = () => () => {}): Fighter {
   return {
     x,
     groundY: 232,
     facing,
     handPoint: () => ({ x: x + facing * 40, y: 150 }),
     center: () => ({ x, y: 170 }),
-    hold: () => () => {},
+    hold,
     brace: () => {},
     attack: async () => {},
     copy: () => new Container(),
     setGhostly: () => {},
     dash: (_offset: number, ms: number) => tweens.add(ms, () => {}),
+    leap: (_offset: number, _height: number, ms: number) => tweens.add(ms, () => {}),
+    spin: (_turns: number, ms: number) => tweens.add(ms, () => {}),
   } as unknown as Fighter;
 }
 
@@ -86,5 +88,25 @@ describe("VfxPlayer", () => {
     expect(resolveVfx("fizzle").harmless).toBe(true);
     expect(resolveVfx("fireball").harmless).toBe(false);
     expect(resolveVfx("amaterasu").harmless).toBe(false); // 0 power, but it burns
+  });
+
+  it("Lee never holds chakra in his hand: he can't use ninjutsu", async () => {
+    const heldBy = async (jutsuId: string) => {
+      const { tweens, player } = setup();
+      let held = 0;
+      const lee = fakeFighter(tweens, 130, 1, () => {
+        held++;
+        return () => {};
+      });
+      void player.cast(resolveVfx(jutsuId), lee, fakeFighter(tweens, 540, -1));
+      for (let ms = 0; ms < HIT_DELAY_MS + 100; ms += 20) {
+        tweens.update(20);
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      return held;
+    };
+    expect(await heldBy("chidori")).toBeGreaterThan(0);
+    expect(await heldBy("konoha_senpu")).toBe(0);
+    expect(await heldBy("omote_renge")).toBe(0);
   });
 });

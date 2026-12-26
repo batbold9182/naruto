@@ -30,7 +30,10 @@ export class VfxPlayer {
    */
   async cast(vfx: VfxDef, caster: Fighter, target: Fighter): Promise<void> {
     const motion = MOTIONS[vfx.motion];
-    if (motion.contactMs) await this.kit.charge(vfx, caster, HIT_DELAY_MS - motion.contactMs(vfx));
+    if (motion.contactMs) {
+      const ms = HIT_DELAY_MS - motion.contactMs(vfx);
+      await (motion.charge ? motion.charge(this.kit, vfx, caster, ms) : this.kit.charge(vfx, caster, ms));
+    }
     await motion.run(this.kit, vfx, caster, target);
     if (motion.contactMs && vfx.harmless) this.impact(vfx, target);
   }

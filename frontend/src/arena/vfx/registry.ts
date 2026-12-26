@@ -12,6 +12,8 @@ export type VfxMotion =
   | "guard" // the caster gestures; the guard itself is drawn while it's up (guards.ts)
   | "clone" // a ghost copy slides out of the caster
   | "rush" //rush towards enemy to hit enemy
+  | "whirlwind" // run in and spin around (Leaf Hurricane)
+  | "lotus" // run in, leap and slam down (Primary Lotus)
   | "volley" // throw several objectiles at once to enemy
   | "ground"
   | "wave"
@@ -146,8 +148,9 @@ export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   steam: { shape: "orb", trail: "none", impact: "steam" },
   // Wild Lion's Mane: white hair that wraps and crushes the target.
   ranjishigami: { impact: "implode", color: 0xf2f2f2, accent: 0xb8b8c0, shake: 4 },
-  konoha_senpu: { motion: "rush", travelMs: 220, impact: "streaks" },
-  omote_renge: { motion: "rush", travelMs: 260, impact: "dust", shake: 8 },
+  // Lee: taijutsu, so wind and dust instead of chakra. travelMs is his run to the target.
+  konoha_senpu: { motion: "whirlwind", travelMs: 240, impact: "streaks", color: 0x5fd38a, accent: 0xe8fff0, shake: 3 },
+  omote_renge: { motion: "lotus", travelMs: 240, impact: "dust", shake: 8 },
 };
 
 /** Fusion results (jutsus without signs) are drawn bigger and hit harder. */

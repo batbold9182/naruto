@@ -3,12 +3,12 @@
 
 import type { Point } from "./context";
 
-// ---- rush (Rasengan, Chidori, Raikiri, Lee's moves): how far the caster runs ----
+// ---- rush (Rasengan, Chidori, Raikiri) and Lee's moves: how far the caster runs ----
 
 /** Space left between the fighters when a rush connects, so they don't overlap. */
 
 export const STOP_GAP = 30;
-export const RUSH_GAP = 70;
+export const RUSH_GAP = 95;
 
 export function stopShortX(startX: number, targetX: number, facing: 1 | -1, gap = STOP_GAP): number {
   const stopX = targetX - facing * gap;

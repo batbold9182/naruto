@@ -1,9 +1,9 @@
 // Where the arena looks for images. Pure (no Pixi), so the lookup order is testable.
 // See frontend/public/art-private/README.md for the folder layout and image rules.
 
-export type SpriteState = "idle" | "cast" | "hurt" | "ko";
+export type SpriteState = "idle" | "cast" | "hurt" | "ko" | "run" | "jump";
 
-export const SPRITE_STATES: readonly SpriteState[] = ["idle", "cast", "hurt", "ko"];
+export const SPRITE_STATES: readonly SpriteState[] = ["idle", "cast", "hurt", "ko", "run", "jump"];
 
 /** Git-ignored test art (checked first). */
 export const ART_PRIVATE = "/art-private";

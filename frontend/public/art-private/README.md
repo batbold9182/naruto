@@ -15,7 +15,9 @@ art-private/
     idle.png        ← required for the character to show as an image
     cast.png        ← optional (falls back to idle) — shown while attacking
     hurt.png        ← optional (falls back to idle) — shown when hit
-    ko.png          ← optional (falls back to idle) — shown when knocked out
+    ko.png          ← optional — shown when knocked out, already lying down (without it, idle tips over)
+    run.png         ← optional (falls back to idle) — shown while running at the target and back
+    jump.png        ← optional (falls back to idle) — shown in Rock Lee's leaps and spins
   dummy/            ← the training dummy (stage 1)
     idle.png
     hurt.png
