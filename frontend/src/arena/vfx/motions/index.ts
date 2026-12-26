@@ -7,6 +7,7 @@ import { clone } from "./clone";
 import { ground } from "./ground";
 import { guard } from "./guard";
 import type { Motion } from "./kit";
+import { lotus } from "./lotus";
 import { projectile } from "./projectile";
 import { rush } from "./rush";
 import { shockwave } from "./shockwave";
@@ -14,6 +15,7 @@ import { slash } from "./slash";
 import { volley } from "./volley";
 import { vortex } from "./vortex";
 import { wave } from "./wave";
+import { whirlwind } from "./whirlwind";
 
 export const MOTIONS: Record<VfxMotion, Motion> = {
   // attacks: resolve at contact (contactMs)
@@ -26,6 +28,8 @@ export const MOTIONS: Record<VfxMotion, Motion> = {
   wave,
   shockwave,
   vortex,
+  whirlwind,
+  lotus,
   // defensive: no hit
   guard,
   clone,

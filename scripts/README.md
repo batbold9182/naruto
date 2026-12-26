@@ -14,7 +14,7 @@ python scripts/split-sprites.py frontend/public/art-private/_sheets/team7-gaara-
 ```
 
 - `--names`: character ids, left to right, as in `shared/src/data/characters/`.
-- `--state`: `idle` (default), `cast`, `hurt` or `ko`.
+- `--state`: `idle` (default), `cast`, `hurt`, `ko`, `run` or `jump`.
 - `--force`: overwrite existing sprites (otherwise they're skipped).
 
 The characters must not overlap horizontally; the script finds them by the empty columns between them.
@@ -28,7 +28,7 @@ with gaps between them and no effects drawn in (the game draws those).
 python scripts/split-sprites.py frontend/public/art-private/_sheets/itachi-pain-jiraiya-madara-hashirama.webp --rows itachi,pain,jiraiya,madara,hashirama --states idle,run,jump,cast,hurt,ko
 ```
 
-The arena uses `idle`, `cast`, `hurt` and `ko`; `run` and `jump` are kept for the planned dash and leap.
+The arena uses all six: `run` for attacks up close (Rasengan, Chidori…) and `jump` for Rock Lee's moves.
 
 ## split-backgrounds.py
 

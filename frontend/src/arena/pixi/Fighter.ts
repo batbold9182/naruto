@@ -1,4 +1,4 @@
-// One fighter on the arena: a PNG sprite per state (idle/cast/hurt/ko) or a placeholder drawing,
+// One fighter on the arena: a PNG sprite per state (idle/cast/hurt/ko/run/jump) or a placeholder drawing,
 // plus the shared motions every character gets: idle bob, attack lunge, hurt shake, KO fall.
 import { Container, Sprite, type Graphics, type Texture } from "pixi.js";
 import type { SpriteState } from "../sprites";
@@ -17,6 +17,11 @@ export interface FighterOptions {
 }
 
 const HURT_TINT = 0xff7a7a;
+/** Art that's already lying down drops this far onto the ground. */
+const KO_DROP = 30;
+/** A standing image tips over backwards by this angle, raised so half its body doesn't sink into the ground. */
+const KO_TILT = 1.45;
+const KO_LIFT = 20;
 
 export class Fighter {
   readonly view = new Container();
@@ -31,6 +36,10 @@ export class Fighter {
   private lungeX = 0;
   private knockX = 0;
   private dashX = 0;
+  /** The effect in this fighter's hand. */
+  private held: Container | null = null;
+  /** While dashing: toward the target ("out") or back ("home", turned around). */
+  private running: "out" | "home" | null = null;
 
   constructor(private readonly opts: FighterOptions) {
     this.view.position.set(opts.x, opts.groundY);
@@ -56,21 +65,24 @@ export class Fighter {
 
   /** Put `fx` in this fighter's hand; it moves with them. Returns a function that removes it. */
   hold(fx: Container): () => void {
-    const hand = this.handOffset();
-    fx.position.set(hand.x, hand.y);
+    this.held = fx;
+    this.placeHeld();
     this.view.addChild(fx);
     return () => {
+      if (this.held === fx) this.held = null;
       if (!fx.destroyed) fx.destroy({ children: true });
     };
   }
 
   /**
    * Run to `offset` px from the resting x (0 = back home) over `durationMs`. `onFrame` runs every frame
-   * (trails). Shows the cast pose while away from home.
+   * (trails). Runs home turned around.
    */
   async dash(offset: number, durationMs: number, ease: Ease, onFrame?: () => void): Promise<void> {
     const start = this.dashX;
-    if (!this.knockedOut) this.show(offset === 0 ? "idle" : "cast");
+    const direction = offset === 0 ? "home" : "out";
+    this.running = direction;
+    this.rest();
     await this.opts.tweens.add(
       durationMs,
       (v) => {
@@ -80,11 +92,50 @@ export class Fighter {
       },
       ease,
     );
+    if (this.running !== direction) return; // the next dash has already started
+    this.running = null;
+    // Home again, unless another pose took over on the way.
+    if (direction === "home" && this.state === "run") this.rest();
+  }
+
+  /** Jump in an arc, `height` px up, landing `offset` px from the resting x. Ends in the jump pose: `dash` home next. */
+  async leap(offset: number, height: number, durationMs: number, onFrame?: () => void): Promise<void> {
+    const start = this.dashX;
+    this.pose("jump");
+    await this.opts.tweens.add(durationMs, (v) => {
+      this.dashX = start + (offset - start) * v;
+      this.view.y = this.opts.groundY - height * Math.sin(Math.PI * v);
+      this.placeX();
+      onFrame?.();
+    });
+  }
+
+  /** Whirl around `turns` times on the spot, in the jump pose (a spinning kick). */
+  async spin(turns: number, durationMs: number): Promise<void> {
+    this.pose("jump");
+    await this.opts.tweens.add(durationMs, (v) => {
+      // Any other pose (hit, knocked out) stops the whirl.
+      if (this.state === "jump") this.body.scale.x = this.opts.facing * Math.cos(2 * Math.PI * turns * v);
+    });
   }
 
   /** Hand position relative to the feet (view origin). */
   private handOffset(): { x: number; y: number } {
-    return { x: this.opts.facing * 40, y: -this.opts.height * 0.56 };
+    const { facing, height } = this.opts;
+    // Running, the front fist is lower and further forward.
+    if (this.state === "run" && this.has("run")) return { x: facing * height * 0.38, y: -height * 0.4 };
+    return { x: facing * 40, y: -height * 0.56 };
+  }
+
+  private placeHeld(): void {
+    const hand = this.handOffset();
+    this.held?.position.set(hand.x, hand.y);
+  }
+
+  /** Whether there's a real image for `state` (missing ones fall back to idle). */
+  private has(state: SpriteState): boolean {
+    const texture = this.textures[state];
+    return texture !== undefined && texture !== this.textures.idle;
   }
 
   private placeX(): void {
@@ -128,7 +179,7 @@ export class Fighter {
 
   /** Take the cast pose (while an attack charges); `attack` or `dash` ends it. */
   brace(): void {
-    if (!this.knockedOut) this.show("cast");
+    this.pose("cast");
   }
 
   async attack(): Promise<void> {
@@ -142,7 +193,7 @@ export class Fighter {
       },
       pingPong,
     );
-    if (!this.knockedOut && this.dashX === 0) this.show("idle");
+    if (this.dashX === 0) this.rest();
   }
 
   async hurt(): Promise<void> {
@@ -157,19 +208,23 @@ export class Fighter {
     });
     this.body.x = 0;
     this.setTint(0xffffff);
-    if (!this.knockedOut) this.show("idle");
+    this.rest();
   }
 
   async ko(): Promise<void> {
     if (this.knockedOut) return;
     this.knockedOut = true;
     this.show("ko");
-    this.body.y = 0;
-    const fallTo = -this.opts.facing * 1.45; // fall backwards
+    const lyingArt = this.has("ko");
     await this.opts.tweens.add(
-      520,
+      lyingArt ? 300 : 520,
       (v) => {
-        this.body.rotation = fallTo * v;
+        if (lyingArt) {
+          this.body.y = -KO_DROP * (1 - v);
+        } else {
+          this.body.y = -KO_LIFT * v;
+          this.body.rotation = -this.opts.facing * KO_TILT * v;
+        }
         this.view.alpha = 1 - 0.35 * v;
       },
       easeInQuad,
@@ -213,8 +268,21 @@ export class Fighter {
     ghost.destroy({ children: true });
   }
 
+  /** Show a pose, unless knocked out. */
+  private pose(state: SpriteState): void {
+    if (!this.knockedOut) this.show(state);
+  }
+
+  /** The pose between actions: running during a dash, else idle. */
+  private rest(): void {
+    this.pose(this.running ? "run" : "idle");
+  }
+
   private show(state: SpriteState): void {
     this.state = state;
+    const turned = state === "run" && this.running === "home";
+    this.body.scale.x = turned ? -this.opts.facing : this.opts.facing;
+    this.placeHeld();
     if (!this.sprite) return;
     const texture = this.textures[state] ?? this.textures.idle;
     if (texture && this.sprite.texture !== texture) {

@@ -1,13 +1,11 @@
-// Rasengan, Chidori, Raikiri, Lee's moves: the jutsu forms in the caster's hand, they run at the target and
+// Rasengan, Chidori, Raikiri: the jutsu forms in the caster's hand, they run at the target and
 // resolve at contact, then run back home on their own.
 import { easeInQuad, easeOutCubic } from "../../tween";
 import { RUSH_GAP, stopShortX } from "../geometry";
-import type { Motion } from "./kit";
+import { RUN_HOME_MS, type Motion } from "./kit";
 
 /** The jutsu forms in the hand this long before the caster runs. */
 const RUSH_CHARGE_MS = 160;
-/** The run back home after contact. */
-const RUSH_RETURN_MS = 380;
 
 export const rush: Motion = {
   contactMs: (vfx) => RUSH_CHARGE_MS + vfx.travelMs,
@@ -20,6 +18,6 @@ export const rush: Motion = {
       kit.trail(vfx, hand.x, hand.y);
     });
     release(); // spent on contact; the impact burst takes its place
-    void caster.dash(0, RUSH_RETURN_MS, easeOutCubic);
+    void caster.dash(0, RUN_HOME_MS, easeOutCubic);
   },
 };

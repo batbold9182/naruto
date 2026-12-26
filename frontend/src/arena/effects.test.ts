@@ -16,8 +16,8 @@ describe("resolveVfx", () => {
     expect(resolveVfx("sabaku_kyu")).toMatchObject({ motion: "ground", eruption: "sand" });
     expect(resolveVfx("sabaku_soso")).toMatchObject({ motion: "ground", eruption: "sand" });
     expect(resolveVfx("tsuiga")).toMatchObject({ motion: "ground", eruption: "spikes" });
-    expect(resolveVfx("konoha_senpu")).toMatchObject({ motion: "rush", impact: "streaks" });
-    expect(resolveVfx("omote_renge")).toMatchObject({ motion: "rush", impact: "dust" });
+    expect(resolveVfx("konoha_senpu")).toMatchObject({ motion: "whirlwind", impact: "streaks" });
+    expect(resolveVfx("omote_renge")).toMatchObject({ motion: "lotus", impact: "dust" });
   });
 
   it("defensive jutsus gesture, and get a guard look by kind", () => {

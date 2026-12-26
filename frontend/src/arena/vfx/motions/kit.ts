@@ -10,6 +10,8 @@ import { drawShape } from "../shapes/projectiles";
 
 /** On-screen height of a PNG projectile. */
 const FX_ART_HEIGHT = 36;
+/** The run back home after an attack up close. */
+export const RUN_HOME_MS = 380;
 /** The caster lunges this long before the attack leaves their hand (reads as a wind-up). */
 export const WINDUP_MS = 120;
 
@@ -39,6 +41,8 @@ export interface MotionKit extends VfxContext {
  * at the moment of contact. Anything after contact (fading, running home) must run without being awaited.
  */
 export interface Motion {
+  /** Replaces the kit's `charge` (chakra in the hand) as the warning before the attack. */
+  charge?(kit: MotionKit, vfx: VfxDef, caster: Fighter, ms: number): Promise<void>;
   /**
    * Attacks only: how long `run` takes to reach the target. VfxPlayer charges first, so that contact comes
    * HIT_DELAY_MS after the cast, when the server lands the hit.
