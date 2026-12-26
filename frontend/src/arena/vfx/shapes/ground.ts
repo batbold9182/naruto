@@ -29,54 +29,38 @@ export function drawWall(vfx: VfxDef, kind: "water" | "earth"): Graphics {
  * Something bursting out of the ground under the target (the "ground" motion). Origin = bottom center;
  * about 80 wide and 100 tall, so it wraps a fighter up to the chest. Scale `y` from 0 to 1 to make it rise.
  * - "sand": two sand waves curl up from both sides and close over the target (Sabaku Kyū).
- * - "spikes": a cluster of jagged spikes in the jutsu's color (Lava Burst, in fire colors).
  * - "dogs": three ninja dogs burst out and bite (Tsuiga).
  */
-export function drawEruption(vfx: VfxDef, kind: VfxEruption): Graphics {
-  const g = new Graphics();
-  if (kind === "dogs") return drawNinken(g);
-  if (kind === "sand") {
-    // Back wave (right side), drawn first so the front wave overlaps it.
-    g.moveTo(40, 0)
-      .bezierCurveTo(46, -40, 30, -78, 4, -100)
-      .bezierCurveTo(18, -74, 20, -40, 12, 0)
-      .closePath()
-      .fill(SAND_SHADE);
-    // Front wave (left side), curling over the top.
-    g.moveTo(-42, 0)
-      .bezierCurveTo(-48, -46, -26, -88, 8, -96)
-      .bezierCurveTo(-12, -80, -18, -40, -10, 0)
-      .closePath()
-      .fill(SAND);
-    // Mound around the feet.
-    g.moveTo(-46, 0).bezierCurveTo(-30, -22, 30, -22, 46, 0).closePath().fill(SAND);
-    // Flowing lines and loose grains.
-    g.moveTo(-34, -10).bezierCurveTo(-38, -40, -22, -72, 0, -88).stroke({ width: 2, color: SAND_SHADE, alpha: 0.7 });
-    for (const [x, y, r] of [
-      [-20, -104, 2.5],
-      [14, -108, 2],
-      [26, -94, 1.8],
-      [-36, -70, 2],
-      [36, -52, 1.6],
-    ] as const) {
-      g.circle(x, y, r).fill({ color: SAND, alpha: 0.85 });
-    }
-  } else {
-    // [base left, tip x, tip y, base right] — uneven heights so it reads as rough rock, not a comb.
-    const spikes = [
-      [-40, -32, -46, -22],
-      [-28, -14, -92, 2],
-      [-8, 2, -70, 12],
-      [6, 18, -100, 30],
-      [22, 34, -58, 42],
-    ] as const;
-    for (const [left, tipX, tipY, right] of spikes) {
-      g.poly([left, 0, tipX, tipY, right, 0]).fill(vfx.color);
-      // Shaded right face for depth.
-      g.poly([tipX, tipY, right, 0, (tipX + right) / 2, 0]).fill({ color: vfx.accent, alpha: 0.45 });
-    }
-    // Rubble at the base.
-    g.moveTo(-46, 0).bezierCurveTo(-30, -14, 30, -14, 48, 0).closePath().fill(vfx.accent);
+export function drawEruption(kind: VfxEruption): Graphics {
+  return kind === "dogs" ? drawNinken(new Graphics()) : drawSandWaves(new Graphics());
+}
+
+/** Gaara's sand, closing over the target. */
+function drawSandWaves(g: Graphics): Graphics {
+  // Back wave (right side), drawn first so the front wave overlaps it.
+  g.moveTo(40, 0)
+    .bezierCurveTo(46, -40, 30, -78, 4, -100)
+    .bezierCurveTo(18, -74, 20, -40, 12, 0)
+    .closePath()
+    .fill(SAND_SHADE);
+  // Front wave (left side), curling over the top.
+  g.moveTo(-42, 0)
+    .bezierCurveTo(-48, -46, -26, -88, 8, -96)
+    .bezierCurveTo(-12, -80, -18, -40, -10, 0)
+    .closePath()
+    .fill(SAND);
+  // Mound around the feet.
+  g.moveTo(-46, 0).bezierCurveTo(-30, -22, 30, -22, 46, 0).closePath().fill(SAND);
+  // Flowing lines and loose grains.
+  g.moveTo(-34, -10).bezierCurveTo(-38, -40, -22, -72, 0, -88).stroke({ width: 2, color: SAND_SHADE, alpha: 0.7 });
+  for (const [x, y, r] of [
+    [-20, -104, 2.5],
+    [14, -108, 2],
+    [26, -94, 1.8],
+    [-36, -70, 2],
+    [36, -52, 1.6],
+  ] as const) {
+    g.circle(x, y, r).fill({ color: SAND, alpha: 0.85 });
   }
   return g;
 }
