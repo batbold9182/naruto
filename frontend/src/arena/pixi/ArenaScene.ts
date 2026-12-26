@@ -25,6 +25,9 @@ const MAX_PARTICLES = 300;
 /** Big hits (power ≥ this) shake harder. */
 const BIG_HIT = 60;
 
+/** Keeps text in the arena readable on bright backgrounds. */
+const LABEL_OUTLINE = { color: 0x1a1219, width: 4, join: "round" } as const;
+
 /** Countdown steps, one per second; art loads meanwhile. */
 export const COUNTDOWN = ["3", "2", "1"] as const;
 const COUNTDOWN_STEP_MS = 1000;
@@ -44,6 +47,8 @@ export interface ArenaSceneOptions {
   opponentArtId: string;
   opponentName: string;
   opponentIsDummy: boolean;
+  /** Background name; a random one if left out. */
+  background?: string;
   /** Called once, when the countdown ends and the fight should start. */
   onStart?: () => void;
 }
@@ -106,13 +111,19 @@ export class ArenaScene {
 
     const name = new Text({
       text: opts.opponentName,
-      style: { fill: 0xf2ebe3, fontSize: 14, fontWeight: "600", fontFamily: "system-ui, sans-serif" },
+      style: {
+        fill: 0xf2ebe3,
+        fontSize: 14,
+        fontWeight: "600",
+        fontFamily: "system-ui, sans-serif",
+        stroke: LABEL_OUTLINE,
+      },
     });
     name.anchor.set(0.5, 1);
     name.position.set(540, 80);
     this.hpText = new Text({
       text: "",
-      style: { fill: 0xa89a8c, fontSize: 11, fontFamily: "system-ui, sans-serif" },
+      style: { fill: 0xf2ebe3, fontSize: 11, fontFamily: "system-ui, sans-serif", stroke: LABEL_OUTLINE },
     });
     this.hpText.anchor.set(0.5, 0);
     this.hpText.position.set(540, 100);
@@ -269,9 +280,9 @@ export class ArenaScene {
   }
 
   private async loadArt(): Promise<LoadedArt> {
-    const { playerCharacterId, opponentArtId } = this.opts;
+    const { playerCharacterId, opponentArtId, background: name } = this.opts;
     const [background, player, opponent, fx] = await Promise.all([
-      loadBackgroundTexture(randomBackground()),
+      loadBackgroundTexture(name ?? randomBackground()),
       playerCharacterId ? loadFighterTextures(playerCharacterId) : Promise.resolve({}),
       loadFighterTextures(opponentArtId),
       loadFxTextures(this.possibleArtKeys()),
@@ -409,10 +420,16 @@ export class ArenaScene {
   private async hitPopup(effect: HitEffect, at: { x: number; y: number }): Promise<void> {
     const text = new Text({
       text: hitPopupText(effect),
-      style: { fill: 0xfce3a8, fontSize: 22, fontWeight: "700", fontFamily: "system-ui, sans-serif" },
+      style: {
+        fill: 0xfce3a8,
+        fontSize: 22,
+        fontWeight: "700",
+        fontFamily: "system-ui, sans-serif",
+        stroke: LABEL_OUTLINE,
+      },
     });
     text.anchor.set(0, 0.5);
-    text.position.set(at.x + 34, at.y - 10);
+    text.position.set(Math.min(at.x + 34, SCENE_WIDTH - text.width - 6), at.y - 10); // never past the right edge
     this.ui.addChild(text);
     await this.tweens.add(
       750,

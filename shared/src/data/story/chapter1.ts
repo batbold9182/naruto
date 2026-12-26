@@ -15,7 +15,7 @@ export const chapter1: Chapter = {
       dialogue: {
         before: [
           { speaker: "Instructor", text: "Every jutsu starts with your hands. Weave the signs cleanly." },
-          { speaker: "Instructor", text: "Throw a kunai: Tiger, Ox. Then try Shuriken Barrage: Dog, Boar, Tiger." },
+          { speaker: "Instructor", text: "Throw a kunai: Tiger, Boar. Then try Shuriken Barrage: Dog, Boar, Tiger." },
         ],
         after: [{ speaker: "Instructor", text: "Not bad. Your hands are faster than I expected." }],
       },

@@ -1,5 +1,6 @@
-import { CHARACTER_BY_ID, type Character } from "@naruto/shared";
+import { ACADEMY, CHARACTER_BY_ID, type Character } from "@naruto/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LESSONS } from "../academy/lessons";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
 import { isPlayScreen } from "../store/screens";
 import { BATTLE_END_DELAY_MS, createStoryCommands, type StoryCommands } from "./storyCommands";
@@ -47,6 +48,21 @@ describe("story commands", () => {
     expect(screen()).toEqual({ name: "dojo" });
     story.openMenu();
     expect(screen()).toEqual({ name: "menu" });
+  });
+
+  it("opens the academy, on its first lesson or a chosen one", () => {
+    story.openAcademy();
+    expect(screen()).toEqual({ name: "academy", lessonId: LESSONS[0]!.id });
+    story.openAcademy("elements");
+    expect(screen()).toEqual({ name: "academy", lessonId: "elements" });
+  });
+
+  it("leaving a stage goes back to where it was started: its lesson, or the story map", () => {
+    const lesson = LESSONS.find((l) => l.practice === ACADEMY.stages.at(-1)!.id)!;
+    story.leaveStage(lesson.practice!);
+    expect(screen()).toEqual({ name: "academy", lessonId: lesson.id });
+    story.leaveStage("ch1-1");
+    expect(screen()).toEqual({ name: "storyMap" });
   });
 
   it("won't start a stage without a character", () => {

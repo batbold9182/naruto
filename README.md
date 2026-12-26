@@ -31,10 +31,11 @@ npm run dev:frontend    # http://localhost:5173
 
 ## Play
 
-| Mode      | What                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| **Story** | Chapter 1: nine stages vs computer opponents (training dummy → Jiraiya). Beat a character to unlock them |
-| **Dojo**  | Free-for-all practice with everyone in the dojo                                                          |
+| Mode        | What                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| **Academy** | For new players: signs, chakra, guards, elements, fusions and characters, with two practice fights       |
+| **Story**   | Chapter 1: nine stages vs computer opponents (training dummy → Jiraiya). Beat a character to unlock them |
+| **Dojo**    | Free-for-all practice with everyone in the dojo                                                          |
 
 - New players start as the **Academy Ninja** (no element, basic jutsus only: Kunai, Shuriken, Substitution, Clone).
 - Every story fight opens with a **3 · 2 · 1 · Start!** countdown; signs count from "Start!".

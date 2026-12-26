@@ -1,7 +1,10 @@
+import type { LessonId } from "../academy/lessons";
+
 /** Which screen is showing. App.tsx renders one screen per `name`. */
 export type Screen =
   | { name: "menu" }
   | { name: "dojo" }
+  | { name: "academy"; lessonId: LessonId }
   | { name: "storyMap" }
   | { name: "dialogue"; stageId: string; phase: "before" | "after" }
   | { name: "battle"; stageId: string }

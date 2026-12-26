@@ -108,6 +108,8 @@ export interface Stage {
   /** Stage ids that must be cleared first. */
   requires: readonly string[];
   rewards?: StageRewards;
+  /** Arena background, a file name in backgrounds/ without .png. Default: a random one. */
+  background?: string;
 }
 
 export interface Chapter {

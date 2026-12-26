@@ -26,6 +26,10 @@ describe("spriteCandidates", () => {
     expect(randomBackground(() => 0.99)).toBe(BACKGROUNDS.at(-1));
     expect(randomBackground(() => 1)).toBe("dojo");
   });
+
+  it("the academy's background is only for the academy", () => {
+    expect(BACKGROUNDS).not.toContain("academy");
+  });
 });
 
 describe("Tweens", () => {

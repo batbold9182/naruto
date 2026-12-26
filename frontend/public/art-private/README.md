@@ -24,6 +24,7 @@ art-private/
   backgrounds/      ← optional arena backgrounds, ideally 1360×560 (any 17:7 image works); each battle
     ruins.png       ←   picks one at random from BACKGROUNDS in src/arena/sprites.ts (leaf-village,
                         valley-falls, rain-village, ruins)
+    academy.png     ← the Academy: its banner and practice fights (never picked at random)
   fx/               ← optional effect images, named after the jutsu's `effect` key
     kunai.png       ← Kunai Throw
     shuriken.png    ← Shuriken Barrage (spins while flying)

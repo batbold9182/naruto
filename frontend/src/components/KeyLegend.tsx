@@ -9,7 +9,7 @@ export function KeyLegend() {
       {SIGNS.map((sign) => (
         <li key={sign}>
           <kbd>{KEY_BY_SIGN.get(sign)}</kbd>
-          {sign} <i>{SIGN_ROMAJI[sign]}</i>
+          <span>{sign}</span> <i>{SIGN_ROMAJI[sign]}</i>
         </li>
       ))}
     </ul>
