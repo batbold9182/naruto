@@ -1,4 +1,4 @@
-import { CHARACTER_BY_ID, STAGES, STARTER_CHARACTER_IDS } from "../data";
+import { ACADEMY, CHARACTER_BY_ID, STAGES, STARTER_CHARACTER_IDS } from "../data";
 import type { Stage } from "../types";
 
 // ---- Character unlocks -------------------------------------------------------
@@ -28,6 +28,16 @@ export function stageUnlockingCharacter(characterId: string): Stage | undefined 
 /** A stage is playable once every stage it requires has been cleared. */
 export function isStageUnlocked(stage: Stage, cleared: ReadonlySet<string>): boolean {
   return stage.requires.every((id) => cleared.has(id));
+}
+
+/** Whether a stage is one of the Academy's practice fights. */
+export function isAcademyStage(stageId: string): boolean {
+  return ACADEMY.stages.some((s) => s.id === stageId);
+}
+
+/** How many story stages are cleared (the Academy doesn't count). */
+export function clearedStoryStages(cleared: readonly string[]): number {
+  return STAGES.filter((s) => cleared.includes(s.id)).length;
 }
 
 /** The stage after `stageId` in story order, if any. */

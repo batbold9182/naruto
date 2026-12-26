@@ -18,7 +18,7 @@ export {
   type CharacterKit,
   type SignatureJutsu,
 } from "./characters";
-export { CHAPTERS, STAGES, STAGE_BY_ID } from "./story";
+export { ACADEMY, CHAPTERS, STAGES, STAGE_BY_ID } from "./story";
 
 export const CHARACTERS: readonly Character[] = CHARACTER_KITS.map((k) => k.character);
 

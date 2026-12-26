@@ -1,12 +1,17 @@
 // Story data integrity — run after adding or editing chapters/stages.
 import { describe, expect, it } from "vitest";
 import {
+  ACADEMY,
+  CASTABLE_JUTSUS,
   CHAPTERS,
   CHARACTERS,
   CHARACTER_BY_ID,
   STAGES,
   STAGE_BY_ID,
+  SIGNS,
   STARTER_CHARACTER_IDS,
+  clearedStoryStages,
+  isAcademyStage,
   isCharacterUnlocked,
   isStageUnlocked,
   nextStage,
@@ -16,9 +21,12 @@ import {
   unlockedCharacterIds,
 } from "../index";
 
+/** The story and the Academy's practice fights. */
+const EVERY_STAGE = [...ACADEMY.stages, ...STAGES];
+
 describe("story data", () => {
   it("has unique stage ids", () => {
-    const ids = STAGES.map((s) => s.id);
+    const ids = EVERY_STAGE.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -37,7 +45,7 @@ describe("story data", () => {
   });
 
   it("opponents and rewards reference real characters", () => {
-    for (const stage of STAGES) {
+    for (const stage of EVERY_STAGE) {
       if (stage.opponent.kind === "character") {
         expect(CHARACTER_BY_ID.has(stage.opponent.characterId), stage.id).toBe(true);
       } else {
@@ -49,7 +57,7 @@ describe("story data", () => {
   });
 
   it("AI settings are in range", () => {
-    for (const { id, ai } of STAGES) {
+    for (const { id, ai } of EVERY_STAGE) {
       expect(ai.mistakeChance, id).toBeGreaterThanOrEqual(0);
       expect(ai.mistakeChance, id).toBeLessThanOrEqual(1);
       expect(ai.smartness, id).toBeGreaterThanOrEqual(0);
@@ -69,6 +77,17 @@ describe("story data", () => {
         expect(line.text.trim(), stage.id).not.toBe("");
       }
     }
+  });
+
+  it("signs listed in dialogue are a real jutsu, in the right order", () => {
+    const sign = `(?:${SIGNS.join("|")})`;
+    const list = new RegExp(`\\b${sign}(?:, ${sign})+\\b`, "gi");
+    const jutsus = new Set(CASTABLE_JUTSUS.map((j) => j.signs.join(", ")));
+    const lists = EVERY_STAGE.flatMap((s) => [...s.dialogue.before, ...s.dialogue.after])
+      .flatMap((line) => line.text.match(list) ?? [])
+      .map((text) => text.toLowerCase());
+    expect(lists.length).toBeGreaterThan(0);
+    expect(lists.filter((text) => !jutsus.has(text))).toEqual([]);
   });
 
   it("every chapter has stages", () => {
@@ -97,6 +116,28 @@ describe("story rules", () => {
     expect(opponentMaxHp(stage("ch1-2"))).toBe(150); // weaker than the playable Sakura
     expect(opponentName(stage("ch1-4"))).toBe("Sasuke Uchiha");
     expect(opponentMaxHp(stage("ch1-4"))).toBe(CHARACTER_BY_ID.get("sasuke")!.maxHp);
+  });
+});
+
+describe("academy", () => {
+  it("its practice fights are playable from the start, on the academy background", () => {
+    expect(ACADEMY.stages.length).toBeGreaterThan(0);
+    for (const stage of ACADEMY.stages) {
+      expect(STAGE_BY_ID.get(stage.id), stage.id).toBe(stage);
+      expect(isStageUnlocked(stage, new Set()), stage.id).toBe(true);
+      expect(stage.background, stage.id).toBe("academy");
+    }
+  });
+
+  it("isn't part of the story: no chapter, no next stage, no reward, not counted as progress", () => {
+    for (const stage of ACADEMY.stages) {
+      expect(isAcademyStage(stage.id)).toBe(true);
+      expect(STAGES).not.toContain(stage);
+      expect(nextStage(stage.id)).toBeUndefined();
+      expect(stage.rewards).toBeUndefined();
+    }
+    expect(isAcademyStage("ch1-1")).toBe(false);
+    expect(clearedStoryStages([ACADEMY.stages[0]!.id, "ch1-1"])).toBe(1);
   });
 });
 

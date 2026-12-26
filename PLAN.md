@@ -14,6 +14,7 @@ Two topics have their own plan:
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | ⬜ Play every stage by keyboard and by webcam, then update the docs                                                                                    | last box in [COMBAT_PLAN.md](COMBAT_PLAN.md)           |
 | ⬜ Fusion merge animation and name banner                                                                                                              | [Arena effects](#arena-effects)                        |
+| ⬜ Academy: guided goals, more practice fights, then the Training Ground                                                                               | [Academy](#academy)                                    |
 | ⬜ Image model, step B0: look at the data before training                                                                                              | [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md) |
 | ⬜ UI/UX redesign: designed in Figma first, then built                                                                                                 | `frontend/src/screens/`, `frontend/src/components/`    |
 | ⬜ Connect the database and save matches, then balance with real data                                                                                  | [Later](#later)                                        |     |
@@ -21,18 +22,19 @@ Two topics have their own plan:
 
 ## Done
 
-| What                | Summary                                                                                                                                                                   |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Combat rework       | Fusion, hits that land 0.8 s after the cast, guards, timers, balance tool, new HP, chakra and damage                                                                      |
-| Smarter bots        | They choose better, read the player and fuse on purpose, a bit more each stage                                                                                            |
-| Webcam recognition  | MediaPipe hand landmarks and a nearest-neighbor classifier, playable in dev mode only: it learns from the samples in your browser. The keyboard always works              |
-| Lobby and bug fixes | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
-| Dev tools           | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
-| Arena effects       | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
-| Signature jutsus    | Every signature has its own look (table below)                                                                                                                            |
-| Characters          | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
-| Jutsu pools         | Kunai, shuriken and substitution for everyone, in `jutsus/default.ts`                                                                                                     |
-| CI                  | GitHub Actions on every pull request; `master` only accepts PRs whose checks pass                                                                                         |
+| What                   | Summary                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Combat rework          | Fusion, hits that land 0.8 s after the cast, guards, timers, balance tool, new HP, chakra and damage                                                                      |
+| Smarter bots           | They choose better, read the player and fuse on purpose, a bit more each stage                                                                                            |
+| Webcam recognition     | MediaPipe hand landmarks and a nearest-neighbor classifier, playable in dev mode only: it learns from the samples in your browser. The keyboard always works              |
+| Lobby and bug fixes    | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
+| Dev tools              | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
+| Arena effects          | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
+| Academy (simple setup) | Six lessons read from the game data, two practice fights on their own background, open from the menu                                                                      |
+| Signature jutsus       | Every signature has its own look (table below)                                                                                                                            |
+| Characters             | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
+| Jutsu pools            | Kunai, shuriken and substitution for everyone, in `jutsus/default.ts`                                                                                                     |
+| CI                     | GitHub Actions on every pull request; `master` only accepts PRs whose checks pass                                                                                         |
 
 ## Arena effects
 
@@ -120,18 +122,38 @@ One file in `shared/src/data/characters/`, one line in its `index.ts`, and a way
 
 Per-character folders, a sign allocator script and data files with a schema are only worth it past ~20–30 characters.
 
+## Academy
+
+A place for new players to learn the game. It is optional: the story is open from the start.
+
+| Lesson          | Teaches                                         | Practice                                              |
+| --------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| Hand signs      | Signs, their keys, Kunai and Shuriken           | ✅ Training dummy                                     |
+| HP and chakra   | HP, chakra, cooldowns, the 0.8 s before a hit   | ⬜                                                    |
+| Dodge and block | Every guard: signs, what it stops, who has it   | ✅ Slow Academy Ninja                                 |
+| Elements        | The counter wheel and the 1.5× bonus            | ⬜ Counter Lightning Spear with Wind Blade, as Naruto |
+| Fusion          | Every pair, its damage and who can make it      | ⬜ Mud Flow, as Sakura                                |
+| Characters      | Elements, HP, chakra, signatures, how to unlock | ⬜                                                    |
+
+- ⬜ Show the opponent's last element in fights ("Last: Wind, weak to Fire"). Today you can't see what to counter.
+- ⬜ A small water attack. No castable jutsu attacks with water, so "Water beats Fire" never adds damage; Water Wall does block twice as much fire. Not decided yet.
+- ⬜ Goals in practice fights ("dodge 2 attacks"), checked by the server, with an opponent that follows a script and no way to lose.
+- ⬜ Borrowed characters, for the element and fusion practice.
+- ⬜ Training Ground: sign drill, jutsu drill, defense drill, sparring.
+- ⬜ Pictures of the signs (with the Figma design).
+
 ## Arena art
 
 - All character and background art is in the git-ignored `art-private/`; only the scripts that split the sheets are committed (`scripts/split-sprites.py`, `scripts/split-backgrounds.py`).
 - Pain, Madara and Hashirama have all 6 poses, but aren't in the game yet.
-- Four backgrounds, one picked at random per battle.
+- Four backgrounds, one picked at random per battle. The Academy always uses its own, `academy.png`, cropped from `academy-background.png`.
 - ⬜ Check that fighters don't float or sink on any background, since the floor line differs. Fix by cropping or with an offset per background.
-- ⬜ Later: a background per story stage.
+- ⬜ Later: a background per story stage. `background` on a stage already works.
 
 ## Later
 
 - **Sound:** effects first, music later, with Howler.js. Files in `art-private/sfx/` or `art/sfx/`, found like the art (`assetProbe`). Sounds for sign lock-in, cast, hits per element, guard, KO, countdown and "Start!", with a volume or mute setting kept in localStorage.
 - **Database (Postgres):** the schema exists, but the server doesn't use it yet. Player data first: accounts, progress (today in localStorage) and unlocks. Then save every match, for balancing; what to save is in [COMBAT_PLAN.md](COMBAT_PLAN.md). Jutsus, characters and stages stay in the repo.
 - **PvP duels:** human against human, using the StoryBattle room shape.
-- **Codex:** a list of jutsus, signs and fusions to browse.
+- **Codex:** a list of jutsus, signs and fusions to browse. The Academy already shows signs, guards, elements, fusions and characters; missing are all jutsus and what you've discovered.
 - **CD:** not needed yet.

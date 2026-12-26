@@ -194,6 +194,10 @@ main {
   text-transform: capitalize;
 }
 
+.keys span {
+  display: inline-block; /* its own word, so the key before it doesn't stop the capital letter */
+}
+
 .keys kbd {
   display: inline-block;
   min-width: 1.4em;
@@ -413,6 +417,86 @@ main.menu .screen-title {
 .menu-button.primary {
   border-color: var(--accent);
   background: #3a2b20;
+}
+
+/* Academy */
+.academy-banner {
+  aspect-ratio: 17 / 5;
+  border-radius: 8px;
+  background: var(--panel) center 40% / cover no-repeat;
+}
+
+.lesson-tabs,
+.lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lesson-tabs .selected,
+.lesson-actions .primary {
+  border-color: var(--accent);
+  background: #3a2b20;
+}
+.lesson-actions {
+  margin-top: 14px;
+}
+
+.lesson {
+  line-height: 1.5;
+}
+.lesson h3 {
+  margin: 10px 0 0;
+}
+.lesson kbd {
+  background: #0c0a09;
+  border-radius: 3px;
+  padding: 0 5px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+.facts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.facts th,
+.facts td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid #2c2521;
+}
+.facts th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.sign-keys,
+.element {
+  text-transform: capitalize;
+}
+.element {
+  font-weight: 600;
+}
+.element.fire {
+  color: #ff7a3d;
+}
+.element.wind {
+  color: #8fe3b0;
+}
+.element.lightning {
+  color: #ffe066;
+}
+.element.earth {
+  color: #d0a06a;
+}
+.element.water {
+  color: #5bb8ff;
+}
+.wheel {
+  font-size: 1.1rem;
 }
 
 /* Story map */

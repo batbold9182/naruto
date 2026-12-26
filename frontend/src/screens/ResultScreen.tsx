@@ -1,4 +1,4 @@
-import { CHARACTER_BY_ID, STAGE_BY_ID, nextStage } from "@naruto/shared";
+import { CHARACTER_BY_ID, STAGE_BY_ID, isAcademyStage, nextStage } from "@naruto/shared";
 import { story } from "../services";
 
 export function ResultScreen({ stageId, won }: { stageId: string; won: boolean }) {
@@ -23,8 +23,8 @@ export function ResultScreen({ stageId, won }: { stageId: string; won: boolean }
         <button type="button" className="menu-button" onClick={() => story.startStage(stageId)}>
           {won ? "Replay" : "Try again"}
         </button>
-        <button type="button" className="menu-button" onClick={() => story.openStoryMap()}>
-          Story map
+        <button type="button" className="menu-button" onClick={() => story.leaveStage(stageId)}>
+          {isAcademyStage(stageId) ? "Back to the Academy" : "Story map"}
         </button>
       </div>
     </main>

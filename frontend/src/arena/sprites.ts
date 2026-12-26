@@ -10,7 +10,7 @@ export const ART_PRIVATE = "/art-private";
 /** Committed, licensed art. */
 export const ART_PUBLIC = "/art";
 
-/** Arena backgrounds, one per file in backgrounds/<name>.png. */
+/** Arena backgrounds picked at random, one per file in backgrounds/<name>.png. A stage can name its own instead. */
 export const BACKGROUNDS = ["leaf-village", "valley-falls", "rain-village", "ruins"] as const;
 
 /** A random background name for a battle. Pass `rand` to make the pick predictable in tests. */

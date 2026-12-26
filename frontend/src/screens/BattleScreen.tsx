@@ -4,6 +4,7 @@ import { CameraView } from "../components/CameraView";
 import { CombatTimers } from "../components/CombatTimers";
 import { EventLog } from "../components/EventLog";
 import { JutsuList } from "../components/JutsuList";
+import { KeyLegend } from "../components/KeyLegend";
 import { OpponentPanel } from "../components/OpponentPanel";
 import { SignTrail } from "../components/SignTrail";
 import { ChakraBar, HpBar } from "../components/StatBars";
@@ -26,7 +27,7 @@ export function BattleScreen({ stageId }: { stageId: string }) {
   return (
     <main className="battle">
       <div className="battle-top screen-bar">
-        <button type="button" onClick={() => story.openStoryMap()}>
+        <button type="button" onClick={() => story.leaveStage(stageId)}>
           ← Retreat
         </button>
         <h2 className="screen-title">{stage.title}</h2>
@@ -51,6 +52,7 @@ export function BattleScreen({ stageId }: { stageId: string }) {
           <CombatTimers />
           <h2>Signs</h2>
           <SignTrail />
+          <KeyLegend />
           <h2>Jutsus</h2>
           <JutsuList />
           <h2>Log</h2>

@@ -36,6 +36,22 @@ const events = () => emitted.map((e) => e.event);
 const makeSigns = (signs: readonly Sign[], start = 1000) =>
   signs.forEach((sign, i) => commands.makeSign(sign, start + i * 100));
 
+describe("ensureCharacter", () => {
+  it("picks the starter for a player who hasn't chosen anyone", () => {
+    store.getState().setClearedStages([]);
+    commands.ensureCharacter();
+    expect(store.getState().character?.id).toBe("genin");
+    expect(emitted).toEqual([{ event: "selectCharacter", payload: { characterId: "genin" } }]);
+  });
+
+  it("keeps the character that's already picked", () => {
+    commands.selectCharacter(character("naruto"));
+    commands.ensureCharacter();
+    expect(store.getState().character?.id).toBe("naruto");
+    expect(emitted).toHaveLength(1);
+  });
+});
+
 describe("selectCharacter", () => {
   it("sets the character, tells the server and logs it", () => {
     commands.selectCharacter(character("naruto"));

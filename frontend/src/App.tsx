@@ -1,4 +1,5 @@
 import { Header } from "./components/Header";
+import { AcademyScreen } from "./screens/AcademyScreen";
 import { BattleScreen } from "./screens/BattleScreen";
 import { DialogueScreen } from "./screens/DialogueScreen";
 import { DojoScreen } from "./screens/DojoScreen";
@@ -13,6 +14,8 @@ function CurrentScreen({ screen }: { screen: Screen }) {
       return <MainMenu />;
     case "dojo":
       return <DojoScreen />;
+    case "academy":
+      return <AcademyScreen lessonId={screen.lessonId} />;
     case "storyMap":
       return <StoryMap />;
     case "dialogue":

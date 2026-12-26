@@ -40,6 +40,7 @@ export function PixiArena({ stage }: { stage: Stage }) {
       opponentArtId: stage.opponent.kind === "dummy" ? "dummy" : stage.opponent.characterId,
       opponentName: opponentName(stage),
       opponentIsDummy: stage.opponent.kind === "dummy",
+      background: stage.background,
       // "Start!": switches battlePhase → "fighting", which starts the server battle (battleLifecycle).
       onStart: () => {
         if (!disposed) gameStore.getState().startFighting();

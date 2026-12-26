@@ -1,5 +1,6 @@
 // Story-mode navigation actions. Screens call these; the flow rules live in storyFlow.ts.
 import { STAGE_BY_ID, isStageUnlocked } from "@naruto/shared";
+import { LESSONS, lessonOf, type LessonId } from "../academy/lessons";
 import type { GameStoreApi } from "../store/gameStore";
 import { afterBattle, afterDialogue, enterStage } from "./storyFlow";
 
@@ -10,6 +11,10 @@ export interface StoryCommands {
   openMenu(): void;
   openDojo(): void;
   openStoryMap(): void;
+  /** Opens the Academy on a lesson (the first by default). */
+  openAcademy(lessonId?: LessonId): void;
+  /** Go back to where `stageId` was started: its Academy lesson, or the story map. */
+  leaveStage(stageId: string): void;
   /** Starts a stage if it's unlocked and a character is picked. Returns false otherwise. */
   startStage(stageId: string): boolean;
   /** The current dialogue ran out of lines. */
@@ -25,11 +30,20 @@ export interface StoryCommands {
 
 export function createStoryCommands(store: GameStoreApi): StoryCommands {
   const s = () => store.getState();
+  const openStoryMap = () => s().navigate({ name: "storyMap" });
+  const openAcademy = (lessonId: LessonId = LESSONS[0].id) => s().navigate({ name: "academy", lessonId });
 
   return {
     openMenu: () => s().navigate({ name: "menu" }),
     openDojo: () => s().navigate({ name: "dojo" }),
-    openStoryMap: () => s().navigate({ name: "storyMap" }),
+    openStoryMap,
+    openAcademy,
+
+    leaveStage(stageId) {
+      const lesson = lessonOf(stageId);
+      if (lesson) openAcademy(lesson.id);
+      else openStoryMap();
+    },
 
     startStage(stageId) {
       const stage = STAGE_BY_ID.get(stageId);
