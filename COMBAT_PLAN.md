@@ -266,26 +266,74 @@ match: characters, stage, winner, length, keyboard or webcam, time between signs
 
 ## Step 7: Smarter bots
 
-`StageAi` keeps `signMs`, `mistakeChance` and `smartness`, and gains two skills from 0 to 1:
+Status: built 2026-12-26. Not played by webcam yet: the simulated player is a guess.
 
-- **`reads`**: how often it notices a dangerous jutsu in your signs or in flight, and guards against it.
-- **`fuses`**: how often it sets up a fusion on purpose.
+### What's wrong today
 
-`smartness` also gets better at choosing. It weighs damage against weaving time, chakra, counters, your active guard, and
-finishing you off. Smart bots use a Kunai to bait out Substitution or Clone before a big attack.
+- **The "smartest" opponents guard the least.** Itachi and Jiraiya avoid 4–5% of attacks, Sakura 31% (by luck: she picks
+  at random).
+- **They repeat themselves.** 53% of Jiraiya's casts are Gamayu Endan, 33% of Gaara's are Sabaku Sōsō.
+- **They look at power only**, not at how long a jutsu takes, your guards, or your HP.
+- **They ignore your signs**, so weaving in front of them is never risky.
 
-| Stages | Opponents       | Behaviour                                |
-| ------ | --------------- | ---------------------------------------- |
-| 1      | Training Dummy  | Never attacks                            |
-| 2–3    | Sakura, Naruto  | Slow, make mistakes, don't read or fuse  |
-| 4–5    | Sasuke, Gaara   | Start using counters and guards          |
-| 6      | Kakashi         | Chapter boss: reads you often, and fuses |
-| 7      | Rock Lee        | Fast and reckless, never guards          |
-| 8–9    | Itachi, Jiraiya | Read, counter and fuse                   |
+### 7a. Choose better (`smartness`)
 
-Bots still play by the player's rules: same signs, chakra and cooldowns, and they only see what the player could see.
+Score each jutsu by **damage per second of weaving** instead of plain power:
 
-**Check:** against Itachi and Jiraiya, a player who guards well clearly beats one who only attacks.
+- the real damage: counter bonus, or the fused jutsu if it would fuse and there's enough chakra
+- minus what your guard will still absorb when it lands; against Substitution or Clone, a cheap Kunai scores best
+- a big bonus if it finishes you off
+- walls and Clone only if none is up, worth more below half HP
+
+`1 - smartness` stays the chance of a random pick.
+
+### 7b. Read the player (`reads`)
+
+- The opponent watches your signs (from the second one) and attacks in the air. For each new attack it notices with chance
+  `reads`, then works out when it will land.
+- It stops weaving and guards only if that's **in time and worth it**: the damage stopped has to beat the signs it gives up.
+- Substitution for big hits (cast at most 1.5 s before landing), walls for the rest. Guards are cast with the last sign,
+  without the usual pause.
+- It can be fooled: change your jutsu halfway, or bait a guard with a Kunai.
+
+### 7c. Fuse on purpose (`fuses`)
+
+With chance `fuses`, it looks for the best pair of jutsus it has chakra for, casts the first and goes straight on to the
+second within the fusion window. Having to guard cancels the plan.
+
+### 7d. Difficulty per stage
+
+| Stage | Opponent | ms per sign | Smartness | `reads` | `fuses` | Attack-only player wins | Player who guards wins |
+| ----- | -------- | ----------: | --------: | ------: | ------: | ----------------------: | ---------------------: |
+| 2     | Sakura   |         550 |       0.2 |       0 |       0 |                     96% |                    97% |
+| 3     | Naruto   |   450 → 550 |      0.35 |       0 |       0 |                     82% |                    91% |
+| 4     | Sasuke   |         500 |       0.5 |     0.3 |       0 |                     64% |                    84% |
+| 5     | Gaara    |   750 → 800 |       0.6 |     0.4 |       0 |                     65% |                    86% |
+| 6     | Kakashi  |   650 → 800 |       0.8 |     0.6 |     0.4 |                     60% |                    75% |
+| 7     | Rock Lee |   400 → 430 |       0.3 |       0 |       0 |                     62% |                    77% |
+| 8     | Itachi   |   650 → 800 |       0.9 |     0.7 |     0.3 |                     52% |                    75% |
+| 9     | Jiraiya  |   620 → 950 |      0.85 |     0.6 |     0.5 |                     53% |                    65% |
+
+Webcam speed (800 ms per sign), 500 fights each, from `npm run balance`. Mistakes stay as they were.
+
+- **The goal is met:** guarding well beats attacking only, by 23 points against Itachi and 12 against Jiraiya.
+- The real bots fuse more reliably than the ones in the planning test, so `fuses` ended up lower than planned.
+- **Bosses are slower but sharper**, which also makes their signs easier to read. Itachi's story text changed to match: his
+  eyes are the danger, not his speed.
+- Keyboard players still win 96–100%. That needs its own answer (a hard mode, or matching the opponent's speed to the
+  player's).
+
+### Building it
+
+1. **Balance tool first:** add a player who guards, so every change shows both win rates.
+2. **What the bot may see** (`BotView`): your signs and when they were made, attacks in the air, your guards, HP, chakra and last jutsu. Never your cooldowns, because the player can't see the bot's either.
+3. 7a, 7b and 7c, each with failing tests first and its own commit. `Bot.ts` gets split: `choose.ts` (which jutsu),
+   `read.ts` (what's coming and which guard), `Bot.ts` (weaving and timing).
+4. 7d: `reads` and `fuses` in `StageAi` and the stage data, then `npm run balance`.
+5. Play stages 6, 8 and 9 by webcam.
+
+Files: `server/src/ai/`, `server/src/rooms/StoryBattle.ts`, `server/src/balance/`, `shared/src/types.ts`,
+`shared/src/data/story/chapter1.ts`.
 
 ## Order
 
@@ -295,7 +343,7 @@ Bots still play by the player's rules: same signs, chakra and cooldowns, and the
 - [x] 4. Timers for the UI
 - [x] 5. Balance tool
 - [x] 6. HP, chakra and damage
-- [ ] 7. Smarter bots
+- [x] 7. Smarter bots
 - [ ] Play every stage by keyboard and by webcam, then update `DESIGN.md` (5.3–5.7 and 6.1) and the README
 
-Each step starts with failing tests and ends with `npm run check`. The work happens on the `combat` branch.
+Each step starts with failing tests and ends with `npm run check`. Steps 1–6 were built on the `combat` branch, step 7 on `bot`.

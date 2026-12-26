@@ -11,6 +11,7 @@ import {
   type StageAi,
 } from "@naruto/shared";
 import { Bot } from "../ai/Bot";
+import { lookAt } from "../ai/view";
 import { Player } from "../game/Player";
 import type { GameSocket } from "../net/types";
 import { CombatSync } from "../rooms/combatSync";
@@ -27,10 +28,18 @@ export interface Profile {
   ai: StageAi;
 }
 
-/** Simulated players: they choose equally well, but the webcam needs time to recognize each sign. */
+const KEYBOARD: StageAi = { signMs: 300, mistakeChance: 0.05, smartness: 0.7 };
+/** The webcam needs time to recognize each sign. */
+const WEBCAM: StageAi = { ...KEYBOARD, signMs: 800 };
+/** How often a player who guards sees an attack coming. */
+const GUARDING_READS = 0.6;
+
+/** Simulated players. They choose equally well; the guarding ones also answer attacks with a guard. */
 export const PROFILES: readonly Profile[] = [
-  { name: "Keyboard", ai: { signMs: 300, mistakeChance: 0.05, smartness: 0.7 } },
-  { name: "Webcam", ai: { signMs: 800, mistakeChance: 0.05, smartness: 0.7 } },
+  { name: "Keyboard, only attacking", ai: KEYBOARD },
+  { name: "Keyboard, guarding", ai: { ...KEYBOARD, reads: GUARDING_READS } },
+  { name: "Webcam, only attacking", ai: WEBCAM },
+  { name: "Webcam, guarding", ai: { ...WEBCAM, reads: GUARDING_READS } },
 ];
 
 export interface SideStats {
@@ -128,8 +137,7 @@ export function simulateFight(stage: Stage, character: Character, ai: StageAi, s
   let now = 0;
   while (!battle.isFinished && now < MAX_FIGHT_MS) {
     now += BATTLE_TICK_MS;
-    const { hp, maxHp } = player.snapshot(now);
-    const view = { opponentLastElement: battle.opponent.lastElement, selfHpRatio: hp / maxHp };
+    const view = lookAt(battle.opponent, player, battle.hits, now);
     for (const event of playerBot.tick(now, view)) {
       if (event.type === "cast" && event.result.ok) battle.onCast(member, event.result, now);
     }

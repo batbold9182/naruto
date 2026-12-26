@@ -42,7 +42,7 @@ export const chapter1: Chapter = {
       title: "Knucklehead",
       description: "Naruto has more chakra than anyone and never gives up. Don't let the fight drag on.",
       opponent: { kind: "character", characterId: "naruto" },
-      ai: { signMs: 450, mistakeChance: 0.2, smartness: 0.35 },
+      ai: { signMs: 550, mistakeChance: 0.2, smartness: 0.35 },
       dialogue: {
         before: [
           { speaker: "Naruto", text: "I'm not losing to anyone today!" },
@@ -58,7 +58,7 @@ export const chapter1: Chapter = {
       title: "Rival",
       description: "Sasuke uses fire and lightning. Counter his element before he counters yours.",
       opponent: { kind: "character", characterId: "sasuke" },
-      ai: { signMs: 500, mistakeChance: 0.12, smartness: 0.5 },
+      ai: { signMs: 500, mistakeChance: 0.12, smartness: 0.5, reads: 0.3 },
       dialogue: {
         before: [
           { speaker: "Sasuke", text: "You've been practising. Let's see if it's enough." },
@@ -74,7 +74,7 @@ export const chapter1: Chapter = {
       title: "The Sand",
       description: "Gaara hits hard and has a lot of HP. Defend, then strike.",
       opponent: { kind: "character", characterId: "gaara" },
-      ai: { signMs: 750, mistakeChance: 0.08, smartness: 0.6 },
+      ai: { signMs: 800, mistakeChance: 0.08, smartness: 0.6, reads: 0.4 },
       dialogue: {
         before: [
           { speaker: "Gaara", text: "Prove that you exist." },
@@ -90,7 +90,7 @@ export const chapter1: Chapter = {
       title: "Final Exam",
       description: "Kakashi knows every element. Use everything you've learned — including fusions.",
       opponent: { kind: "character", characterId: "kakashi" },
-      ai: { signMs: 650, mistakeChance: 0.05, smartness: 0.8 },
+      ai: { signMs: 800, mistakeChance: 0.05, smartness: 0.8, reads: 0.6, fuses: 0.4 },
       dialogue: {
         before: [
           { speaker: "Kakashi", text: "Final exam. Come at me like you mean to win." },
@@ -109,7 +109,7 @@ export const chapter1: Chapter = {
       title: "Springtime of Youth",
       description: "Can hard work match, or even surpass, natural talent?",
       opponent: { kind: "character", characterId: "lee" },
-      ai: { signMs: 400, mistakeChance: 0.2, smartness: 0.3 },
+      ai: { signMs: 430, mistakeChance: 0.2, smartness: 0.3 },
       dialogue: {
         before: [
           { speaker: "Lee", text: "I will beat geniuses with hard work!" },
@@ -129,9 +129,9 @@ export const chapter1: Chapter = {
     {
       id: "ch1-8",
       title: "Crimson Eyes in the Mist",
-      description: "Test your hand signs against a prodigy renowned for near-instantanous weaving",
+      description: "Test your hand signs against a prodigy whose eyes see through every jutsu",
       opponent: { kind: "character", characterId: "itachi" },
-      ai: { signMs: 650, mistakeChance: 0.02, smartness: 0.9 },
+      ai: { signMs: 800, mistakeChance: 0.02, smartness: 0.9, reads: 0.7, fuses: 0.3 },
       dialogue: {
         before: [
           {
@@ -140,7 +140,7 @@ export const chapter1: Chapter = {
           },
           {
             speaker: "Instructor",
-            text: "Watch his hands closely. Itachi's sign speend is nearly invisible to naked the eye.",
+            text: "Itachi reads your signs while you weave them. Keep a guard ready, and don't let him see what's coming.",
           },
         ],
         after: [
@@ -159,7 +159,7 @@ export const chapter1: Chapter = {
       title: "The Gallant Toad Sage",
       description: "Face the Legendary Sannin whose unorthodox techniques mask deep wisdom.",
       opponent: { kind: "character", characterId: "jiraiya" },
-      ai: { signMs: 620, mistakeChance: 0.05, smartness: 0.85 },
+      ai: { signMs: 950, mistakeChance: 0.05, smartness: 0.85, reads: 0.6, fuses: 0.5 },
       dialogue: {
         before: [
           {

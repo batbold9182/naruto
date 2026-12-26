@@ -54,6 +54,10 @@ describe("story data", () => {
       expect(ai.mistakeChance, id).toBeLessThanOrEqual(1);
       expect(ai.smartness, id).toBeGreaterThanOrEqual(0);
       expect(ai.smartness, id).toBeLessThanOrEqual(1);
+      for (const skill of [ai.reads ?? 0, ai.fuses ?? 0]) {
+        expect(skill, id).toBeGreaterThanOrEqual(0);
+        expect(skill, id).toBeLessThanOrEqual(1);
+      }
       if (!ai.passive) expect(ai.signMs, id).toBeGreaterThan(0);
     }
   });

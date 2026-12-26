@@ -1,6 +1,6 @@
 // Attacks on their way to a target. A cast launches a hit; it lands HIT_DELAY_MS later, and only then are
 // counters, guards and damage worked out, so the target has time to react. Rooms call `land` often.
-import { DODGE_BOOST, HIT_DELAY_MS, dealsDamage, type HitLanded } from "@naruto/shared";
+import { DODGE_BOOST, HIT_DELAY_MS, dealsDamage, type HitLanded, type Jutsu } from "@naruto/shared";
 import { applyHit } from "./applyHit";
 import type { Player } from "./Player";
 import type { CastSuccess } from "./types";
@@ -50,6 +50,13 @@ export class FlyingHits {
       });
     }
     return landed;
+  }
+
+  /** Attacks on their way to `target`, in landing order. */
+  flyingAt(target: Player): { jutsu: Jutsu; landsAt: number }[] {
+    return this.hits
+      .filter((hit) => hit.target === target)
+      .map(({ cast, landsAt }) => ({ jutsu: cast.jutsu, landsAt }));
   }
 
   /** Drop every hit from or at `player` (they left). */
