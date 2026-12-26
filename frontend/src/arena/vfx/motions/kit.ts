@@ -32,6 +32,8 @@ export interface MotionKit extends VfxContext {
   makeProjectile(vfx: VfxDef, facing: 1 | -1): Container;
   /** Fly one projectile from `from` to `to` (with its trail); resolves when it lands. */
   flyTo(vfx: VfxDef, facing: 1 | -1, from: Point, to: Point, size?: number): Promise<void>;
+  /** A puff of white smoke (a clone appearing or vanishing). */
+  poof(at: Point): void;
   /** An expanding, fading ring at `at` (runs on its own; nothing waits for it). */
   ring(at: Point, color: number, radius: number, ms: number): void;
 }
@@ -142,6 +144,18 @@ export function createMotionKit(ctx: VfxContext, texture: (artKey: string) => Te
         easeInQuad,
       );
       shot.destroy();
+    },
+
+    poof(at) {
+      ctx.particles.emit({
+        ...at,
+        count: 16,
+        color: [0xffffff, 0xe4e4ea, 0xc8c8d2],
+        speed: [30, 110],
+        life: [260, 480],
+        size: [1.6, 3.4],
+        gravity: -30,
+      });
     },
 
     ring(at, color, radius, ms) {

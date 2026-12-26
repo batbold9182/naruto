@@ -11,11 +11,12 @@ describe("resolveVfx", () => {
     expect(resolveVfx("kunai_throw")).toMatchObject({ motion: "projectile", shape: "kunai", artKey: "kunai" });
     expect(resolveVfx("shuriken_barrage")).toMatchObject({ shape: "shuriken", spin: true, artKey: "shuriken" });
     expect(resolveVfx("rasengan")).toMatchObject({ motion: "rush" });
-    expect(resolveVfx("chidori")).toMatchObject({ motion: "rush", color: ELEMENT_COLORS.lightning });
-    expect(resolveVfx("raikiri").motion).toBe("rush");
+    expect(resolveVfx("chidori")).toMatchObject({ motion: "rush", trail: "chakra" });
+    expect(resolveVfx("raikiri")).toMatchObject({ motion: "rush", color: ELEMENT_COLORS.lightning });
+    expect(resolveVfx("chidori").color).not.toBe(ELEMENT_COLORS.lightning); // blue, so it isn't a copy of Raikiri
     expect(resolveVfx("sabaku_kyu")).toMatchObject({ motion: "ground", eruption: "sand" });
     expect(resolveVfx("sabaku_soso")).toMatchObject({ motion: "ground", eruption: "sand" });
-    expect(resolveVfx("tsuiga")).toMatchObject({ motion: "ground", eruption: "spikes" });
+    expect(resolveVfx("tsuiga")).toMatchObject({ motion: "ground", eruption: "dogs" });
     expect(resolveVfx("konoha_senpu")).toMatchObject({ motion: "whirlwind", impact: "streaks" });
     expect(resolveVfx("omote_renge")).toMatchObject({ motion: "lotus", impact: "dust" });
   });
@@ -25,7 +26,7 @@ describe("resolveVfx", () => {
     expect(resolveVfx("earth_wall")).toMatchObject({ motion: "guard", guard: "shield", element: "earth" });
     expect(resolveVfx("water_wall")).toMatchObject({ motion: "guard", guard: "shield", element: "water" });
     expect(resolveVfx("clone")).toMatchObject({ motion: "guard", guard: "decoy" });
-    expect(resolveVfx("kage_bunshin")).toMatchObject({ motion: "clone", guard: null }); // an attack
+    expect(resolveVfx("kage_bunshin")).toMatchObject({ motion: "clones", guard: null }); // an attack
   });
 
   it("each element has its own look", () => {
@@ -43,7 +44,7 @@ describe("resolveVfx", () => {
       impact: "flash",
       color: ELEMENT_COLORS.lightning,
     });
-    expect(resolveVfx("oka_shoten")).toMatchObject({ shape: "rock", trail: "dust", impact: "dust", spin: true });
+    expect(resolveVfx("oka_shoten")).toMatchObject({ motion: "shockwave", impact: "blossom", element: "earth" });
     expect(resolveVfx("rasengan")).toMatchObject({
       motion: "rush",
       shape: "spiral",
@@ -59,12 +60,13 @@ describe("resolveVfx", () => {
     expect(resolveVfx("raikiri").impact).toBe("arcs");
     expect(resolveVfx("shock_wave").impact).toBe("arcs");
     expect(resolveVfx("sabaku_soso")).toMatchObject({ impact: "implode", eruption: "sand" });
-    expect(resolveVfx("ranjishigami")).toMatchObject({ impact: "implode", color: 0xf2f2f2 });
+    expect(resolveVfx("ranjishigami")).toMatchObject({ motion: "hair", impact: "implode", color: 0xf2f2f2 });
     expect(resolveVfx("ice_storm")).toMatchObject({ motion: "volley", shape: "shard", impact: "frost" });
     expect(resolveVfx("fizzle").impact).toBe("steam");
     expect(resolveVfx("ryuka")).toMatchObject({ shape: "fireball", impact: "burst", scale: 1.3 });
     expect(resolveVfx("amaterasu")).toMatchObject({ shape: "fireball", color: 0x1a1020 });
-    expect(resolveVfx("tsukuyomi")).toMatchObject({ impact: "implode", color: 0xc4102c });
+    expect(resolveVfx("tsukuyomi")).toMatchObject({ motion: "genjutsu", impact: "implode", color: 0xc4102c });
+    expect(resolveVfx("gamayu_endan")).toMatchObject({ motion: "stream", impact: "burst" });
   });
 
   it("earth shakes harder than a kunai", () => {

@@ -1,4 +1,4 @@
-import { ALL_JUTSUS, HIT_DELAY_MS } from "@naruto/shared";
+import { ALL_JUTSUS, FUSED_JUTSUS, HIT_DELAY_MS, dealsDamage } from "@naruto/shared";
 import { Container } from "pixi.js";
 import { describe, expect, it } from "vitest";
 import type { Fighter } from "../pixi/Fighter";
@@ -18,6 +18,8 @@ function fakeFighter(tweens: Tweens, x: number, facing: 1 | -1, hold = () => () 
     facing,
     handPoint: () => ({ x: x + facing * 40, y: 150 }),
     center: () => ({ x, y: 170 }),
+    facePoint: () => ({ x: x + facing * 20, y: 130 }),
+    relax: () => {},
     hold,
     brace: () => {},
     attack: async () => {},
@@ -32,9 +34,10 @@ function fakeFighter(tweens: Tweens, x: number, facing: 1 | -1, hold = () => () 
 function setup() {
   const tweens = new Tweens();
   const layer = new Container();
+  const behind = new Container();
   const particles = { emit: () => {} } as unknown as Particles;
-  const player = new VfxPlayer({ layer, tweens, particles, shake: () => {}, flash: () => {}, calm: false });
-  return { tweens, layer, player };
+  const player = new VfxPlayer({ layer, behind, tweens, particles, shake: () => {}, flash: () => {}, calm: false });
+  return { tweens, layer, behind, player };
 }
 
 /** Cast `jutsuId` and return how long the motion took to reach the target. */
@@ -58,6 +61,24 @@ describe("VfxPlayer", () => {
     const ms = await timeToContact(id);
     expect(ms).toBeGreaterThanOrEqual(HIT_DELAY_MS);
     expect(ms).toBeLessThanOrEqual(HIT_DELAY_MS + 30); // a frame lost between tweens
+  });
+
+  it("every jutsu that does damage has an attack you can see coming", () => {
+    for (const jutsu of [...ALL_JUTSUS, ...FUSED_JUTSUS].filter(dealsDamage)) {
+      expect(MOTIONS[resolveVfx(jutsu.id).motion].contactMs, jutsu.id).toBeDefined();
+    }
+  });
+
+  it.each(attacks.map((j) => j.id))("%s leaves nothing behind when it's over", async (id) => {
+    const { tweens, layer, behind, player } = setup();
+    const target = fakeFighter(tweens, 540, -1);
+    const vfx = resolveVfx(id);
+    void player.cast(vfx, fakeFighter(tweens, 130, 1), target).then(() => player.impact(vfx, target));
+    for (let ms = 0; ms < 3000; ms += 20) {
+      tweens.update(20);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    expect([layer.children.length, behind.children.length, tweens.size]).toEqual([0, 0, 0]);
   });
 
   it("every attack leaves time to charge, so the target gets a warning", () => {

@@ -6,6 +6,8 @@ import type { Tweens } from "../tween";
 
 export interface VfxContext {
   layer: Container;
+  /** Behind the fighters, in front of the background. */
+  behind: Container;
   tweens: Tweens;
   particles: Particles;
   /** Screen shake (scene px, ms). */

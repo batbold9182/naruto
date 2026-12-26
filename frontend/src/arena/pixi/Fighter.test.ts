@@ -31,6 +31,14 @@ function setup(textures: FighterTextures, facing: 1 | -1 = 1) {
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
+describe("Fighter hands", () => {
+  it("charges at chest height, below the face", () => {
+    const { fighter } = setup(allPoses);
+    fighter.brace();
+    expect(fighter.handPoint().y).toBeGreaterThan(fighter.facePoint().y + 20);
+  });
+});
+
 describe("Fighter knockout", () => {
   it("lies flat on the ground if the art is already lying down", () => {
     const { tweens, fighter, body, pose } = setup(allPoses);
@@ -113,6 +121,17 @@ describe("Fighter dash", () => {
 });
 
 describe("Fighter leap and spin", () => {
+  it("back in place after a leap, it stands up again", async () => {
+    const { tweens, fighter, pose } = setup(allPoses);
+    void fighter.leap(40, 50, 100);
+    tweens.update(100);
+    await settle();
+    void fighter.leap(0, 20, 100);
+    tweens.update(100);
+    await settle();
+    expect([pose(), fighter.view.x]).toEqual(["idle", 100]);
+  });
+
   it("leaps in an arc in the jump pose and lands on the ground", async () => {
     const { tweens, fighter, pose } = setup(allPoses);
     void fighter.leap(150, 60, 100);
