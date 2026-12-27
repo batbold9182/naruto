@@ -43,7 +43,9 @@ npm run dev:frontend    # http://localhost:5173
 
 ### Controls
 
-Until webcam recognition is built, the keyboard is the controller:
+**Webcam:** run `npm run models:hands` once, then open Academy → Hand signs → Webcam and show the game your signs (about a minute and a half). After that they work in every fight.
+
+**Keyboard:** always works too:
 
 | Key | Sign  | Key | Sign   | Key | Sign   | Key | Sign |
 | --- | ----- | --- | ------ | --- | ------ | --- | ---- |

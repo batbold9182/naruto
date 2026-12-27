@@ -140,7 +140,8 @@ nothing. Shift and scale crops slightly at random in training, so an imperfect b
    lower learning rate. Keep the epoch with the best validation score.
 2. Augment: brightness, contrast, colour, blur, rotation up to 15°, small shifts and zoom.
 3. Horizontal flip: a mirrored sign is still the same sign with the hands swapped, so it should be safe. Confirm by
-   checking that no sign's mirror image looks like a different sign.
+   checking that no sign's mirror image looks like a different sign. It matters: with the hands swapped, the landmark
+   classifier drops from about 100% to 0% on rat, ox, tiger and dog.
 4. Balance the classes, so `none` doesn't dominate.
 5. Fix the random seed and save the settings with each run.
 

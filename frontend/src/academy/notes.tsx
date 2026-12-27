@@ -14,10 +14,15 @@ import {
   type Element,
   type Jutsu,
 } from "@naruto/shared";
-import type { ComponentType, ReactNode } from "react";
+import { Suspense, lazy, useState, type ComponentType, type ReactNode } from "react";
 import { KeyLegend } from "../components/KeyLegend";
+import { SignPicture } from "../components/SignPicture";
+import { handSigns } from "../services";
 import { elementRows, fusionRows, fusionShare, guardRows, signKeys } from "./facts";
 import type { LessonId } from "./lessons";
+
+/** Brings MediaPipe along, so it's loaded only when opened. */
+const HandPractice = lazy(() => import("./HandPractice"));
 
 const seconds = (ms: number) => `${ms / 1000} s`;
 
@@ -25,14 +30,15 @@ function ElementName({ element }: { element: Element }) {
   return <span className={`element ${element}`}>{element}</span>;
 }
 
-/** A jutsu's signs with their keys: Tiger 3 → Boar = */
-function Signs({ jutsu }: { jutsu: Jutsu }) {
+/** A jutsu's signs with their keys (Tiger 3 → Boar =), or with their pictures for the webcam. */
+function Signs({ jutsu, webcam = false }: { jutsu: Jutsu; webcam?: boolean }) {
   return (
     <span className="sign-keys">
       {signKeys(jutsu).map(({ sign, key }, i) => (
         <span key={i}>
           {i > 0 && " → "}
-          {sign} <kbd>{key}</kbd>
+          {webcam && <SignPicture sign={sign} />}
+          {sign} {!webcam && <kbd>{key}</kbd>}
         </span>
       ))}
     </span>
@@ -57,21 +63,40 @@ function Table({ head, children }: { head: readonly string[]; children: ReactNod
 }
 
 function SignsNote() {
+  // Back from a fight played with hand signs? Then open on the webcam side again.
+  const [webcam, setWebcam] = useState(() => handSigns.current.status === "on");
   const first = ["kunai_throw", "shuriken_barrage"].flatMap((id) => JUTSU_BY_ID.get(id) ?? []);
   return (
     <>
       <p>
-        Every jutsu is a short list of hand signs, made in the right order. Each sign has a key. The jutsu is cast on
-        its last sign. If you wait longer than {seconds(SEQUENCE_TIMEOUT_MS)} between two signs, you start again.
+        Every jutsu is a short list of hand signs, made in the right order. The jutsu is cast on its last sign. If you
+        wait longer than {seconds(SEQUENCE_TIMEOUT_MS)} between two signs, you start again.
       </p>
-      <KeyLegend />
+      <div className="lesson-tabs" role="group" aria-label="How do you play?">
+        <button type="button" className={webcam ? undefined : "selected"} onClick={() => setWebcam(false)}>
+          Keyboard
+        </button>
+        <button type="button" className={webcam ? "selected" : undefined} onClick={() => setWebcam(true)}>
+          Webcam
+        </button>
+      </div>
+      {webcam ? (
+        <Suspense fallback={<p className="hint">Loading…</p>}>
+          <HandPractice />
+        </Suspense>
+      ) : (
+        <>
+          <p>Each sign has a key:</p>
+          <KeyLegend />
+        </>
+      )}
       <p>Every ninja knows these two:</p>
       <Table head={["Jutsu", "Signs", "Damage"]}>
         {first.map((j) => (
           <tr key={j.id}>
             <td>{j.name}</td>
             <td>
-              <Signs jutsu={j} />
+              <Signs jutsu={j} webcam={webcam} />
             </td>
             <td>{j.power}</td>
           </tr>

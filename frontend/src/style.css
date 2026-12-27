@@ -453,6 +453,104 @@ main.menu .screen-title {
   padding: 0 5px;
 }
 
+/* Pictures of the hand signs */
+.sign-picture {
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.keys .sign-picture {
+  max-width: 100%;
+  height: 64px;
+  margin-top: 6px;
+}
+.lesson .keys .sign-picture {
+  height: 110px;
+}
+.sign-keys .sign-picture {
+  display: inline-block;
+  width: 48px;
+  height: 48px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Webcam lesson */
+.hand-stage {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 14px;
+}
+@media (max-width: 640px) {
+  .hand-stage {
+    grid-template-columns: 1fr;
+  }
+}
+.hand-camera {
+  position: relative;
+  align-self: start;
+}
+.hand-camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1); /* mirrored, like the video */
+}
+.hand-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: center;
+  border: 2px solid #3d332d;
+  border-radius: 8px;
+}
+.hand-now.recording {
+  border-color: var(--ok);
+}
+.hand-now strong {
+  text-transform: capitalize;
+}
+.hand-now .sign-picture {
+  width: 100%;
+  height: 180px;
+}
+.hand-now .primary {
+  border-color: var(--accent);
+  background: #3a2b20;
+}
+.hand-note {
+  color: var(--accent);
+}
+.sign-cards {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.sign-cards button {
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  text-transform: capitalize;
+}
+.sign-cards .sign-picture {
+  width: 100%;
+  height: 72px;
+}
+.sign-cards .taught {
+  border-color: var(--ok);
+}
+.sign-cards .current {
+  border-color: var(--accent);
+  background: #3a2b20;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

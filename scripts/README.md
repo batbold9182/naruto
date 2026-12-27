@@ -30,6 +30,20 @@ python scripts/split-sprites.py frontend/public/art-private/_sheets/itachi-pain-
 
 The arena uses all six: `run` for attacks up close (Rasengan, Chidori…) and `jump` for Rock Lee's moves.
 
+## split-signs.py
+
+Cuts one picture with all 12 hand signs (a 4 × 3 grid) into a square picture per sign
+(`frontend/public/art-private/signs/<sign>.png`, git-ignored). The game shows them in the Academy and in fights.
+
+```
+python scripts/split-signs.py frontend/public/art-private/handsigns/12handsigns.jpg --bottom 0.853 --mirror
+```
+
+- `--bottom`: where each square ends, as a share of the cell's height. Leaves out a caption under the hands.
+- `--mirror`: flips each picture. Use it when the hands are seen from the front, because the player's camera is a mirror.
+- `--names`: the signs' order in the picture, if it isn't rat, ox, tiger, hare, dragon, snake, horse, ram, monkey, bird, dog, boar.
+- `--force`: overwrite existing files.
+
 ## split-backgrounds.py
 
 Splits a grid of arena backgrounds (panels separated by dark lines) into one background per panel
