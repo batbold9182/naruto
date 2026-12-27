@@ -4,6 +4,7 @@ import { BOT_PLAYER_ID, CHARACTER_BY_ID, type Character, type Stage } from "@nar
 import { Bot, type BotEvent } from "../ai/Bot";
 import { lookAt } from "../ai/view";
 import { FlyingHits } from "../game/FlyingHits";
+import { Goals } from "../game/Goals";
 import { Player } from "../game/Player";
 import type { CastSuccess } from "../game/types";
 import { CombatSync } from "./combatSync";
@@ -41,6 +42,10 @@ export class StoryBattle implements Room {
   private lastOpponentState = "";
   private readonly opponentCombat = new CombatSync(true);
   private finished = false;
+  /** Practice fights only. */
+  private readonly goals: Goals | null;
+  /** Who the human plays when they aren't borrowing a character. */
+  private ownCharacter: Character | null = null;
 
   constructor(
     readonly stage: Stage,
@@ -52,6 +57,7 @@ export class StoryBattle implements Room {
     this.tickMs = opts.tickMs ?? BATTLE_TICK_MS;
     this.opponent.useCharacter(opponentCharacter(stage), now);
     this.bot = new Bot(this.opponent, stage.ai, now, opts.rng);
+    this.goals = stage.goals ? new Goals(stage.goals, humanSocketId) : null;
   }
 
   get isFinished(): boolean {
@@ -61,9 +67,13 @@ export class StoryBattle implements Room {
   add(member: Member, now = Date.now()): void {
     if (member.socket.id !== this.humanSocketId) return;
     this.human = member;
-    member.player.reset(now);
+    this.ownCharacter = member.player.currentCharacter;
+    const borrowed = this.stage.playAs && CHARACTER_BY_ID.get(this.stage.playAs);
+    if (borrowed) member.player.useCharacter(borrowed, now);
+    else member.player.reset(now);
     member.lastSent = "";
     member.socket.emit("battleStarted", { stageId: this.stage.id, opponent: this.opponent.snapshot(now) });
+    this.sendGoals(member);
     this.sync(member, true);
   }
 
@@ -72,6 +82,7 @@ export class StoryBattle implements Room {
     this.human = null;
     this.hits.clear();
     this.stop();
+    if (this.stage.playAs && this.ownCharacter) member.player.useCharacter(this.ownCharacter);
   }
 
   sync(member: Member, force = false): void {
@@ -90,7 +101,7 @@ export class StoryBattle implements Room {
     const human = this.human;
     if (this.finished || !human) return;
 
-    this.applyOpponentCheats(human); // before anything that can take the opponent's HP (hits, burn)
+    this.keepStanding(human); // before anything that can take HP (hits, burn)
     this.landHits(human, now);
     if (this.finished) return;
 
@@ -114,9 +125,14 @@ export class StoryBattle implements Room {
     this.timer = undefined;
   }
 
-  /** Dev cheat: copy the human's "undying opponent" switch onto the opponent (it can change any time). */
-  private applyOpponentCheats(human: Member): void {
-    this.opponent.setUndying(human.player.cheats.undyingOpponent);
+  /** With goals nobody can be knocked out. The dev cheat does the same for the opponent, and can change any time. */
+  private keepStanding(human: Member): void {
+    human.player.setUndying(this.goals !== null);
+    this.opponent.setUndying(this.goals !== null || human.player.cheats.undyingOpponent);
+  }
+
+  private sendGoals(human: Member): void {
+    if (this.goals) human.socket.emit("goalProgress", { done: [...this.goals.done] });
   }
 
   private handleBotEvent(human: Member, event: BotEvent, now: number): void {
@@ -148,6 +164,7 @@ export class StoryBattle implements Room {
     const landed = this.hits.land(now);
     if (landed.length === 0) return;
     for (const hit of landed) human.socket.emit("hitLanded", hit);
+    if (this.goals?.add(landed)) this.sendGoals(human);
     this.pushOpponentState(true, now);
     syncMember(human, true, now);
     this.checkEnd(now);
@@ -169,7 +186,7 @@ export class StoryBattle implements Room {
     if (this.finished || !human) return;
     const humanDown = human.player.snapshot(now).hp <= 0;
     const opponentDown = this.opponent.snapshot(now).hp <= 0;
-    if (opponentDown) this.finish(human, true);
+    if (opponentDown || this.goals?.complete) this.finish(human, true);
     else if (humanDown) this.finish(human, false);
   }
 

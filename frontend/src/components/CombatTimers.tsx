@@ -2,6 +2,7 @@
 // incoming); the final look comes with the Figma design.
 import { FUSION_WINDOW_MS, HIT_DELAY_MS, JUTSU_BY_ID, fusionOptions } from "@naruto/shared";
 import type { GuardView } from "../game/combatView";
+import { activeCharacter } from "../game/activeCharacter";
 import { useGame } from "../store/gameStore";
 import { useTimeLeft } from "./useTimeLeft";
 
@@ -51,7 +52,7 @@ export function OpponentGuards() {
 export function CombatTimers() {
   const { guards, fusion, boosted } = useGame((s) => s.combat);
   const incoming = useGame((s) => s.incoming);
-  const character = useGame((s) => s.character);
+  const character = useGame(activeCharacter);
   const first = fusion && JUTSU_BY_ID.get(fusion.jutsuId);
   const options = character && first ? fusionOptions(character, first) : [];
 

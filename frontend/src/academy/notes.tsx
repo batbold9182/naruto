@@ -11,39 +11,19 @@ import {
   computeDamage,
   signatureJutsusOf,
   stageUnlockingCharacter,
-  type Element,
-  type Jutsu,
 } from "@naruto/shared";
 import { Suspense, lazy, useState, type ComponentType, type ReactNode } from "react";
+import { ElementName } from "../components/ElementName";
+import { JutsuSigns } from "../components/JutsuSigns";
 import { KeyLegend } from "../components/KeyLegend";
-import { SignPicture } from "../components/SignPicture";
 import { handSigns } from "../services";
-import { elementRows, fusionRows, fusionShare, guardRows, signKeys } from "./facts";
+import { elementRows, fusionRows, fusionShare, guardRows } from "./facts";
 import type { LessonId } from "./lessons";
 
 /** Brings MediaPipe along, so it's loaded only when opened. */
 const HandPractice = lazy(() => import("./HandPractice"));
 
 const seconds = (ms: number) => `${ms / 1000} s`;
-
-function ElementName({ element }: { element: Element }) {
-  return <span className={`element ${element}`}>{element}</span>;
-}
-
-/** A jutsu's signs with their keys (Tiger 3 → Boar =), or with their pictures for the webcam. */
-function Signs({ jutsu, webcam = false }: { jutsu: Jutsu; webcam?: boolean }) {
-  return (
-    <span className="sign-keys">
-      {signKeys(jutsu).map(({ sign, key }, i) => (
-        <span key={i}>
-          {i > 0 && " → "}
-          {webcam && <SignPicture sign={sign} />}
-          {sign} {!webcam && <kbd>{key}</kbd>}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 function Table({ head, children }: { head: readonly string[]; children: ReactNode }) {
   return (
@@ -96,7 +76,7 @@ function SignsNote() {
           <tr key={j.id}>
             <td>{j.name}</td>
             <td>
-              <Signs jutsu={j} webcam={webcam} />
+              <JutsuSigns jutsu={j} webcam={webcam} />
             </td>
             <td>{j.power}</td>
           </tr>
@@ -144,7 +124,7 @@ function GuardsNote() {
           <tr key={jutsu.id}>
             <td>{jutsu.name}</td>
             <td>
-              <Signs jutsu={jutsu} />
+              <JutsuSigns jutsu={jutsu} />
             </td>
             <td>{stops}</td>
             <td>{lasts} s</td>
@@ -172,7 +152,8 @@ function ElementsNote() {
     <>
       <p>
         Each element beats one other. An attack that beats the element of your opponent&apos;s{" "}
-        <strong>last attack</strong> does {COUNTER_MULTIPLIER}× damage.
+        <strong>last attack</strong> does {COUNTER_MULTIPLIER}× damage. In a fight you can see it under their chakra
+        bar.
       </p>
       <p className="wheel">
         {elementRows().map(({ element }) => (

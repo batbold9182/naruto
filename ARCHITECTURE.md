@@ -32,26 +32,26 @@ Every player connects into the **lobby** (`rooms/Lobby.ts`), where nobody can be
 
 ### `shared/src`
 
-| Path                       | What                                                                                                                                                                 |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`                 | Public API — re-exports everything below                                                                                                                             |
-| `config.ts`                | Constants: sign interval, sequence timeout, fusion window, KO time, `HIT_DELAY_MS` (ms); `COUNTER_MULTIPLIER`, `DODGE_BOOST`                                         |
-| `types.ts`                 | `Jutsu` (incl. optional `guard` and `burn`), `Character`, `Fusion`, story types (`Chapter`, `Stage`, `StageAi`, …)                                                   |
-| `data/signs.ts`            | The 12 signs, romaji, keyboard keys, `isSign`                                                                                                                        |
-| `data/elements.ts`         | Elements, romaji, counter cycle table                                                                                                                                |
-| `data/fusions.ts`          | Which element pairs fuse into what                                                                                                                                   |
-| `data/jutsus/default.ts`   | Jutsus everyone has: kunai, shuriken, Substitution                                                                                                                   |
-| `data/jutsus/common.ts`    | Jutsus anyone with the right nature can use (walls and Clone have a `guard`)                                                                                         |
-| `data/jutsus/fused.ts`     | Fusion results (no signs)                                                                                                                                            |
-| `data/characters/<id>.ts`  | One character: stats + signature jutsus (`genin.ts` is the starter, basics only)                                                                                     |
-| `data/characters/index.ts` | Character list (select-screen order) and `STARTER_CHARACTER_IDS`                                                                                                     |
-| `data/story/chapterN.ts`   | One chapter: stages with opponent, AI difficulty, dialogue, requirements, rewards                                                                                    |
-| `data/story/academy.ts`    | `ACADEMY`: the Academy's practice fights. Stages like any other, but not in `STAGES`: always open, no rewards, not counted as progress                               |
-| `data/story/index.ts`      | `CHAPTERS`, `STAGES` (story only), `STAGE_BY_ID` (story and Academy)                                                                                                 |
-| `data/index.ts`            | Registry: `CHARACTERS`, `CHARACTER_BY_ID`, `CASTABLE_JUTSUS`, `ALL_JUTSUS`, `JUTSU_BY_ID`                                                                            |
-| `rules/`                   | Pure logic: `matchJutsu`, `canUseJutsu`, `findFusion`, `fusionOptions`, `fusionChakra`/`secondCastCost`, `beats`, `computeDamage`, `dealsDamage`, story/unlock rules |
-| `protocol/events.ts`       | Socket event types, `PlayerSnapshot`, `HitLanded`, `CombatState`, `DevCheats`, `BOT_PLAYER_ID`                                                                       |
-| `data/*.test.ts`           | **Data integrity checks** (jutsus per character, story stages, unlocks) — run after every content change                                                             |
+| Path                       | What                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`                 | Public API — re-exports everything below                                                                                                                                        |
+| `config.ts`                | Constants: sign interval, sequence timeout, fusion window, KO time, `HIT_DELAY_MS` (ms); `COUNTER_MULTIPLIER`, `DODGE_BOOST`                                                    |
+| `types.ts`                 | `Jutsu` (incl. optional `guard` and `burn`), `Character`, `Fusion`, story types (`Chapter`, `Stage`, `StageAi`, `Goal`, …)                                                      |
+| `data/signs.ts`            | The 12 signs, romaji, keyboard keys, `isSign`                                                                                                                                   |
+| `data/elements.ts`         | Elements, romaji, counter cycle table                                                                                                                                           |
+| `data/fusions.ts`          | Which element pairs fuse into what                                                                                                                                              |
+| `data/jutsus/default.ts`   | Jutsus everyone has: kunai, shuriken, Substitution                                                                                                                              |
+| `data/jutsus/common.ts`    | Jutsus anyone with the right nature can use (walls and Clone have a `guard`)                                                                                                    |
+| `data/jutsus/fused.ts`     | Fusion results (no signs)                                                                                                                                                       |
+| `data/characters/<id>.ts`  | One character: stats + signature jutsus (`genin.ts` is the starter, basics only)                                                                                                |
+| `data/characters/index.ts` | Character list (select-screen order) and `STARTER_CHARACTER_IDS`                                                                                                                |
+| `data/story/chapterN.ts`   | One chapter: stages with opponent, AI difficulty, dialogue, requirements, rewards                                                                                               |
+| `data/story/academy.ts`    | `ACADEMY`: the Academy's practice fights. Stages like any other, but not in `STAGES`: always open, no rewards, not counted as progress. Each has goals                          |
+| `data/story/index.ts`      | `CHAPTERS`, `STAGES` (story only), `STAGE_BY_ID` (story and Academy)                                                                                                            |
+| `data/index.ts`            | Registry: `CHARACTERS`, `CHARACTER_BY_ID`, `CASTABLE_JUTSUS`, `ALL_JUTSUS`, `JUTSU_BY_ID`                                                                                       |
+| `rules/`                   | Pure logic: `matchJutsu`, `canUseJutsu`, `findFusion`, `fusionOptions`, `fusionChakra`/`secondCastCost`, `beats`/`beatenBy`, `computeDamage`, `dealsDamage`, story/unlock rules |
+| `protocol/events.ts`       | Socket event types, `PlayerSnapshot`, `HitLanded`, `CombatState`, `DevCheats`, `BOT_PLAYER_ID`                                                                                  |
+| `data/*.test.ts`           | **Data integrity checks** (jutsus per character, story stages, unlocks) — run after every content change                                                                        |
 
 ### `server/src`
 
@@ -70,6 +70,7 @@ Every player connects into the **lobby** (`rooms/Lobby.ts`), where nobody can be
 | `game/applyHit.ts`                 | Apply a jutsu to a target: `computeDamage` (counter), dodge boost, then guards, then HP                                           |
 | `game/Guards.ts`                   | Active guards: dodge, decoy, shield                                                                                               |
 | `game/FlyingHits.ts`               | Attacks in the air: launched by a cast, landed 0.8 s later through `applyHit`                                                     |
+| `game/Goals.ts`                    | Counts a practice fight's goals from the hits that landed                                                                         |
 | `ai/Bot.ts`                        | The computer opponent: weaves signs, times its casts, reacts to attacks                                                           |
 | `ai/choose.ts`                     | Pure: which jutsu or fusion pair is worth most (`scoreJutsu`, `chooseJutsu`, `chooseFusion`)                                      |
 | `ai/read.ts`                       | Pure: predicts the player's attack and picks a guard (`predictAttack`, `chooseGuard`)                                             |
@@ -78,7 +79,7 @@ Every player connects into the **lobby** (`rooms/Lobby.ts`), where nobody can be
 | `rooms/Room.ts`                    | `Room` interface (`add`, `remove`, `sync`, `onCast`), `Member`, `moveMember`, `syncMember`                                        |
 | `rooms/Lobby.ts`                   | Where players wait between fights: nobody gets hit                                                                                |
 | `rooms/DojoRoom.ts`                | Free-for-all: casts fly at every other member, regen sync tick                                                                    |
-| `rooms/StoryBattle.ts`             | One human vs a `Bot`: ticks the bot, applies hits both ways, ends at 0 HP                                                         |
+| `rooms/StoryBattle.ts`             | One human vs a `Bot`: ticks the bot, applies hits both ways, ends at 0 HP or when the goals are done                              |
 | `rooms/combatSync.ts`              | Sends `combatState` (cooldowns, guards, fusion window) when one of them changes                                                   |
 | `balance/`                         | `npm run balance`: simulated fights for every stage (`simulate.ts`, `run.ts`)                                                     |
 | `dev/cheats.ts`                    | God mode, free chakra, … Only on a server started with `--cheats`, never in production                                            |
@@ -97,12 +98,13 @@ Every player connects into the **lobby** (`rooms/Lobby.ts`), where nobody can be
 | `net/dojoLifecycle.ts`                            | Opening the Dojo screen → `enterDojo`; closing it → `leaveDojo`                                                                                                                                                                                                                                        |
 | `net/battleLifecycle.ts`                          | The countdown ends → `startBattle`; leaving the battle screen → `leaveBattle`                                                                                                                                                                                                                          |
 | `game/commands.ts`                                | Player actions → store + socket (select character, make a sign)                                                                                                                                                                                                                                        |
+| `game/activeCharacter.ts`                         | Who you play right now: the character a practice fight lends you, else your pick. Use it instead of `state.character` for anything in a fight                                                                                                                                                          |
 | `game/storyCommands.ts`                           | Story navigation (open screens, start stage, finish dialogue/battle)                                                                                                                                                                                                                                   |
 | `game/storyFlow.ts`                               | Pure: which screen comes next                                                                                                                                                                                                                                                                          |
 | `game/combatView.ts`                              | Pure: `combatState` (time left) → end times on the client's own clock                                                                                                                                                                                                                                  |
 | `game/sequence.ts`, `game/messages.ts`            | Pure helpers: sign-sequence rules, log-line text                                                                                                                                                                                                                                                       |
-| `story/progressStorage.ts`                        | Cleared stages in `localStorage` (swap for the database later)                                                                                                                                                                                                                                         |
-| `academy/`                                        | The Academy's lessons: `lessons.ts` (order, practice fight), `facts.ts` (pure: what they teach, read from the game data), `notes.tsx` (their text)                                                                                                                                                     |
+| `story/progressStorage.ts`                        | Cleared stages and read Academy lessons in `localStorage` (swap for the database later)                                                                                                                                                                                                                |
+| `academy/`                                        | The Academy's lessons: `lessons.ts` (order, practice fight), `facts.ts` (pure: what they teach, read from the game data), `notes.tsx` (their text), `GoalList.tsx` (a practice fight's goals)                                                                                                          |
 | `input/SignSource.ts`                             | Interface for anything that produces signs                                                                                                                                                                                                                                                             |
 | `input/keyboard.ts`                               | Keyboard sign source                                                                                                                                                                                                                                                                                   |
 | `input/shortcuts.ts`                              | Esc → camera                                                                                                                                                                                                                                                                                           |
@@ -193,7 +195,7 @@ damage = power × (counter ? COUNTER_MULTIPLIER : 1)      shared/rules/damage.ts
        × (boosted ? DODGE_BOOST : 1), then guards absorb   server/game/applyHit.ts, Guards.ts
 ```
 
-- **Counter** — the attack's element beats the element the target used **last** (Fire after the target used Wind). ×1.5. Fusions don't get it, they hit hard enough.
+- **Counter** — the attack's element beats the element the target used **last** (Fire after the target used Wind). ×1.5. Fusions don't get it, they hit hard enough. `PlayerSnapshot.lastElement` carries it to the client, which shows it for both fighters (`LastElement`).
 - **Fusion** — cast two jutsus whose elements fuse (`data/fusions.ts`), and the second one becomes the fused jutsu (`resolveFusion`).
   - **Time:** the second jutsu's **first sign** must come within `FUSION_WINDOW_MS` (1.5 s) of the first cast. Finishing it may take longer, so slower webcam players can fuse too.
   - **Cost:** both casts together take 70–85% of max chakra (`fusionChakra`), so the second one costs the rest (`secondCastCost`). With too little chakra it's cast normally (`tooLittleToFuse`).
@@ -201,6 +203,7 @@ damage = power × (counter ? COUNTER_MULTIPLIER : 1)      shared/rules/damage.ts
 - **Guard** — casting a jutsu with `guard` puts it up in `player.guards` (`game/Guards.ts`): a `dodge` (Substitution: one hit misses, next attack × `DODGE_BOOST`), a `decoy` (Clone: one hit, up to `absorbs`) or a `shield` (walls: up to `absorbs` in total). The dodge has its own slot and is used first; between the others, a weaker one never replaces a stronger one. Guards don't change `lastElement` (what counters work against). `PlayerSnapshot.guards` lists the ones that are up.
 - **Burn** — a jutsu with `burn` (Amaterasu) adds its first second to the hit, so counters and guards apply to it; unless the target dodged, the rest ticks in `Resources.tick` at the plain rate. A new burn replaces the old one, and a KO puts it out. `StoryBattle.tick` checks for the end, so a burn can win between hits. `PlayerSnapshot.burning` makes the arena draw flames.
 - **Flight** — an attack lands `HIT_DELAY_MS` (0.8 s) after the cast. `game/FlyingHits.ts` holds the attacks in the air; counters and guards are worked out on landing, so a guard cast mid-flight works. A knocked-out caster's attacks are lost (the first hit to land wins), and leaving or ending the fight drops them.
+- **Practice fights** — a stage with `goals` (the Academy) is won when every goal is done, and nobody can be knocked out before that. `game/Goals.ts` counts them from the same `hitLanded` events the client gets (your hit, a counter, a dodge, a block), and `goalProgress` sends the count. `playAs` lends the player a character for that fight: `StoryBattle` gives their own back when they leave.
 - `game/applyHit.ts` is the single place a hit is applied, called by `FlyingHits` for both `DojoRoom` and `StoryBattle`, so both modes follow the same rules.
 
 ## Characters and unlocks
@@ -221,7 +224,7 @@ damage = power × (counter ? COUNTER_MULTIPLIER : 1)      shared/rules/damage.ts
 - **Fusing** (chance `fuses`): plans two jutsus that fuse (`chooseFusion`) and casts the second within the window.
 - **Weaving** (`ai/Bot.ts`): one sign per `signMs`; each sign has `mistakeChance` to fumble (wrong sign → abandons the jutsu). It pauses before a cast and rests after it, so the player has time to react.
 - **Balance tool:** `npm run balance [fights]` (`server/src/balance/`) plays every stage with the real `StoryBattle` on a made-up clock; the player is a second `Bot` with the `"human"` pace, as 4 kinds of player (keyboard or webcam, only attacking or also guarding). Fixed seeds: only a change to the game changes the result.
-- All difficulty lives in each stage's `ai` block; `passive: true` (the dummy) never acts.
+- All difficulty lives in each stage's `ai` block; `passive: true` (the dummy) never acts, and with a `script` it casts those jutsus in turn instead of choosing.
 
 ## Life of a sign
 
@@ -297,7 +300,7 @@ webcam.ts ─► handTracker (MediaPipe) ─► toHands ─► SignRecognizer: t
 
 **Add a story stage** — add it to a chapter in `shared/src/data/story/`: `opponent` (optional `maxHp` for this stage only), `ai` difficulty (`signMs`, `mistakeChance`, `smartness`, optional `reads` and `fuses`), `dialogue.before/after`, `requires` (earlier stage ids), optional `rewards`. `story.test.ts` checks references, ordering and ranges. Check the difficulty with `npm run balance`.
 
-**Add an Academy lesson** — a `LessonId` and an entry in `frontend/src/academy/lessons.ts`, and its text in `NOTES` (`notes.tsx`). Take numbers and tables from the game data through `facts.ts`, so the lesson can't contradict the rules. For a practice fight, add a stage to `ACADEMY` (`shared/src/data/story/academy.ts`) and put its id in the lesson's `practice`; a test checks that every one belongs to a lesson.
+**Add an Academy lesson** — a lesson gets its ✓ when its practice fight is won or, without one, when it's read to the end (`isLessonDone`). To add one: a `LessonId` and an entry in `frontend/src/academy/lessons.ts`, and its text in `NOTES` (`notes.tsx`). Take numbers and tables from the game data through `facts.ts`, so the lesson can't contradict the rules. For a practice fight, add a stage to `ACADEMY` (`shared/src/data/story/academy.ts`) with `goals`, and put its id in the lesson's `practice`; tests check that every one belongs to a lesson and that the player can cast the jutsus it shows.
 
 **Add a chapter** — create `data/story/chapterN.ts` and add it to `CHAPTERS` in `data/story/index.ts`.
 

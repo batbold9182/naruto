@@ -2,6 +2,7 @@
 // React components read only the slice they render (so a chakra tick re-renders only the chakra bar).
 import type { Character, PlayerSnapshot, Sign } from "@naruto/shared";
 import { useStore } from "zustand";
+import type { LessonId } from "../academy/lessons";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { MAX_EFFECTS, type ArenaEffect, type NewArenaEffect } from "../arena/effects";
 import { NO_COMBAT, type CombatView, type GuardView } from "../game/combatView";
@@ -44,6 +45,8 @@ export interface GameState {
   battlePhase: BattlePhase;
   /** Story stage ids the player has cleared (saved in the browser). */
   clearedStages: readonly string[];
+  /** Academy lessons the player has read to the end (saved in the browser). */
+  readLessons: readonly LessonId[];
   /** Story battle: the computer opponent's HP/chakra (null until the server starts the battle). */
   opponent: PlayerSnapshot | null;
   /** Story battle: signs the opponent is weaving right now. */
@@ -57,6 +60,8 @@ export interface GameState {
   opponentGuards: readonly GuardView[];
   /** Story battle: the opponent's latest attack, while it's in the air. */
   incoming: { jutsuId: string; endsAt: number } | null;
+  /** Practice fight: how often each goal is done (empty in other fights). */
+  goalsDone: readonly number[];
 }
 
 export interface GameActions {
@@ -79,6 +84,9 @@ export interface GameActions {
   setClearedStages(stageIds: readonly string[]): void;
   /** Marks a stage cleared (no-op if it already is). */
   clearStage(stageId: string): void;
+  setReadLessons(lessonIds: readonly LessonId[]): void;
+  /** Marks a lesson read (no-op if it already is). */
+  readLesson(lessonId: LessonId): void;
   /** A story battle started (or ended, with null): reset opponent state. */
   setOpponent(opponent: PlayerSnapshot | null): void;
   addOpponentSign(sign: Sign, now: number): void;
@@ -87,6 +95,7 @@ export interface GameActions {
   setCombat(combat: CombatView): void;
   setOpponentGuards(guards: readonly GuardView[]): void;
   setIncoming(incoming: GameState["incoming"]): void;
+  setGoalsDone(done: readonly number[]): void;
   addEffect(effect: NewArenaEffect): void;
   removeEffect(id: number): void;
 }
@@ -113,6 +122,7 @@ export function createGameStore(): GameStoreApi {
     screen: { name: "menu" },
     battlePhase: "countdown",
     clearedStages: [],
+    readLessons: [],
     opponent: null,
     opponentSequence: [],
     opponentLastSignAt: 0,
@@ -120,6 +130,7 @@ export function createGameStore(): GameStoreApi {
     combat: NO_COMBAT,
     opponentGuards: [],
     incoming: null,
+    goalsDone: [],
 
     setOnline: (online) => set({ online }),
     setIdentity: (playerId, serverId) => set({ playerId, serverId }),
@@ -143,6 +154,10 @@ export function createGameStore(): GameStoreApi {
     clearStage: (stageId) => {
       if (!get().clearedStages.includes(stageId)) set((s) => ({ clearedStages: [...s.clearedStages, stageId] }));
     },
+    setReadLessons: (readLessons) => set({ readLessons }),
+    readLesson: (lessonId) => {
+      if (!get().readLessons.includes(lessonId)) set((s) => ({ readLessons: [...s.readLessons, lessonId] }));
+    },
     setOpponent: (opponent) =>
       set((s) => ({
         opponent,
@@ -158,6 +173,7 @@ export function createGameStore(): GameStoreApi {
     setCombat: (combat) => set({ combat }),
     setOpponentGuards: (opponentGuards) => set({ opponentGuards }),
     setIncoming: (incoming) => set({ incoming }),
+    setGoalsDone: (goalsDone) => set({ goalsDone }),
     addEffect: (effect) =>
       set((s) => ({ effects: [...s.effects, { ...effect, id: nextEffectId++ }].slice(-MAX_EFFECTS) })),
     removeEffect: (id) => set((s) => ({ effects: s.effects.filter((e) => e.id !== id) })),

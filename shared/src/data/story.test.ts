@@ -10,6 +10,8 @@ import {
   STAGE_BY_ID,
   SIGNS,
   STARTER_CHARACTER_IDS,
+  JUTSU_BY_ID,
+  canUseJutsu,
   clearedStoryStages,
   isAcademyStage,
   isCharacterUnlocked,
@@ -138,6 +140,47 @@ describe("academy", () => {
     }
     expect(isAcademyStage("ch1-1")).toBe(false);
     expect(clearedStoryStages([ACADEMY.stages[0]!.id, "ch1-1"])).toBe(1);
+  });
+});
+
+describe("practice fights", () => {
+  const starter = CHARACTER_BY_ID.get(STARTER_CHARACTER_IDS[0]!)!;
+
+  it("every one has goals with a text and a number", () => {
+    for (const { id, goals } of ACADEMY.stages) {
+      expect(goals?.length, id).toBeGreaterThan(0);
+      for (const goal of goals!) {
+        expect(goal.text.trim(), id).not.toBe("");
+        expect(goal.times, id).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("the player can cast every jutsu a goal shows, as the starter or the character it lends", () => {
+    for (const { id, playAs, goals } of ACADEMY.stages) {
+      const player = playAs ? CHARACTER_BY_ID.get(playAs) : starter;
+      expect(player, id).toBeDefined();
+      for (const jutsuId of goals!.flatMap((g) => g.show)) {
+        const jutsu = JUTSU_BY_ID.get(jutsuId);
+        expect(jutsu?.signs.length, `${id}: ${jutsuId}`).toBeGreaterThan(0);
+        expect(canUseJutsu(player!, jutsu!), `${id}: ${jutsuId}`).toBe(true);
+      }
+    }
+  });
+
+  it("the opponent can cast every jutsu in its script", () => {
+    for (const { id, opponent, ai } of EVERY_STAGE) {
+      if (!ai.script) continue;
+      const character = opponent.kind === "character" ? CHARACTER_BY_ID.get(opponent.characterId) : undefined;
+      expect(character, id).toBeDefined();
+      for (const jutsuId of ai.script) expect(canUseJutsu(character!, JUTSU_BY_ID.get(jutsuId)!), jutsuId).toBe(true);
+    }
+  });
+
+  it("goals that need an attack have an opponent who attacks", () => {
+    for (const { id, goals, ai } of ACADEMY.stages) {
+      if (goals!.some((g) => g.on.kind !== "hit")) expect(ai.script?.length, id).toBeGreaterThan(0);
+    }
   });
 });
 

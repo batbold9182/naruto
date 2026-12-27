@@ -33,7 +33,7 @@ npm run dev:frontend    # http://localhost:5173
 
 | Mode        | What                                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------------------- |
-| **Academy** | For new players: signs, chakra, guards, elements, fusions and characters, with two practice fights       |
+| **Academy** | For new players: signs, chakra, guards, elements, fusions and characters, with four practice fights      |
 | **Story**   | Chapter 1: nine stages vs computer opponents (training dummy → Jiraiya). Beat a character to unlock them |
 | **Dojo**    | Free-for-all practice with everyone in the dojo                                                          |
 

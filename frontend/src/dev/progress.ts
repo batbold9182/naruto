@@ -9,4 +9,5 @@ export function unlockAll(store: GameStoreApi): void {
 
 export function resetProgress(store: GameStoreApi): void {
   store.getState().setClearedStages([]);
+  store.getState().setReadLessons([]);
 }

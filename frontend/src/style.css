@@ -447,10 +447,46 @@ main.menu .screen-title {
 .lesson h3 {
   margin: 10px 0 0;
 }
-.lesson kbd {
+.lesson kbd,
+.goals kbd {
   background: #0c0a09;
   border-radius: 3px;
   padding: 0 5px;
+}
+
+/* Practice fights */
+.practice {
+  margin: 18px 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #3d332d;
+  border-radius: 8px;
+}
+.practice h4 {
+  margin: 0;
+}
+.goals {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 10px;
+}
+.goals small {
+  display: block;
+  margin-top: 4px;
+}
+.goal-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.goals .done .goal-text {
+  color: var(--ok);
+}
+.last-element {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
 }
 
 /* Pictures of the hand signs */

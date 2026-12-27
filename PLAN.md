@@ -1,7 +1,7 @@
 # Plan
 
 What's next, what's done and what's parked. How things work is in ARCHITECTURE.md; this file is only the to-do list.
-Last checked against the code: 2026-12-26.
+Last checked against the code: 2026-12-27.
 
 Two topics have their own plan:
 
@@ -14,7 +14,7 @@ Two topics have their own plan:
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | ⬜ Play every stage by keyboard and by webcam, then update the docs                                                                                    | last box in [COMBAT_PLAN.md](COMBAT_PLAN.md)           |
 | ⬜ Fusion merge animation and name banner                                                                                                              | [Arena effects](#arena-effects)                        |
-| ⬜ Academy: guided goals, more practice fights, then the Training Ground                                                                               | [Academy](#academy)                                    |
+| ⬜ Academy: the Training Ground                                                                                                                        | [Academy](#academy)                                    |
 | ⬜ Image model, step B0: look at the data before training                                                                                              | [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md) |
 | ⬜ UI/UX redesign: designed in Figma first, then built                                                                                                 | `frontend/src/screens/`, `frontend/src/components/`    |
 | ⬜ Connect the database and save matches, then balance with real data                                                                                  | [Later](#later)                                        |     |
@@ -22,19 +22,19 @@ Two topics have their own plan:
 
 ## Done
 
-| What                   | Summary                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Combat rework          | Fusion, hits that land 0.8 s after the cast, guards, timers, balance tool, new HP, chakra and damage                                                                      |
-| Smarter bots           | They choose better, read the player and fuse on purpose, a bit more each stage                                                                                            |
-| Webcam recognition     | MediaPipe hand landmarks and a nearest-neighbor classifier. Players teach it their own signs in the Academy, then play with them. The keyboard always works               |
-| Lobby and bug fixes    | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
-| Dev tools              | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
-| Arena effects          | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
-| Academy (simple setup) | Six lessons read from the game data, two practice fights on their own background, open from the menu                                                                      |
-| Signature jutsus       | Every signature has its own look (table below)                                                                                                                            |
-| Characters             | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
-| Jutsu pools            | Kunai, shuriken and substitution for everyone, in `jutsus/default.ts`                                                                                                     |
-| CI                     | GitHub Actions on every pull request; `master` only accepts PRs whose checks pass                                                                                         |
+| What                | Summary                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Combat rework       | Fusion, hits that land 0.8 s after the cast, guards, timers, balance tool, new HP, chakra and damage                                                                      |
+| Smarter bots        | They choose better, read the player and fuse on purpose, a bit more each stage                                                                                            |
+| Webcam recognition  | MediaPipe hand landmarks and a nearest-neighbor classifier. Players teach it their own signs in the Academy, then play with them. The keyboard always works               |
+| Lobby and bug fixes | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
+| Dev tools           | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
+| Arena effects       | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
+| Academy             | Six lessons read from the game data, four practice fights with goals on their own background, borrowed characters for elements and fusion, open from the menu             |
+| Signature jutsus    | Every signature has its own look (table below)                                                                                                                            |
+| Characters          | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
+| Jutsu pools         | Kunai, shuriken and substitution for everyone, in `jutsus/default.ts`                                                                                                     |
+| CI                  | GitHub Actions on every pull request; `master` only accepts PRs whose checks pass                                                                                         |
 
 ## Arena effects
 
@@ -126,19 +126,19 @@ Per-character folders, a sign allocator script and data files with a schema are 
 
 A place for new players to learn the game. It is optional: the story is open from the start.
 
-| Lesson          | Teaches                                                                           | Practice                                              |
-| --------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Hand signs      | Signs and their keys, or by webcam: teach the game your hands. Kunai and Shuriken | ✅ Training dummy                                     |
-| HP and chakra   | HP, chakra, cooldowns, the 0.8 s before a hit                                     | ⬜                                                    |
-| Dodge and block | Every guard: signs, what it stops, who has it                                     | ✅ Slow Academy Ninja                                 |
-| Elements        | The counter wheel and the 1.5× bonus                                              | ⬜ Counter Lightning Spear with Wind Blade, as Naruto |
-| Fusion          | Every pair, its damage and who can make it                                        | ⬜ Mud Flow, as Sakura                                |
-| Characters      | Elements, HP, chakra, signatures, how to unlock                                   | ⬜                                                    |
+| Lesson          | Teaches                                                                           | Practice                                                           |
+| --------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Hand signs      | Signs and their keys, or by webcam: teach the game your hands. Kunai and Shuriken | ✅ Hit a dummy with Kunai (3×) and Shuriken (2×)                   |
+| HP and chakra   | HP, chakra, cooldowns, the 0.8 s before a hit                                     | None: ✓ once it's read                                             |
+| Dodge and block | Every guard: signs, what it stops, who has it                                     | ✅ Dodge 2 attacks and block 1, from a slow classmate              |
+| Elements        | The counter wheel and the 1.5× bonus                                              | ✅ Counter Kakashi's Lightning Spear with Wind Blade 2×, as Naruto |
+| Fusion          | Every pair, its damage and who can make it                                        | ✅ Hit a dummy with Mud Flow 2×, as Sakura                         |
+| Characters      | Elements, HP, chakra, signatures, how to unlock                                   | None: ✓ once it's read                                             |
 
-- ⬜ Show the opponent's last element in fights ("Last: Wind, weak to Fire"). Today you can't see what to counter.
+- ✅ The last element of both fighters in every fight ("Last attack: Wind, weak to Fire").
 - ⬜ A small water attack. No castable jutsu attacks with water, so "Water beats Fire" never adds damage; Water Wall does block twice as much fire. Not decided yet.
-- ⬜ Goals in practice fights ("dodge 2 attacks"), checked by the server, with an opponent that follows a script and no way to lose.
-- ⬜ Borrowed characters, for the element and fusion practice.
+- ✅ Goals in practice fights, checked by the server, with an opponent that follows a script and no way to lose.
+- ✅ Borrowed characters, for the element and fusion practice.
 - ⬜ Training Ground: sign drill, jutsu drill, defense drill, sparring.
 - ✅ Pictures of the 12 signs, in the lesson and in fights (`art-private/signs/`, cut with `scripts/split-signs.py`).
 - ⬜ Own or licensed sign pictures in `art/signs/` before the game goes public: `art-private/` stays on this computer, so other players would only see the names.

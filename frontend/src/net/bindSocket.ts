@@ -86,9 +86,11 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
     s().setOpponent(null); // clear the previous battle's trail
     s().setOpponentGuards([]);
     s().setIncoming(null);
+    s().setGoalsDone([]);
     s().setOpponent(opponent);
     s().addLog(`Fight! vs ${otherName()}`);
   });
+  socket.on("goalProgress", ({ done }) => s().setGoalsDone(done));
   socket.on("opponentState", (snapshot) => s().setOpponent(snapshot));
   socket.on("opponentSign", ({ sign }) => s().addOpponentSign(sign, now()));
   socket.on("battleRejected", ({ reason }) => s().addLog(`Couldn't start the battle: ${reason}`, "bad"));

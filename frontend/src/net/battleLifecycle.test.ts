@@ -73,6 +73,7 @@ describe("battleLifecycle", () => {
       knockedOut: false,
       burning: false,
       guards: [],
+      lastElement: null,
     });
     go({ name: "storyMap" });
     expect(emitted.map((e) => e.event)).toEqual(["startBattle", "leaveBattle"]);

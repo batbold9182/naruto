@@ -1,14 +1,17 @@
-import { STAGE_BY_ID } from "@naruto/shared";
+import { CHARACTER_BY_ID, STAGE_BY_ID } from "@naruto/shared";
 import { Suspense, lazy } from "react";
+import { GoalList } from "../academy/GoalList";
 import { CameraView } from "../components/CameraView";
 import { CombatTimers } from "../components/CombatTimers";
 import { EventLog } from "../components/EventLog";
 import { JutsuList } from "../components/JutsuList";
 import { KeyLegend } from "../components/KeyLegend";
+import { LastElement } from "../components/LastElement";
 import { OpponentPanel } from "../components/OpponentPanel";
 import { SignTrail } from "../components/SignTrail";
 import { ChakraBar, HpBar } from "../components/StatBars";
 import { story } from "../services";
+import { useGame } from "../store/gameStore";
 
 // Dev builds only (frontend/src/dev); null and left out of production builds.
 const DevBattlePanel = import.meta.env.DEV ? lazy(() => import("../dev/DevBattlePanel")) : null;
@@ -22,7 +25,10 @@ const PixiArena = lazy(() => import("../arena/pixi/PixiArena").then((m) => ({ de
  */
 export function BattleScreen({ stageId }: { stageId: string }) {
   const stage = STAGE_BY_ID.get(stageId);
+  const goalsDone = useGame((s) => s.goalsDone);
+  const lastElement = useGame((s) => s.snapshot?.lastElement);
   if (!stage) return null;
+  const borrowed = stage.playAs ? CHARACTER_BY_ID.get(stage.playAs) : undefined;
 
   return (
     <main className="battle">
@@ -43,12 +49,21 @@ export function BattleScreen({ stageId }: { stageId: string }) {
       </div>
 
       <aside className="panel">
+        {stage.goals && (
+          <section>
+            <h2>Goals</h2>
+            <GoalList goals={stage.goals} done={goalsDone} />
+            <p className="hint">You can&apos;t lose here.</p>
+          </section>
+        )}
         <OpponentPanel stage={stage} />
 
         <section>
           <h2>You</h2>
+          {borrowed && <strong>{borrowed.name}</strong>}
           <HpBar />
           <ChakraBar />
+          <LastElement element={lastElement} />
           <CombatTimers />
           <h2>Signs</h2>
           <SignTrail />

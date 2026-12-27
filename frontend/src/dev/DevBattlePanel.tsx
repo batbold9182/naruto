@@ -2,13 +2,14 @@
 import { jutsusFor } from "@naruto/shared";
 import { useMemo } from "react";
 import { story } from "../services";
+import { activeCharacter } from "../game/activeCharacter";
 import { useGame } from "../store/gameStore";
 import { DevCheats } from "./DevCheats";
 import { HandSignsPanel } from "./HandSignsPanel";
 import { HOTKEY_LABELS, devCaster } from "./tools";
 
 export default function DevBattlePanel() {
-  const character = useGame((s) => s.character);
+  const character = useGame(activeCharacter);
   const jutsus = useMemo(() => (character ? jutsusFor(character) : []), [character]);
 
   return (

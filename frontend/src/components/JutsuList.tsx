@@ -1,5 +1,6 @@
 import { SIGN_ROMAJI, jutsusFor, type Jutsu } from "@naruto/shared";
 import { useMemo } from "react";
+import { activeCharacter } from "../game/activeCharacter";
 import { useGame } from "../store/gameStore";
 import { useTimeLeft } from "./useTimeLeft";
 
@@ -30,7 +31,7 @@ function JutsuRow({ jutsu: j }: { jutsu: Jutsu }) {
 }
 
 export function JutsuList() {
-  const character = useGame((s) => s.character);
+  const character = useGame(activeCharacter);
   const jutsus = useMemo(() => (character ? jutsusFor(character) : []), [character]);
 
   if (!character) {

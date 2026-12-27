@@ -146,7 +146,9 @@ describe("progress", () => {
     const store = createGameStore();
     unlockAll(store);
     expect(store.getState().clearedStages).toEqual(STAGES.map((s) => s.id));
+    store.getState().readLesson("energy");
     resetProgress(store);
+    expect(store.getState().readLessons).toEqual([]);
     expect(store.getState().clearedStages).toEqual([]);
   });
 });

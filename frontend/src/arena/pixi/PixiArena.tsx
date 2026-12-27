@@ -3,12 +3,13 @@
 import { opponentMaxHp, opponentName, type Stage } from "@naruto/shared";
 import { useEffect, useRef } from "react";
 import { isSequenceExpired } from "../../game/sequence";
+import { activeCharacter } from "../../game/activeCharacter";
 import { gameStore, useGame } from "../../store/gameStore";
 import { ArenaScene, SCENE_HEIGHT, SCENE_WIDTH } from "./ArenaScene";
 
 export function PixiArena({ stage }: { stage: Stage }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const playerCharacterId = useGame((s) => s.character?.id ?? null);
+  const playerCharacterId = useGame((s) => activeCharacter(s)?.id ?? null);
 
   useEffect(() => {
     const host = hostRef.current;
