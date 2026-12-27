@@ -1,5 +1,6 @@
 // App-wide singletons that live outside React, and the function that wires them together.
 import type { Sign } from "@naruto/shared";
+import { HandSignInput } from "./camera/handSignInput";
 import { Webcam } from "./camera/webcam";
 import { createCommands } from "./game/commands";
 import { createStoryCommands } from "./game/storyCommands";
@@ -15,6 +16,8 @@ import { loadProgress, saveProgress } from "./story/progressStorage";
 
 export const socket = createSocket();
 export const webcam = new Webcam(gameStore);
+/** Hand signs from the webcam. Idle until the player has taught their signs in the Academy. */
+export const handSigns = new HandSignInput(webcam);
 export const commands = createCommands(gameStore, socket);
 export const story = createStoryCommands(gameStore);
 
@@ -43,8 +46,7 @@ export function startGame(): () => void {
     if (state.clearedStages !== prev.clearedStages) saveProgress(state.clearedStages);
   });
 
-  // The webcam hand-sign source is added by the dev tools for now (dev/index.ts).
-  const signSources = [createKeyboardSignSource()];
+  const signSources = [createKeyboardSignSource(), handSigns];
   const stopSources = signSources.map((src) => src.start(handleSign));
   const unbindShortcuts = bindShortcuts({
     toggleCamera: () => {

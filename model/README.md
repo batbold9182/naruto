@@ -42,11 +42,12 @@ both hands were found, a confusion table and the decision:
 The logic is plain TypeScript in `handtracking/src/` (`features.ts`, `knn.ts`, `evaluate.ts`, tested);
 the page is `frontend/handlab.html` + `frontend/src/dev/handlab/`. It isn't part of the production build.
 
-**Play with it (dev only).** In `npm run dev:frontend`, the game also reads hand signs from the webcam,
-using a KNN trained on the samples the Hand Lab saved in the same browser. The battle screen's dev panel
+**Play with it.** The game also reads hand signs from the webcam. Players teach it their own signs in the
+Academy (Hand signs → Webcam); until then it uses the samples the Hand Lab saved in the same browser (dev).
+Both train the same KNN. The battle screen's dev panel
 ("Dev: hand signs") has the on/off switch, the live guess and a hand preview; click **Reload samples** after
 recording more. The keyboard keeps working alongside. Code: `handtracking/src/recognizer.ts` and
-`frontend/src/camera/handSignInput.ts`; not part of the production build.
+`frontend/src/camera/handSignInput.ts`.
 
 ### Stage 0 results
 

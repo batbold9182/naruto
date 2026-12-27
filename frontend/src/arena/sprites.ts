@@ -33,6 +33,11 @@ export function backgroundCandidates(name = "dojo"): string[] {
   return [`${ART_PRIVATE}/backgrounds/${name}.png`, `${ART_PUBLIC}/backgrounds/${name}.png`];
 }
 
+/** Picture of a hand sign: private, then public. */
+export function signCandidates(sign: string): string[] {
+  return [`${ART_PRIVATE}/signs/${sign}.png`, `${ART_PUBLIC}/signs/${sign}.png`];
+}
+
 /** Optional effect image for a jutsu's art key (its `effect` field), e.g. fx/kunai.png. */
 export function fxCandidates(artKey: string): string[] {
   return [`${ART_PRIVATE}/fx/${artKey}.png`, `${ART_PUBLIC}/fx/${artKey}.png`];

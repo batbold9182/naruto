@@ -25,6 +25,8 @@ art-private/
     ruins.png       ←   picks one at random from BACKGROUNDS in src/arena/sprites.ts (leaf-village,
                         valley-falls, rain-village, ruins)
     academy.png     ← the Academy: its banner and practice fights (never picked at random)
+  signs/            ← how to hold your hands, one square picture per sign, shown in the Academy and in fights
+    tiger.png       ← rat, ox, tiger, hare, dragon, snake, horse, ram, monkey, bird, dog, boar
   fx/               ← optional effect images, named after the jutsu's `effect` key
     kunai.png       ← Kunai Throw
     shuriken.png    ← Shuriken Barrage (spins while flying)
