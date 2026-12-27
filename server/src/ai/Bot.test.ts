@@ -46,6 +46,21 @@ describe("Bot", () => {
     expect(times[cast + 1]).toEqual({ type: "sign", t: times[cast]!.t + perfect.signMs });
   });
 
+  it("with a script it casts those jutsus in turn, over and over", () => {
+    const script = ["kunai_throw", "shuriken_barrage"];
+    const bot = new Bot(botPlayer("genin"), { ...perfect, script }, 0, always(0.99));
+    const casts = run(bot, 15_000).flatMap((e) => (e.type === "cast" && e.result.ok ? e.jutsu.id : []));
+    expect(casts.length).toBeGreaterThanOrEqual(4);
+    expect(casts).toEqual(casts.map((_, i) => script[i % 2]));
+  });
+
+  it("waits for a scripted jutsu that isn't ready instead of skipping it", () => {
+    const player = botPlayer("genin");
+    const bot = new Bot(player, { ...perfect, script: ["clone", "kunai_throw"] }, 0, always(0));
+    const casts = run(bot, 9_000).flatMap((e) => (e.type === "cast" ? e.jutsu.id : []));
+    expect(casts).toEqual(["clone", "kunai_throw"]); // Clone needs 10 s
+  });
+
   it("a passive bot (dummy) never acts", () => {
     const bot = new Bot(botPlayer("naruto"), { ...perfect, passive: true }, 0, always(0));
     expect(run(bot, 10_000)).toEqual([]);

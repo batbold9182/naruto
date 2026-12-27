@@ -47,6 +47,7 @@ describe("gameStore: opponent", () => {
     knockedOut: false,
     burning: false,
     guards: [],
+    lastElement: null,
   };
 
   it("tracks the opponent's sign trail and expires it", () => {

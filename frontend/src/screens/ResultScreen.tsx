@@ -10,7 +10,9 @@ export function ResultScreen({ stageId, won }: { stageId: string; won: boolean }
 
   return (
     <main className="screen result">
-      <h2 className={`result-title ${won ? "won" : "lost"}`}>{won ? "Victory" : "Defeat"}</h2>
+      <h2 className={`result-title ${won ? "won" : "lost"}`}>
+        {stage.goals && won ? "Practice complete" : won ? "Victory" : "Defeat"}
+      </h2>
       <p className="screen-subtitle">{stage.title}</p>
       {unlocked && <p className="reward">Unlocked: {unlocked.name}</p>}
 

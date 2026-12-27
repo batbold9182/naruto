@@ -1,5 +1,6 @@
 // Dev only: cast a jutsu by id or by list position, through the normal sign path.
 import { JUTSU_BY_ID, type Jutsu } from "@naruto/shared";
+import { activeCharacter } from "../game/activeCharacter";
 import type { Commands } from "../game/commands";
 import type { GameStoreApi } from "../store/gameStore";
 import { canWeaveSigns } from "../store/screens";
@@ -19,7 +20,7 @@ export function createDevCaster(
 
   return {
     cast(which) {
-      const { character } = store.getState();
+      const character = activeCharacter(store.getState());
       const jutsu = typeof which === "number" ? jutsuAt(character, which) : JUTSU_BY_ID.get(which);
       if (!jutsu) {
         store.getState().addLog(`Dev: no jutsu ${JSON.stringify(which)}`, "bad");

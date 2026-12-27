@@ -1,4 +1,4 @@
-import type { Sign } from "../types";
+import type { Element, Sign } from "../types";
 
 /** playerId used for the computer opponent in story battles. */
 export const BOT_PLAYER_ID = "bot";
@@ -15,6 +15,8 @@ export interface PlayerSnapshot {
   burning: boolean;
   /** Jutsu ids of the guards that are up (a wall or Clone, and Substitution): the arena draws them. */
   guards: readonly string[];
+  /** Element of their last attack: what counters work against (null before the first one). */
+  lastElement: Element | null;
 }
 
 /**
@@ -130,6 +132,8 @@ export interface ServerToClientEvents {
   opponentState: (payload: PlayerSnapshot) => void;
   /** The computer opponent locked in a sign (so the player can read the attack coming). */
   opponentSign: (payload: { sign: Sign }) => void;
+  /** Practice fights: how often each of the stage's goals is done so far. Sent at the start and on every change. */
+  goalProgress: (payload: { done: readonly number[] }) => void;
   battleEnded: (payload: { stageId: string; won: boolean }) => void;
 
   // ---- Dev ----

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  ELEMENTS,
   CHARACTER_BY_ID,
   JUTSU_BY_ID,
   SIGN_KEYS,
   SIGN_ROMAJI,
   SIGNS,
   beats,
+  beatenBy,
   canUseJutsu,
   findFusion,
   isSign,
@@ -50,6 +52,14 @@ describe("elements", () => {
     expect(beats("water", "fire")).toBe(true);
     expect(beats("wind", "fire")).toBe(false);
     expect(beats("none", "fire")).toBe(false);
+  });
+
+  it('beatenBy: the element that counters it (nothing counters "none")', () => {
+    for (const element of ELEMENTS) {
+      const winner = beatenBy(element);
+      if (element === "none") expect(winner).toBeNull();
+      else expect(beats(winner!, element), element).toBe(true);
+    }
   });
 });
 

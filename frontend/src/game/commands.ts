@@ -10,6 +10,7 @@ import {
 } from "@naruto/shared";
 import type { GameSocket } from "../net/socket";
 import type { GameStoreApi } from "../store/gameStore";
+import { activeCharacter } from "./activeCharacter";
 import { nextSequence } from "./sequence";
 
 export type Emitter = Pick<GameSocket, "emit">;
@@ -43,7 +44,8 @@ export function createCommands(store: GameStoreApi, socket: Emitter): Commands {
     },
 
     makeSign(sign, now = performance.now()) {
-      const { character, snapshot, sequence, lastSignAt } = s();
+      const { snapshot, sequence, lastSignAt } = s();
+      const character = activeCharacter(s());
       if (!character) {
         s().addLog("Pick a character first", "bad");
         return;

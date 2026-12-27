@@ -85,6 +85,29 @@ export interface StageAi {
   fuses?: number;
   /** A dummy never attacks. */
   passive?: boolean;
+  /** Jutsu ids it casts in turn, over and over, instead of choosing (practice fights). */
+  script?: readonly string[];
+}
+
+/** What counts towards a goal. The server checks it on every hit that lands. */
+export type GoalEvent =
+  /** Your `jutsuId` hits (a fusion too). */
+  | { kind: "hit"; jutsuId: string }
+  /** Any attack of yours hits with the element bonus. */
+  | { kind: "counter" }
+  /** You dodge an attack. */
+  | { kind: "dodge" }
+  /** Your guard takes an attack, or part of it. */
+  | { kind: "block" };
+
+/** Something to do in a practice fight. */
+export interface Goal {
+  text: string;
+  /** How many times. */
+  times: number;
+  on: GoalEvent;
+  /** Jutsus (ids) that do it, in order: shown with their signs. */
+  show: readonly string[];
 }
 
 export interface DialogueLine {
@@ -108,6 +131,10 @@ export interface Stage {
   /** Stage ids that must be cleared first. */
   requires: readonly string[];
   rewards?: StageRewards;
+  /** Practice: the fight is won when every goal is done, and nobody can be knocked out. */
+  goals?: readonly Goal[];
+  /** Practice: the character (id) you borrow for this fight. Default: your own. */
+  playAs?: string;
   /** Arena background, a file name in backgrounds/ without .png. Default: a random one. */
   background?: string;
 }

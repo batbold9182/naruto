@@ -57,6 +57,17 @@ describe("story commands", () => {
     expect(screen()).toEqual({ name: "academy", lessonId: "elements" });
   });
 
+  it("finishing a lesson marks it as read and opens the next one; after the last one comes the story", () => {
+    story.finishLesson("energy");
+    expect(store.getState().readLessons).toEqual(["energy"]);
+    expect(screen()).toEqual({ name: "academy", lessonId: "guards" });
+    story.finishLesson("energy"); // reading it again changes nothing
+    expect(store.getState().readLessons).toEqual(["energy"]);
+    story.finishLesson(LESSONS.at(-1)!.id);
+    expect(store.getState().readLessons).toEqual(["energy", LESSONS.at(-1)!.id]);
+    expect(screen()).toEqual({ name: "storyMap" });
+  });
+
   it("leaving a stage goes back to where it was started: its lesson, or the story map", () => {
     const lesson = LESSONS.find((l) => l.practice === ACADEMY.stages.at(-1)!.id)!;
     story.leaveStage(lesson.practice!);

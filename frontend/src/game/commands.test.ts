@@ -9,6 +9,7 @@ import {
 } from "@naruto/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
+import { activeCharacter } from "./activeCharacter";
 import { createCommands, type Commands, type Emitter } from "./commands";
 
 const character = (id: string) => CHARACTER_BY_ID.get(id) as Character;
@@ -86,6 +87,7 @@ describe("makeSign", () => {
       knockedOut: true,
       burning: false,
       guards: [],
+      lastElement: null,
     });
     emitted = [];
     commands.makeSign("rat", 1000);
@@ -138,5 +140,31 @@ describe("character unlocks", () => {
     store.getState().setClearedStages([]);
     commands.selectCharacter(character("genin"));
     expect(store.getState().character?.id).toBe("genin");
+  });
+});
+
+describe("a borrowed character (practice fights)", () => {
+  const fight = (stageId: string) => store.getState().navigate({ name: "battle", stageId });
+
+  it("is who you play in that fight, and only there", () => {
+    store.getState().setCharacter(character("genin"));
+    expect(activeCharacter(store.getState())?.id).toBe("genin");
+    fight("academy-elements");
+    expect(activeCharacter(store.getState())?.id).toBe("naruto");
+    fight("academy-signs");
+    expect(activeCharacter(store.getState())?.id).toBe("genin");
+    store.getState().navigate({ name: "academy", lessonId: "elements" });
+    expect(activeCharacter(store.getState())?.id).toBe("genin");
+    expect(store.getState().character?.id).toBe("genin"); // your own pick never changes
+  });
+
+  it("casts their jutsus, not yours", () => {
+    store.getState().setCharacter(character("sasuke"));
+    fight("academy-elements");
+    makeSigns(signsOf("wind_blade"));
+    expect(emitted.at(-1)).toEqual({ event: "castRequest", payload: { jutsuId: "wind_blade" } });
+    emitted = [];
+    makeSigns(signsOf("chidori"), 5000);
+    expect(events()).not.toContain("castRequest");
   });
 });

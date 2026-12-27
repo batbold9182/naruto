@@ -143,6 +143,18 @@ describe("battle handlers", () => {
     client.send("leaveBattle", undefined);
   });
 
+  it("a practice fight lends a character; leaving gives the player's own one back, healed", () => {
+    vi.useFakeTimers();
+    const { client, member } = connect();
+    client.send("selectCharacter", { characterId: "genin" });
+    client.send("startBattle", { stageId: "academy-fusion" });
+    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ characterId: "sakura" });
+    client.send("startBattle", { stageId: "academy-elements" }); // straight into another one
+    expect(member.player.characterId).toBe("naruto");
+    client.send("leaveBattle", undefined);
+    expect(client.sent<PlayerSnapshot>("stateSync").at(-1)).toMatchObject({ characterId: "genin", hp: 250 });
+  });
+
   it("casting in a battle hits the opponent, not the dojo", () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);

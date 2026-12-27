@@ -11,7 +11,7 @@ import {
 } from "@naruto/shared";
 import { describe, expect, it } from "vitest";
 import { elementRows, fusionRows, fusionShare, guardRows, signKeys } from "./facts";
-import { LESSONS, lessonOf } from "./lessons";
+import { LESSONS, isLessonDone, lessonOf } from "./lessons";
 
 describe("lessons", () => {
   it("have unique ids", () => {
@@ -23,6 +23,27 @@ describe("lessons", () => {
     expect(practice.sort()).toEqual(ACADEMY.stages.map((s) => s.id).sort());
     for (const lesson of LESSONS) if (lesson.practice) expect(lessonOf(lesson.practice)).toBe(lesson);
     expect(lessonOf("ch1-1")).toBeUndefined();
+  });
+});
+
+describe("isLessonDone", () => {
+  const signs = LESSONS.find((l) => l.id === "signs")!;
+  const energy = LESSONS.find((l) => l.id === "energy")!;
+
+  it("a lesson with a practice fight is done when it's won, not when it's read", () => {
+    expect(isLessonDone(signs, [], ["signs"])).toBe(false);
+    expect(isLessonDone(signs, [signs.practice!], [])).toBe(true);
+  });
+
+  it("a lesson without one is done when it's read", () => {
+    expect(isLessonDone(energy, [], [])).toBe(false);
+    expect(isLessonDone(energy, [], ["energy"])).toBe(true);
+  });
+
+  it("every lesson can be done", () => {
+    const cleared = ACADEMY.stages.map((s) => s.id);
+    const read = LESSONS.map((l) => l.id);
+    expect(LESSONS.filter((l) => !isLessonDone(l, cleared, read))).toEqual([]);
   });
 });
 

@@ -87,6 +87,7 @@ export class Player {
       knockedOut: r?.knockedOut ?? false,
       burning: r?.isBurning(now) ?? false,
       guards: this.guards.active(now),
+      lastElement: this.lastElementUsed,
     };
   }
 
@@ -221,7 +222,7 @@ export class Player {
     this.lastCast = null;
   }
 
-  /** Dev cheat: when on, HP stops at 1 so this player can't be knocked out. */
+  /** When on, HP stops at 1 so this player can't be knocked out (practice fights and a dev cheat). */
   setUndying(on: boolean): void {
     this.resources?.setMinHp(on ? 1 : 0);
   }

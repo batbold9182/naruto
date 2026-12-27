@@ -13,6 +13,8 @@ export interface StoryCommands {
   openStoryMap(): void;
   /** Opens the Academy on a lesson (the first by default). */
   openAcademy(lessonId?: LessonId): void;
+  /** The player read a lesson to the end: mark it, and open the next one (after the last, the story map). */
+  finishLesson(lessonId: LessonId): void;
   /** Go back to where `stageId` was started: its Academy lesson, or the story map. */
   leaveStage(stageId: string): void;
   /** Starts a stage if it's unlocked and a character is picked. Returns false otherwise. */
@@ -38,6 +40,13 @@ export function createStoryCommands(store: GameStoreApi): StoryCommands {
     openDojo: () => s().navigate({ name: "dojo" }),
     openStoryMap,
     openAcademy,
+
+    finishLesson(lessonId) {
+      s().readLesson(lessonId);
+      const next = LESSONS[LESSONS.findIndex((l) => l.id === lessonId) + 1];
+      if (next) openAcademy(next.id);
+      else openStoryMap();
+    },
 
     leaveStage(stageId) {
       const lesson = lessonOf(stageId);

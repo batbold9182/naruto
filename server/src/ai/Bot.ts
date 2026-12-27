@@ -1,6 +1,6 @@
 // The computer opponent. It plays through a normal Player — same signs, cooldowns and chakra
 // as a human — so it can't cheat, and the human can watch it weave and react.
-import { FUSION_WINDOW_MS, SIGNS, dealsDamage, type Jutsu, type Sign, type StageAi } from "@naruto/shared";
+import { FUSION_WINDOW_MS, JUTSU_BY_ID, SIGNS, dealsDamage, type Jutsu, type Sign, type StageAi } from "@naruto/shared";
 import type { Player } from "../game/Player";
 import type { CastResult } from "../game/types";
 import { chooseFusion, chooseJutsu } from "./choose";
@@ -44,6 +44,8 @@ export class Bot {
   private plan: Plan | null = null;
   /** The second jutsu of a planned fusion. */
   private fuseWith: Jutsu | null = null;
+  /** How many jutsus of its script it has started. */
+  private scripted = 0;
   private nextActionAt: number;
   private lastSignAt = -Infinity;
   /** The last attack it could have noticed, and whether it did. */
@@ -104,7 +106,9 @@ export class Bot {
   }
 
   private choose(now: number, view: BotView): Jutsu | undefined {
-    const { signMs, smartness, fuses = 0 } = this.ai;
+    const { signMs, smartness, fuses = 0, script } = this.ai;
+    if (script) return this.nextInScript(script, now);
+
     const restSigns = this.pace === "human" ? 0 : PAUSE_SIGNS + REST_SIGNS;
     const situation = { self: this.player, view, now, signMs, restSigns };
 
@@ -120,6 +124,15 @@ export class Bot {
       }
     }
     return chooseJutsu(situation, smartness, this.rng);
+  }
+
+  /** The script's next jutsu, once it's off cooldown and affordable. */
+  private nextInScript(script: readonly string[], now: number): Jutsu | undefined {
+    const jutsu = JUTSU_BY_ID.get(script[this.scripted % script.length] ?? "");
+    if (!jutsu || this.player.isOnCooldown(jutsu.id, now)) return undefined;
+    if (this.player.snapshot(now).chakra < jutsu.chakraCost) return undefined;
+    this.scripted++;
+    return jutsu;
   }
 
   /** Whether `jutsu` still completes the planned fusion if it starts now. */

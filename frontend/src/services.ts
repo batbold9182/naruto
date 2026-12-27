@@ -12,7 +12,7 @@ import { bindDojoLifecycle } from "./net/dojoLifecycle";
 import { createSocket } from "./net/socket";
 import { gameStore } from "./store/gameStore";
 import { canWeaveSigns, isPlayScreen } from "./store/screens";
-import { loadProgress, saveProgress } from "./story/progressStorage";
+import { loadProgress, loadReadLessons, saveProgress, saveReadLessons } from "./story/progressStorage";
 
 export const socket = createSocket();
 export const webcam = new Webcam(gameStore);
@@ -40,10 +40,12 @@ export function startGame(): () => void {
   // Same for the dojo: other players can only hit you while its screen is open.
   const unbindDojo = bindDojoLifecycle(gameStore, socket);
 
-  // Story progress: load once, save whenever it changes.
+  // Story and Academy progress: load once, save whenever it changes.
   gameStore.getState().setClearedStages(loadProgress());
+  gameStore.getState().setReadLessons(loadReadLessons());
   const unsubscribeProgress = gameStore.subscribe((state, prev) => {
     if (state.clearedStages !== prev.clearedStages) saveProgress(state.clearedStages);
+    if (state.readLessons !== prev.readLessons) saveReadLessons(state.readLessons);
   });
 
   const signSources = [createKeyboardSignSource(), handSigns];

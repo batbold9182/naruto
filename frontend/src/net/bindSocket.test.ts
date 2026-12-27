@@ -64,6 +64,7 @@ describe("bindSocket", () => {
       knockedOut: false,
       burning: false,
       guards: [],
+      lastElement: null,
     };
     serverSends("stateSync", snap);
     expect(store.getState().snapshot).toEqual(snap);
@@ -154,6 +155,14 @@ describe("bindSocket: story battles", () => {
     serverSends("battleStarted", { stageId: "ch1-4", opponent: snap(100) });
     expect(store.getState().opponent).toEqual(snap(100));
     expect(store.getState().log[0]?.text).toBe("Fight! vs Sasuke Uchiha");
+  });
+
+  it("goalProgress is kept, and a new battle starts without any", () => {
+    serverSends("battleStarted", { stageId: "academy-signs", opponent: snap(100) });
+    serverSends("goalProgress", { done: [2, 0] });
+    expect(store.getState().goalsDone).toEqual([2, 0]);
+    serverSends("battleStarted", { stageId: "ch1-4", opponent: snap(100) });
+    expect(store.getState().goalsDone).toEqual([]);
   });
 
   it("opponentSign builds the opponent's trail; their cast clears it and is logged by name", () => {

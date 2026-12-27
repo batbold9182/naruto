@@ -73,6 +73,7 @@ describe("character selection", () => {
       knockedOut: false,
       burning: false,
       guards: [],
+      lastElement: null,
     });
   });
 
