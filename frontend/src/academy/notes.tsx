@@ -198,7 +198,8 @@ function FusionNote() {
     <>
       <p>
         Cast one jutsu, then start another with the right element within {seconds(FUSION_WINDOW_MS)}. The two become one
-        much stronger jutsu. Guards count too: Earth Wall and Water Wall make Mud Flow.
+        much stronger jutsu. Guards count too: Earth Wall and Water Wall make Mud Flow. The second one becomes the
+        attack, so its wall doesn't go up.
       </p>
       <Table head={["Elements", "Fusion", "Damage", "Who can do it"]}>
         {fusionRows().map(({ a, b, name, power, who }) => (

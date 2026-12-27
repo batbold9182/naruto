@@ -8,6 +8,7 @@ import { GUARD_GAP, GUARD_LOOKS, playDodge } from "./guards";
 import { IMPACTS } from "./impacts";
 import { MOTIONS } from "./motions";
 import { createMotionKit, type MotionKit } from "./motions/kit";
+import { merge } from "./motions/merge";
 import { resolveVfx, type VfxDef } from "./registry";
 
 export class VfxPlayer {
@@ -27,12 +28,18 @@ export class VfxPlayer {
   /**
    * Play a cast. Attacks charge first, for as long as it takes to reach the target HIT_DELAY_MS after the
    * cast. Reaching it shows nothing by itself: the server decides if it hit (then the scene calls `impact`).
+   * `fusedFrom` (jutsu ids): the charge shows their two elements merging.
    */
-  async cast(vfx: VfxDef, caster: Fighter, target: Fighter): Promise<void> {
+  async cast(vfx: VfxDef, caster: Fighter, target: Fighter, fusedFrom?: readonly [string, string]): Promise<void> {
     const motion = MOTIONS[vfx.motion];
     if (motion.contactMs) {
       const ms = HIT_DELAY_MS - motion.contactMs(vfx);
-      await (motion.charge ? motion.charge(this.kit, vfx, caster, ms) : this.kit.charge(vfx, caster, ms));
+      if (fusedFrom) {
+        const [a, b] = fusedFrom;
+        await merge(this.kit, vfx, [resolveVfx(a).element, resolveVfx(b).element], caster, ms);
+      } else {
+        await (motion.charge ? motion.charge(this.kit, vfx, caster, ms) : this.kit.charge(vfx, caster, ms));
+      }
     }
     await motion.run(this.kit, vfx, caster, target);
     if (motion.contactMs && vfx.harmless) this.impact(vfx, target);

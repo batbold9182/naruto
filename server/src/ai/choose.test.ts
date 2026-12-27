@@ -69,6 +69,16 @@ describe("scoreJutsu", () => {
     expect(score("fireball", { ...s, now: 5000 })).toBeGreaterThan(0); // too late to fizzle
   });
 
+  it("sees a wall that would fuse as the attack it becomes, not as a wall", () => {
+    const kakashi = botPlayer("kakashi");
+    jutsu("fireball").signs.forEach((sign, i) => kakashi.addSign(sign, 100 * (i + 1)));
+    kakashi.cast("fireball", 1000);
+    const s = situation("kakashi", { self: kakashi, now: 1000 });
+    expect(score("water_wall", s)).toBe(0); // a fizzle, and no wall
+    expect(score("earth_wall", s)).toBeCloseTo(jutsu("lava_burst").power / (4 + 3));
+    expect(score("water_wall", { ...s, now: 2600 })).toBeGreaterThan(0);
+  });
+
   it("wants a wall more when HP is low, and not at all if one is up", () => {
     const s = situation("gaara");
     const healthy = score("earth_wall", s);

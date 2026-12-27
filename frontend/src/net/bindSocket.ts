@@ -58,7 +58,13 @@ export function bindSocket(socket: BindableSocket, store: GameStoreApi, opts: Bi
     }
     s().addLog(castResolvedMessage(p, socket.id, otherName()), p.playerId === BOT_PLAYER_ID ? "bad" : "ok");
     // In a story battle, the 2D arena animates every cast (and its hit, when it lands).
-    if (inBattle()) s().addEffect({ kind: "cast", jutsuId: p.jutsuId, from: sideOf(p.playerId) });
+    if (!inBattle()) return;
+    s().addEffect({
+      kind: "cast",
+      jutsuId: p.jutsuId,
+      from: sideOf(p.playerId),
+      ...(p.fusedFrom && { fusedFrom: p.fusedFrom }),
+    });
   });
   socket.on("hitLanded", (p) => {
     if (p.byPlayerId === BOT_PLAYER_ID) s().setIncoming(null);

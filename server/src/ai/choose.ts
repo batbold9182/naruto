@@ -60,10 +60,10 @@ function guardValue(jutsu: Jutsu, s: Situation): number {
   return guard.absorbs * (hp < maxHp / 2 ? GUARD_VALUE_LOW_HP : GUARD_VALUE);
 }
 
-function attackValue(jutsu: Jutsu, s: Situation, character: Character): number {
-  const { self, view, now } = s;
+/** `cast`: what casting `jutsu` really does, a fusion for example. */
+function attackValue(jutsu: Jutsu, cast: Jutsu, s: Situation): number {
+  const { view, now } = s;
   const { foe } = view;
-  const cast = castBecomes(character, self.snapshot(now).chakra, self.previousCast, jutsu, now);
   let damage = fullDamage(cast);
   // A counter boosts the hit and the first second of a burn. Fusions don't counter.
   if (cast === jutsu && foe.lastElement && beats(jutsu.element, foe.lastElement)) {
@@ -81,9 +81,11 @@ function attackValue(jutsu: Jutsu, s: Situation, character: Character): number {
 
 /** Higher = better: what the jutsu is worth per sign of time it takes. */
 export function scoreJutsu(jutsu: Jutsu, s: Situation): number {
-  const character = s.self.currentCharacter;
+  const { self, now } = s;
+  const character = self.currentCharacter;
   if (!character) return 0;
-  return (jutsu.guard ? guardValue(jutsu, s) : attackValue(jutsu, s, character)) / timeInSigns(jutsu, s);
+  const cast = castBecomes(character, self.snapshot(now).chakra, self.previousCast, jutsu, now);
+  return (cast.guard ? guardValue(cast, s) : attackValue(jutsu, cast, s)) / timeInSigns(jutsu, s);
 }
 
 /** The best jutsu it can cast with probability `smartness`, else a random one. */

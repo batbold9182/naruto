@@ -180,6 +180,16 @@ describe("bindSocket: story battles", () => {
     });
   });
 
+  it("tells the arena which two jutsus fused, for either fighter", () => {
+    serverSends("castResolved", { playerId: "me", jutsuId: "fireball", serverTs: 0 });
+    const fusedFrom = ["fireball", "wind_blade"];
+    serverSends("castResolved", { playerId: "bot", jutsuId: "firestorm", fusedFrom, serverTs: 0 });
+    const [single, fused] = store.getState().effects;
+    expect(single).toMatchObject({ kind: "cast", jutsuId: "fireball", from: "me" });
+    expect(single).not.toHaveProperty("fusedFrom");
+    expect(fused).toMatchObject({ kind: "cast", jutsuId: "firestorm", from: "opponent", fusedFrom });
+  });
+
   it("opponentState updates their HP", () => {
     serverSends("battleStarted", { stageId: "ch1-4", opponent: snap(100) });
     serverSends("opponentState", snap(40));

@@ -164,7 +164,8 @@ export class Player {
     if (!freeChakra) resources.spendChakra(chakraCost);
     if (!noCooldowns) this.cooldowns.start(jutsu.id, jutsu.cooldownMs, now);
     this.signs.clear();
-    const guardKept = this.guards.raise(jutsu, now);
+    // The fused jutsu replaces this one, so a wall that fused doesn't go up.
+    const guardKept = this.guards.raise(result.jutsu, now);
 
     if (guardKept) result.guardKept = guardKept;
     // A fused jutsu can't chain into another fusion.

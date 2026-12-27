@@ -287,6 +287,39 @@ describe("guards", () => {
     expect(r.ok && r.guardKept).toBeUndefined();
   });
 
+  it("a fusion replaces the second jutsu, so its wall doesn't go up; the first wall stays", () => {
+    const k = setup("kakashi");
+    k.cast("water_wall");
+    expect(k.cast("earth_wall")).toMatchObject({ ok: true, jutsu: { id: "mud_flow" } });
+    expect(k.snap().guards).toEqual(["water_wall"]);
+
+    const s = setup("sakura");
+    s.cast("earth_wall");
+    const fused = s.cast("water_wall");
+    expect(s.snap().guards).toEqual(["earth_wall"]);
+    expect(fused.ok && fused.guardKept).toBeUndefined(); // Mud Flow did have an effect
+  });
+
+  it("an attack that fuses with a wall leaves no wall, and neither does a fizzle", () => {
+    const k = setup("kakashi");
+    k.cast("fireball");
+    expect(k.cast("earth_wall")).toMatchObject({ ok: true, jutsu: { id: "lava_burst" } });
+    expect(k.snap().guards).toEqual([]);
+
+    const i = setup("itachi");
+    i.cast("fireball");
+    expect(i.cast("water_wall")).toMatchObject({ ok: true, jutsu: { id: "fizzle" } });
+    expect(i.snap().guards).toEqual([]);
+  });
+
+  it("started too late to fuse, the second wall goes up as usual", () => {
+    const k = setup("kakashi");
+    k.cast("water_wall");
+    k.advance(FUSION_WINDOW_MS + 1);
+    expect(k.cast("earth_wall")).toMatchObject({ ok: true, jutsu: { id: "earth_wall" } });
+    expect(k.snap().guards).toEqual(["earth_wall"]);
+  });
+
   it("guards last shorter than their cooldown, so nobody is protected all the time", () => {
     for (const j of ALL_JUTSUS) if (j.guard) expect(j.cooldownMs, j.id).toBeGreaterThan(j.guard.durationMs);
   });

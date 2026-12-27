@@ -147,17 +147,18 @@ export const VFX_BY_EFFECT: Readonly<Record<string, Partial<VfxDef>>> = {
   sabaku_kyu: { eruption: "sand", motion: "ground" },
   sabaku_soso: { eruption: "sand", motion: "ground", impact: "implode" },
   tsuiga: { eruption: "dogs", motion: "ground" },
+  // Fusions: keep them fast enough to leave MIN_MERGE_MS for the two elements to merge.
   shock_wave: {
     motion: "wave",
-    travelMs: 500,
+    travelMs: 380,
     impact: "arcs",
     color: ELEMENT_COLORS.water,
     accent: ELEMENT_ACCENTS.water,
   },
-  mud_flow: { motion: "wave", travelMs: 500 },
+  mud_flow: { motion: "wave", travelMs: 380 },
   // Sakura: an earth jutsu, but in cherry blossom pink.
   oka_shoten: { motion: "shockwave", travelMs: 260, impact: "blossom", color: 0xff7eb6, accent: 0xffe3f0 },
-  firestorm: { motion: "vortex", travelMs: 600 },
+  firestorm: { motion: "vortex", travelMs: 420 },
   lava_burst: { motion: "lava", shake: 7 },
   ice_storm: { motion: "volley", shape: "shard", trail: "none", impact: "frost", travelMs: 320 },
   // Fizzle (a failed fusion): a weak puff that turns to steam.
