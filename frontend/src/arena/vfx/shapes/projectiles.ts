@@ -3,6 +3,15 @@ import { Graphics } from "pixi.js";
 import type { VfxDef } from "../registry";
 import { SAND, SAND_SHADE } from "./shared";
 
+/** Glowing chakra: a soft outer ball with a bright core (in the hand while an attack charges). */
+export function drawGlow(color: number, accent: number, scale: number): Graphics {
+  return new Graphics()
+    .circle(0, 0, 15 * scale)
+    .fill({ color, alpha: 0.45 })
+    .circle(0, 0, 7 * scale)
+    .fill({ color: accent, alpha: 0.9 });
+}
+
 export function drawShape(vfx: VfxDef, facing: 1 | -1): Graphics {
   const g = new Graphics();
   const { color, accent } = vfx;

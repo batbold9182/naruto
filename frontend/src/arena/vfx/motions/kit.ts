@@ -6,7 +6,7 @@ import type { EmitOptions } from "../../pixi/Particles";
 import { easeInQuad, easeOutCubic } from "../../tween";
 import type { Point, VfxContext } from "../context";
 import type { VfxDef, VfxTrail } from "../registry";
-import { drawShape } from "../shapes/projectiles";
+import { drawGlow, drawShape } from "../shapes/projectiles";
 
 /** On-screen height of a PNG projectile. */
 const FX_ART_HEIGHT = 36;
@@ -66,11 +66,7 @@ export function createMotionKit(ctx: VfxContext, texture: (artKey: string) => Te
     async charge(vfx, caster, ms) {
       if (ms <= 0) return;
       caster.brace();
-      const glow = new Graphics()
-        .circle(0, 0, 15 * vfx.scale)
-        .fill({ color: vfx.color, alpha: 0.45 })
-        .circle(0, 0, 7 * vfx.scale)
-        .fill({ color: vfx.accent, alpha: 0.9 });
+      const glow = drawGlow(vfx.color, vfx.accent, vfx.scale);
       const release = caster.hold(glow);
       await ctx.tweens.add(
         ms,

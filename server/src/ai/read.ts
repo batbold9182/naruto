@@ -107,7 +107,10 @@ export function chooseGuard(
   for (const jutsu of jutsusFor(character)) {
     const { guard } = jutsu;
     if (!guard || jutsu.chakraCost > chakra || self.isOnCooldown(jutsu.id, opts.now)) continue;
-    const upAt = Math.max(opts.now, opts.nextSignAt) + (jutsu.signs.length - 1) * opts.signMs;
+    const startAt = Math.max(opts.now, opts.nextSignAt);
+    // A wall that fuses with the last jutsu doesn't go up.
+    if (castBecomes(character, chakra, self.previousCast, jutsu, startAt) !== jutsu) continue;
+    const upAt = startAt + (jutsu.signs.length - 1) * opts.signMs;
     if (upAt + SAFETY_MS > attack.landsAt || upAt + guard.durationMs < attack.landsAt + LATE_MS) continue;
     const worth = damageStopped(guard, attack) - (jutsu.signs.length + opts.signsLost) * SIGN_VALUE;
     if (worth > 0 && (!best || worth > best.worth)) best = { jutsu, worth };

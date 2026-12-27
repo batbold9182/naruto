@@ -73,6 +73,8 @@ Rules:
 - Any hit uses up Substitution or Clone, so a cheap Kunai can bait them out.
 - Damage above what a guard absorbs goes through to HP.
 - Casting a wall no longer opens you to a counter, but it still starts a fusion (Earth Wall, then fire → Lava Burst).
+- A wall that completes a fusion becomes the attack and doesn't go up. The first wall stays. Before this, Water Wall then
+  Earth Wall gave Mud Flow and a fresh Earth Wall, and Fireball then Earth Wall gave Lava Burst and a wall.
 - Substitution's new signs are Dog → Monkey (`-` `9`): both read 100% by webcam. They must stay unambiguous for every character (`shared/src/data/data.test.ts` checks this).
 
 **Decided while building:** dodging Amaterasu avoids its burn. Walls and Clone take the first second, but don't stop the
@@ -305,18 +307,20 @@ second within the fusion window. Having to guard cancels the plan.
 
 | Stage | Opponent | ms per sign | Smartness | `reads` | `fuses` | Attack-only player wins | Player who guards wins |
 | ----- | -------- | ----------: | --------: | ------: | ------: | ----------------------: | ---------------------: |
-| 2     | Sakura   |         550 |       0.2 |       0 |       0 |                     96% |                    97% |
-| 3     | Naruto   |   450 → 550 |      0.35 |       0 |       0 |                     82% |                    91% |
+| 2     | Sakura   |         550 |       0.2 |       0 |       0 |                     95% |                    95% |
+| 3     | Naruto   |   450 → 550 |      0.35 |       0 |       0 |                     93% |                    95% |
 | 4     | Sasuke   |         500 |       0.5 |     0.3 |       0 |                     64% |                    84% |
 | 5     | Gaara    |   750 → 800 |       0.6 |     0.4 |       0 |                     65% |                    86% |
-| 6     | Kakashi  |   650 → 800 |       0.8 |     0.6 |     0.4 |                     60% |                    75% |
-| 7     | Rock Lee |   400 → 430 |       0.3 |       0 |       0 |                     62% |                    77% |
+| 6     | Kakashi  |   650 → 800 |       0.8 |     0.6 |     0.4 |                     61% |                    77% |
+| 7     | Rock Lee |   400 → 430 |       0.3 |       0 |       0 |                     80% |                    90% |
 | 8     | Itachi   |   650 → 800 |       0.9 |     0.7 |     0.3 |                     52% |                    75% |
-| 9     | Jiraiya  |   620 → 950 |      0.85 |     0.6 |     0.5 |                     53% |                    65% |
+| 9     | Jiraiya  |   620 → 950 |      0.85 |     0.6 |     0.5 |                     51% |                    65% |
 
-Webcam speed (800 ms per sign), 500 fights each, from `npm run balance`. Mistakes stay as they were.
+Webcam speed (800 ms per sign), 500 fights each, from `npm run balance`. Mistakes stay as they were. Measured again after a
+wall that completes a fusion stopped going up: the simulated player now sees that such a wall is an attack and fuses more
+often, which makes stages 3 (as Sakura) and 7 (as Kakashi) easier.
 
-- **The goal is met:** guarding well beats attacking only, by 23 points against Itachi and 12 against Jiraiya.
+- **The goal is met:** guarding well beats attacking only, by 23 points against Itachi and 14 against Jiraiya.
 - The real bots fuse more reliably than the ones in the planning test, so `fuses` ended up lower than planned.
 - **Bosses are slower but sharper**, which also makes their signs easier to read. Itachi's story text changed to match: his
   eyes are the danger, not his speed.

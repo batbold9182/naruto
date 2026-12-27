@@ -13,7 +13,6 @@ Two topics have their own plan:
 | Item                                                                                                                                                   | Where                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
 | ⬜ Play every stage by keyboard and by webcam, then update the docs                                                                                    | last box in [COMBAT_PLAN.md](COMBAT_PLAN.md)           |
-| ⬜ Fusion merge animation and name banner                                                                                                              | [Arena effects](#arena-effects)                        |
 | ⬜ Academy: the Training Ground                                                                                                                        | [Academy](#academy)                                    |
 | ⬜ Image model, step B0: look at the data before training                                                                                              | [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md) |
 | ⬜ UI/UX redesign: designed in Figma first, then built                                                                                                 | `frontend/src/screens/`, `frontend/src/components/`    |
@@ -29,7 +28,7 @@ Two topics have their own plan:
 | Webcam recognition  | MediaPipe hand landmarks and a nearest-neighbor classifier. Players teach it their own signs in the Academy, then play with them. The keyboard always works               |
 | Lobby and bug fixes | Dojo lobby, and fixes for wrong or malformed stages, HP refilling before the last hit and interrupted dev casts                                                           |
 | Dev tools           | Cast buttons and Shift + number in battle, Hand Lab, server cheats (`npm run dev:server:cheats`)                                                                          |
-| Arena effects       | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles; lighter with reduced motion                                                           |
+| Arena effects       | A look per element, 17 motions, 12 impacts, particles, damage popups, sign bubbles, merging elements and a name banner for fusions; lighter with reduced motion           |
 | Academy             | Six lessons read from the game data, four practice fights with goals on their own background, borrowed characters for elements and fusion, open from the menu             |
 | Signature jutsus    | Every signature has its own look (table below)                                                                                                                            |
 | Characters          | Academy Ninja (placeholder art), Naruto, Sasuke, Sakura, Gaara, Kakashi, Lee, Itachi and Jiraiya, the rest with all 6 poses (`idle`, `run`, `jump`, `cast`, `hurt`, `ko`) |
@@ -73,12 +72,10 @@ Two topics have their own plan:
 
 A test in `effects.test.ts` fails if a signature or fusion has no look of its own in `VFX_BY_EFFECT`.
 
-### Merge animation and banner ⬜
+### Merge animation and banner ✅
 
-- **Merge:** two orbs in the parents' element colors spiral together in the caster's hand.
-- **Banner:** the jutsu's name slides in, romaji with English under it, for fusions and big signatures. A small gray "Fizzle…" for a failed fusion. No banner with reduced motion.
-- **Timing:** it has to fit in the 0.8 s before the hit (`HIT_DELAY_MS`), inside the charge that's already there. The old idea of an extra 350–450 ms doesn't work anymore.
-- **Needed first:** the server already sends `fusedFrom`, but `ArenaEffect` drops it. Pass it through `bindSocket`, so the arena knows the two elements.
+- **Merge** (`vfx/motions/merge.ts`): two orbs in the elements of the jutsus that fused circle the caster's hand and become the new jutsu's chakra. It replaces the charge, so the hit still lands 0.8 s after the cast. A fusion's motion must leave at least 0.3 s for it (`MIN_MERGE_MS`, tested), so Firestorm and the two waves cross the arena faster than before.
+- **Banner** (`arena/banner.ts`, `pixi/NameBanner.ts`): the name slides in from the caster's side, romaji with English under it, for fusions and for signatures that do 70 damage or more. A small gray "Fizzle…" for a failed fusion. No banner with reduced motion.
 
 ### Smaller ideas
 
@@ -114,7 +111,7 @@ setTimeout(
 );
 ```
 
-`from` is `"me"` or `"opponent"`. It must import the same `gameStore` URL the app uses (Vite adds `?t=` after an edit); a plain import gives a second store the arena never reads. It's only visual: HP is the server's.
+`from` is `"me"` or `"opponent"`. For a fusion, add `fusedFrom: ["fireball", "wind_blade"]` to the cast to see the two elements merge. It must import the same `gameStore` URL the app uses (Vite adds `?t=` after an edit); a plain import gives a second store the arena never reads. It's only visual: HP is the server's.
 
 ## Adding a character
 

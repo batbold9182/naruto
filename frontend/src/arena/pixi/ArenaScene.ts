@@ -5,11 +5,13 @@
 // placeholder). Fighters appear only once their art is known, then "Start!" and `onStart` fires.
 import { CHARACTER_BY_ID, FUSED_JUTSUS, jutsusFor, type Sign } from "@naruto/shared";
 import { Application, Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
+import { bannerFor } from "../banner";
 import { hitPopupText, type ArenaEffect, type HitEffect } from "../effects";
 import { Tweens, easeOutCubic, linear } from "../tween";
 import { randomBackground } from "../sprites";
 import { resolveVfx } from "../vfx/registry";
 import { Fighter } from "./Fighter";
+import { NameBanner } from "./NameBanner";
 import { Particles } from "./Particles";
 import { SignBubbles, type RowEnd } from "./SignBubbles";
 import { drawBackdrop, drawDummy, drawNinja, paletteFor } from "./placeholders";
@@ -22,6 +24,8 @@ const GROUND_Y = 232;
 const FIGHTER_HEIGHT = 150;
 /** Max live particles (keeps rendering light for webcam recognition later). */
 const MAX_PARTICLES = 300;
+/** The jutsu name banner sits above the fighters and their sign bubbles. */
+const BANNER_Y = 24;
 /** Big hits (power ≥ this) shake harder. */
 const BIG_HIT = 60;
 
@@ -85,6 +89,7 @@ export class ArenaScene {
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
   private readonly particles: Particles;
   private readonly vfx: VfxPlayer;
+  private readonly banner: NameBanner;
   private readonly calm = reducedMotion();
   private destroyed = false;
   private readonly burning: Record<Side, boolean> = { me: false, opponent: false };
@@ -108,6 +113,8 @@ export class ArenaScene {
       flash: (color) => this.flash(color),
       calm: this.calm,
     });
+
+    this.banner = new NameBanner(this.overlay, this.tweens, SCENE_WIDTH / 2, BANNER_Y);
 
     const name = new Text({
       text: opts.opponentName,
@@ -231,7 +238,9 @@ export class ArenaScene {
 
     const vfx = resolveVfx(effect.jutsuId);
     if (effect.kind === "cast") {
-      void this.vfx.cast(vfx, caster, target);
+      void this.vfx.cast(vfx, caster, target, effect.fusedFrom);
+      const banner = this.calm ? null : bannerFor(effect.jutsuId);
+      if (banner) void this.banner.show(banner, effect.from);
       return;
     }
     void this.hitPopup(effect, target.center());

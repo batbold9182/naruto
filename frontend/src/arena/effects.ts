@@ -10,6 +10,8 @@ export interface CastEffect {
   /** The jutsu that was cast (fused jutsu id for fusions). */
   jutsuId: string;
   from: EffectSide;
+  /** Fusions: the two jutsus that fused, whose elements merge in the hand. */
+  fusedFrom?: readonly [string, string];
 }
 
 /** The server says an attack connected: play the impact, hurt and damage number, or the dodge. */

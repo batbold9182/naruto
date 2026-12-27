@@ -79,6 +79,16 @@ describe("chooseGuard", () => {
     expect(chooseGuard(botPlayer("gaara"), attack(100, 1000, amaterasu), options)?.id).toBe("substitution");
   });
 
+  it("doesn't count on a wall that would fuse with its last jutsu instead of going up", () => {
+    const itachi = botPlayer("itachi");
+    const later = attack(90, 5000);
+    expect(chooseGuard(itachi, later, { ...options, now: 1000, nextSignAt: 1000 })?.id).toBe("water_wall");
+    jutsu("fireball").signs.forEach((sign, i) => itachi.addSign(sign, 100 * (i + 1)));
+    expect(itachi.cast("fireball", 1000).ok).toBe(true);
+    expect(chooseGuard(itachi, later, { ...options, now: 1000, nextSignAt: 1000 })).toBeNull(); // a fizzle
+    expect(chooseGuard(itachi, later, { ...options, now: 2600, nextSignAt: 2600 })?.id).toBe("water_wall");
+  });
+
   it("is happy with a guard that's already up", () => {
     const p = botPlayer("gaara");
     p.guards.raise(jutsu("earth_wall"), 0);
