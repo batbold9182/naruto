@@ -91,6 +91,8 @@ when it's separate from a behavior change.
 - **All durations are milliseconds.** Code that depends on time or randomness takes them as parameters (`now`, `rng`),
   so tests can control them.
 - **Ids are plain ASCII**: `konoha_senpu`, not `konoha_senpū`. Ids are matched exactly; macrons go in `romaji` only.
+- **Names** are `camelCase`; types, classes and components `PascalCase`; fixed constants `UPPER_CASE` (ESLint enforces it).
+  Database tables and columns are `snake_case`.
 - **Type-only imports** use `import type` (ESLint enforces it).
 - **Game content lives in TypeScript files** under `shared/src/data/`, reviewed and tested like code. The database is
   for player data only.

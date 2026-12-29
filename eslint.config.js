@@ -21,6 +21,23 @@ export default tseslint.config(
       "no-console": "off",
     },
   },
+  // Names: camelCase, with PascalCase for types and React components and UPPER_CASE for fixed constants
+  {
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "default", format: ["camelCase"], leadingUnderscore: "allow" },
+        { selector: "import", format: ["camelCase", "PascalCase", "UPPER_CASE"] },
+        { selector: "variable", format: ["camelCase", "PascalCase", "UPPER_CASE"], leadingUnderscore: "allow" },
+        { selector: "function", format: ["camelCase", "PascalCase"] },
+        { selector: "typeLike", format: ["PascalCase"] },
+        // Keys can be ids or names from elsewhere: a jutsu ("mud_flow"), a keyboard key ("Digit1")
+        { selector: ["objectLiteralProperty", "objectLiteralMethod"], format: null },
+        { selector: "typeProperty", modifiers: ["requiresQuotes"], format: null },
+      ],
+    },
+  },
   // Node code
   {
     files: ["server/**/*.ts", "database/**/*.ts", "scripts/**/*.{js,mjs}", "*.config.{js,ts}"],
