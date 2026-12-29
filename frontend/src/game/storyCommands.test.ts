@@ -2,7 +2,7 @@ import { ACADEMY, CHARACTER_BY_ID, type Character } from "@naruto/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSONS } from "../academy/lessons";
 import { createGameStore, type GameStoreApi } from "../store/gameStore";
-import { isPlayScreen } from "../store/screens";
+import { canWeaveSigns, isPlayScreen } from "../store/screens";
 import { BATTLE_END_DELAY_MS, createStoryCommands, type StoryCommands } from "./storyCommands";
 import { afterBattle, afterDialogue, enterStage } from "./storyFlow";
 
@@ -28,6 +28,11 @@ describe("storyFlow", () => {
     expect(isPlayScreen({ name: "menu" })).toBe(false);
     expect(isPlayScreen({ name: "dialogue", stageId: "ch1-1", phase: "before" })).toBe(false);
   });
+
+  it("the ranked placeholder doesn't start the camera or take signs", () => {
+    expect(isPlayScreen({ name: "ranked" })).toBe(false);
+    expect(canWeaveSigns({ name: "ranked" }, "fighting")).toBe(false);
+  });
 });
 
 describe("story commands", () => {
@@ -46,6 +51,8 @@ describe("story commands", () => {
     expect(screen()).toEqual({ name: "storyMap" });
     story.openDojo();
     expect(screen()).toEqual({ name: "dojo" });
+    story.openRanked();
+    expect(screen()).toEqual({ name: "ranked" });
     story.openMenu();
     expect(screen()).toEqual({ name: "menu" });
   });

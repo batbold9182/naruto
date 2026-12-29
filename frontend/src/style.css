@@ -391,11 +391,12 @@ main.menu .screen-title {
   color: var(--accent);
 }
 
+/* Two by two, or one below the other on a narrow screen. */
 .menu-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
+  width: min(100%, 520px);
   margin-top: 16px;
 }
 
@@ -417,6 +418,24 @@ main.menu .screen-title {
 .menu-button.primary {
   border-color: var(--accent);
   background: #3a2b20;
+}
+
+/* Ranked (placeholder) */
+.ranked {
+  line-height: 1.5;
+}
+.ranked h3 {
+  margin: 0;
+}
+.ranked ul {
+  margin: 10px 0 14px;
+  padding-left: 20px;
+}
+.ranked-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 /* Academy */
