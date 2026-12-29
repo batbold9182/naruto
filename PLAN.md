@@ -3,10 +3,11 @@
 What's next, what's done and what's parked. How things work is in ARCHITECTURE.md; this file is only the to-do list.
 Last checked against the code: 2026-12-27.
 
-Two topics have their own plan:
+Three topics have their own plan:
 
 - [COMBAT_PLAN.md](COMBAT_PLAN.md): fusion, delayed hits, guards, balance and bots. All 7 steps are built.
 - [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md): the image model for hand signs. Planned, nothing built yet.
+- [DATABASE_PLAN.md](DATABASE_PLAN.md): tables, login, saving matches and the daily backup. Planned, nothing built yet.
 
 ## Next
 
@@ -16,7 +17,7 @@ Two topics have their own plan:
 | ⬜ Academy: the Training Ground                                                                                                                        | [Academy](#academy)                                    |
 | ⬜ Image model, step B0: look at the data before training                                                                                              | [model/IMAGE_MODEL_PLAN.md](model/IMAGE_MODEL_PLAN.md) |
 | ⬜ UI/UX redesign: designed in Figma first, then built                                                                                                 | `frontend/src/screens/`, `frontend/src/components/`    |
-| ⬜ Connect the database and save matches, then balance with real data                                                                                  | [Later](#later)                                        |     |
+| ⬜ Connect the database and save matches, then balance with real data                                                                                  | [DATABASE_PLAN.md](DATABASE_PLAN.md)                   |     |
 | ⬜ Go through the open Dependabot PRs. Merge `eslint` 10 and `@eslint/js` 10 together; Vite 8 is a major upgrade, so test the dev server and the build | GitHub                                                 |
 
 ## Done
@@ -152,7 +153,7 @@ A place for new players to learn the game. It is optional: the story is open fro
 ## Later
 
 - **Sound:** effects first, music later, with Howler.js. Files in `art-private/sfx/` or `art/sfx/`, found like the art (`assetProbe`). Sounds for sign lock-in, cast, hits per element, guard, KO, countdown and "Start!", with a volume or mute setting kept in localStorage.
-- **Database (Postgres):** the schema exists, but the server doesn't use it yet. Player data first: accounts, progress (today in localStorage) and unlocks. Then save every match, for balancing; what to save is in [COMBAT_PLAN.md](COMBAT_PLAN.md). Jutsus, characters and stages stay in the repo.
+- **Database (Postgres on Neon):** the schema exists, but the server doesn't use it yet. The new tables, login, the backup and the order of the steps are in [DATABASE_PLAN.md](DATABASE_PLAN.md).
 - **PvP duels:** human against human, using the StoryBattle room shape.
 - **Codex:** a list of jutsus, signs and fusions to browse. The Academy already shows signs, guards, elements, fusions and characters; missing are all jutsus and what you've discovered.
 - **CD:** not needed yet.

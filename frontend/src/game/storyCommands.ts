@@ -11,6 +11,7 @@ export interface StoryCommands {
   openMenu(): void;
   openDojo(): void;
   openStoryMap(): void;
+  openRanked(): void;
   /** Opens the Academy on a lesson (the first by default). */
   openAcademy(lessonId?: LessonId): void;
   /** The player read a lesson to the end: mark it, and open the next one (after the last, the story map). */
@@ -39,6 +40,7 @@ export function createStoryCommands(store: GameStoreApi): StoryCommands {
     openMenu: () => s().navigate({ name: "menu" }),
     openDojo: () => s().navigate({ name: "dojo" }),
     openStoryMap,
+    openRanked: () => s().navigate({ name: "ranked" }),
     openAcademy,
 
     finishLesson(lessonId) {

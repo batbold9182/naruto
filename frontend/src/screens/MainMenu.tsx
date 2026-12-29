@@ -27,6 +27,10 @@ export function MainMenu() {
           Dojo
           <small>Free practice with other players</small>
         </button>
+        <button type="button" className="menu-button" onClick={() => story.openRanked()}>
+          Ranked
+          <small>1v1 for rating · coming soon</small>
+        </button>
       </div>
     </main>
   );

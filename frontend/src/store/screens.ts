@@ -6,6 +6,7 @@ export type Screen =
   | { name: "dojo" }
   | { name: "academy"; lessonId: LessonId }
   | { name: "storyMap" }
+  | { name: "ranked" }
   | { name: "dialogue"; stageId: string; phase: "before" | "after" }
   | { name: "battle"; stageId: string }
   | { name: "result"; stageId: string; won: boolean };

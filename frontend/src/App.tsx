@@ -4,6 +4,7 @@ import { BattleScreen } from "./screens/BattleScreen";
 import { DialogueScreen } from "./screens/DialogueScreen";
 import { DojoScreen } from "./screens/DojoScreen";
 import { MainMenu } from "./screens/MainMenu";
+import { RankedScreen } from "./screens/RankedScreen";
 import { ResultScreen } from "./screens/ResultScreen";
 import { StoryMap } from "./screens/StoryMap";
 import { useGame, type Screen } from "./store/gameStore";
@@ -18,6 +19,8 @@ function CurrentScreen({ screen }: { screen: Screen }) {
       return <AcademyScreen lessonId={screen.lessonId} />;
     case "storyMap":
       return <StoryMap />;
+    case "ranked":
+      return <RankedScreen />;
     case "dialogue":
       // key: restart at line 1 when the stage or phase changes
       return <DialogueScreen key={`${screen.stageId}:${screen.phase}`} stageId={screen.stageId} phase={screen.phase} />;
